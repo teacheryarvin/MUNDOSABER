@@ -78,6 +78,12 @@ textarea{resize:vertical;min-height:70px}
 #hudWorld{position:absolute;left:12px;top:80px;background:#fff;box-shadow:0 3px 0 var(--ink);max-width:70vw}
 #btnTalk{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:18px;padding:13px 22px;max-width:92vw}
 #hint{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);color:#fff;font-weight:800;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink);text-align:center;font-size:14px;pointer-events:none;width:90vw}
+#obHud,#roHud{position:absolute;left:50%;top:86px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:14px;padding:6px 10px;font-weight:800;max-width:94vw}
+#obHud[hidden],#roHud[hidden]{display:none}
+#btnZap{position:absolute;right:26px;bottom:34px;width:104px;height:104px;border-radius:50%;font-size:40px;display:none;background:#fde047;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);touch-action:none}
+body.royale #btnZap{display:block}
+#btnJump{position:absolute;right:26px;bottom:34px;width:104px;height:104px;border-radius:50%;font-size:34px;display:none;background:var(--sun);border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);touch-action:none}
+body.obby #btnJump{display:block}
 #joy{position:absolute;left:22px;bottom:22px;width:132px;height:132px;border-radius:50%;background:rgba(27,36,64,.22);border:3px solid rgba(27,36,64,.6);touch-action:none;display:none}
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
 @media (pointer:coarse){#joy{display:block}#hint{display:none}}
@@ -136,6 +142,11 @@ th{background:var(--soft);position:sticky;top:0}
 .tag{display:inline-block;font-size:12px;font-weight:800;border:2px solid var(--ink);border-radius:8px;padding:1px 7px;margin:4px 4px 0 0;background:var(--soft)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:560px){.grid2{grid-template-columns:1fr}.enun{font-size:19px}}
+body.acc-big #modalCard{zoom:1.25}
+body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-hc #modalCard .mute{color:#111!important}body.acc-hc .opt{border-width:4px;background:#fff;color:#000}body.acc-hc .btn{border-width:4px}
+.accb{margin-right:8px;vertical-align:middle}
+#printArea{display:none}
+@media print{html,body{overflow:visible!important;height:auto!important}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important;background:#fff;color:#000;padding:18px;font-family:system-ui,sans-serif;font-size:12px}#printArea table{width:100%;border-collapse:collapse;margin:6px 0 12px}#printArea th,#printArea td{border:1px solid #444;padding:4px 6px;text-align:left}#printArea h1{font-size:20px;margin:0}#printArea h2{font-size:15px;margin:14px 0 4px}.noprint{display:none!important}}
 
 /* ---------- Mi ciudad ---------- */
 #screen-city{position:fixed;inset:0;z-index:5;pointer-events:none}
@@ -200,6 +211,7 @@ th{background:var(--soft);position:sticky;top:0}
 </style>
 </head>
 <body>
+<div id="printArea"></div>
 <canvas id="world"></canvas>
 
 <!-- Acceso / registro -->
@@ -243,6 +255,8 @@ th{background:var(--soft);position:sticky;top:0}
     <button class="btn sm mint" data-act="chat" id="btnChat" hidden>Chat<span id="chatBadge"></span></button>
     <button class="btn sm mint" data-act="ciudad">Mi ciudad</button>
     <button class="btn sm" data-act="clima" title="Cambiar hora y clima">🌤️ Clima</button>
+    <button class="btn sm" data-act="gfx" title="Calidad gráfica: baja, media o alta">🎮 Gráficos</button>
+    <button class="btn sm" data-act="acc" title="Leer en voz alta, letra grande, alto contraste y más tiempo">♿ Accesibilidad</button>
     <button class="btn sm coral" data-act="plaza" id="btnPlaza" hidden>Volver a la plaza</button>
     <button class="btn sm alt" data-act="avatar">Avatar</button>
     <button class="btn sm alt" data-act="salir">Salir</button>
@@ -250,6 +264,10 @@ th{background:var(--soft);position:sticky;top:0}
   <div id="hudWorld" class="chip" hidden></div>
   <div id="hint">Muévete con W A S D o las flechas · arrastra para girar la cámara · E para hablar</div>
   <button id="btnTalk" class="btn mint" hidden></button>
+  <div id="obHud" hidden><span id="obTxt"></span><button class="btn sm alt" id="obCp">↩ Checkpoint (+3 s)</button><button class="btn sm coral" id="obExit">Salir</button></div>
+  <button id="btnJump" aria-label="Saltar">⤒</button>
+  <div id="roHud" hidden><span id="roTxt"></span><button class="btn sm mint" id="roZap">⚡ Lanzar (2)</button><button class="btn sm coral" id="roExit">Salir</button></div>
+  <button id="btnZap" aria-label="Lanzar bola de preguntas">⚡</button>
   <div id="joy"><i id="joyKnob"></i></div>
 </section>
 
@@ -328,6 +346,8 @@ const AREAS = [
   { id:'rel',  nombre:'Educación Religiosa',      lugar:'Capilla',            emoji:'🕊️', color:'#a78bfa' }
 ];
 const areaById = id => AREAS.find(a => a.id === id);
+const areaOpen = id => !(((typeof S !== 'undefined' && S.config) || {}).areasOff || []).includes(id);
+const AREAS_ON = () => AREAS.filter(a => areaOpen(a.id));
 /* Competencias del CNEB por área (id estable → nombre corto) */
 const COMPETENCIAS = {
   mat: [['mat1', 'Resuelve problemas de cantidad'], ['mat2', 'Resuelve problemas de regularidad, equivalencia y cambio'], ['mat3', 'Resuelve problemas de forma, movimiento y localización'], ['mat4', 'Resuelve problemas de gestión de datos e incertidumbre']],
@@ -505,7 +525,7 @@ const Store = {
     this._set('ms_cache', { v: { retos: ver.retos, lecciones: ver.lecciones, juegos: ver.juegos }, retos, lecciones, juegos });
     return { retos, lecciones, juegos, config: this._cfgOf(cfg) };
   },
-  _cfgOf(c) { return { bimestreActual: c.bimestreActual || 1, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, chat: Object.assign({ seccion: true, grado: true, colegio: false, presencia: true }, c.chat || {}) }; },
+  _cfgOf(c) { return { bimestreActual: c.bimestreActual || 1, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: Array.isArray(c.areasOff) ? c.areasOff : [], chat: Object.assign({ seccion: true, grado: true, colegio: false, presencia: true }, c.chat || {}) }; },
   async _seedOnline(cfg) {
     const col = this.db.collection('contenido'), existing = {};
     if (cfg.seedv) { const all = await col.get(); all.forEach(d => { existing[d.id] = unpackItems(d.data()); }); }
@@ -594,7 +614,7 @@ const Store = {
     const cfg = Object.assign(def, this._get('ms_config', {})); cfg.chat = Object.assign({ seccion: true, grado: true, colegio: false, presencia: true }, cfg.chat || {}); return cfg;
   },
   async saveConfig(c) {
-    if (this.mode === 'online') return this.db.collection('config').doc('main').set({ bimestreActual: c.bimestreActual, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, chat: c.chat || {} }, { merge: true });
+    if (this.mode === 'online') return this.db.collection('config').doc('main').set({ bimestreActual: c.bimestreActual, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: c.areasOff || [], chat: c.chat || {} }, { merge: true });
     this._set('ms_config', c);
   },
 
@@ -606,52 +626,8 @@ const Store = {
   async saveStudent(s) {
     s.updated = Date.now();
     ensureWeek(s); s.wxp = wxpOf(s); s.wk_k = s.wk.k;
-    if (this.mode === 'online') {
-      if (S.me && s.id === S.me.id) {
-        try {
-          const d = await this.db.collection('students').doc(s.id).get(), r = d.exists ? d.data() : null;
-          if (r && (r.resetAt || 0) > (s.resetAt || 0)) { Object.keys(s).forEach(k => delete s[k]); Object.assign(s, r); updateHUD(); toast('Tu docente reinició tu progreso. Se cargó tu cuenta actualizada.'); return; }
-        } catch (e) { console.warn(e); }
-      }
-      return this.db.collection('students').doc(s.id).set(s);
-    }
+    if (this.mode === 'online') return this.db.collection('students').doc(s.id).set(s);
     const all = this._get('ms_students', {}); all[s.id] = s; this._set('ms_students', all);
-  },
-  watchMe(me) {
-    this.unwatchMe(); if (this.mode !== 'online' || !me) return;
-    try {
-      this._w = this.db.collection('students').doc(me.id).onSnapshot(sn => {
-        if (sn.metadata.hasPendingWrites || !sn.exists || !S.me || S.me.id !== me.id) return;
-        const r = sn.data(); if ((r.resetAt || 0) <= (S.me.resetAt || 0)) return;
-        const m = S.me; Object.keys(m).forEach(k => delete m[k]); Object.assign(m, r);
-        ['ok', 'temas', 'stats', 'res', 'bosses', 'lessons', 'comp', 'evals', 'rec', 'hist'].forEach(k => { m[k] = m[k] || {}; });
-        ['owned', 'badges', 'city', 'mis'].forEach(k => { m[k] = m[k] || []; });
-        ensureWeek(m); setPlayerAvatar(m.avatar); updateHUD(); this._allc = null; this._rk = {};
-        toast('Tu docente reinició el ranking y el progreso. Tu cuenta ya está actualizada.');
-      }, e => console.warn(e));
-    } catch (e) { console.warn(e); }
-  },
-  unwatchMe() { if (this._w) { try { this._w(); } catch (e) { /* nada */ } this._w = null; } },
-  async resetStudents(list) {
-    const res = { ok: [], fail: [] };
-    if (this.mode === 'online') {
-      for (let i = 0; i < list.length; i += 20) {
-        const part = list.slice(i, i + 20);
-        const r = await Promise.allSettled(part.map(x => this.db.collection('students').doc(x.id).set(x)));
-        r.forEach((q, k) => { if (q.status === 'fulfilled') res.ok.push(part[k].id); else res.fail.push({ id: part[k].id, err: (q.reason && (q.reason.code || q.reason.message)) || 'error' }); });
-      }
-    } else { const all = this._get('ms_students', {}); list.forEach(x => { all[x.id] = x; res.ok.push(x.id); }); this._set('ms_students', all); }
-    this._allc = null; this._rk = {};
-    return res;
-  },
-  async verifyReset(list) {
-    if (this.mode !== 'online') return [];
-    const bad = [];
-    await Promise.all(list.map(async x => {
-      try { const d = await this.db.collection('students').doc(x.id).get({ source: 'server' }), r = d.exists ? d.data() : null; if (!r || (r.resetAt || 0) !== x.resetAt) bad.push(x.id); }
-      catch (e) { console.warn(e); }
-    }));
-    return bad;
   },
   async deleteStudent(id) {
     if (this.mode === 'online') await this.db.collection('students').doc(id).delete();
@@ -745,12 +721,15 @@ function applyEnv() {
   E.a.lerp(E.b.set('#8b97a6').multiplyScalar(0.3 + 0.7 * light), w * 0.7);
   if (E.flash > 0) E.a.lerp(E.b.set('#ffffff'), E.flash * 0.35);
   scene.background.copy(E.a); scene.fog.color.copy(E.a); scene.fog.near = 70 - w * 35; scene.fog.far = 170 - w * 70;
-  hemi.intensity = (0.32 + 0.63 * light) * (1 - w * 0.25) + E.flash * 0.7;
+  const gk = GFX.sh ? 1 : 0;   // con sombras activas: menos luz ambiente y más sol para que se noten
+  hemi.intensity = (0.32 + 0.63 * light) * (1 - w * 0.25) * (1 - 0.42 * gk * light) + E.flash * 0.7;
   hemi.color.set('#7f8fe0').lerp(E.b.set('#ffffff'), light); hemi.groundColor.set('#2a3a2f').lerp(E.b.set('#8fbf7a'), light);
-  sun.intensity = 0.7 * light * (1 - w * 0.6); sun.color.set('#fff4d6').lerp(E.b.set('#ffb070'), tw * 0.8);
+  sun.intensity = (0.7 + 0.15 * gk) * light * (1 - w * 0.6); sun.color.set('#fff4d6').lerp(E.b.set('#ffb070'), tw * 0.8);
   moonL.intensity = 0.35 * (1 - light) * (1 - w * 0.5);
+  sun.castShadow = !!GFX.sh && sun.intensity > 0.12;   // de noche el sol no proyecta sombras
   const a = E.time * Math.PI * 2, x = 60 * Math.sin(a), y = -60 * Math.cos(a);
-  sun.position.set(x, Math.max(y, 5), 20); moonL.position.set(-x, Math.max(-y, 5), -20);
+  const pp = player ? player.position : { x: 0, z: 0 };
+  sun.position.set(pp.x + x, Math.max(y, 5), pp.z + 20); sun.target.position.set(pp.x, 0, pp.z); sun.target.updateMatrixWorld(); moonL.position.set(-x, Math.max(-y, 5), -20);
   E.sx = x; E.sy = y;
 }
 function envTick(dt) {
@@ -1679,7 +1658,7 @@ window.addEventListener('keydown', e => {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   const k = e.key.toLowerCase(); keys[k] = true;
   if (k === 'r' && S.mode === 'city' && cs.sel) rotateGhost();
-  if (k.startsWith('arrow') && S.mode === 'play') e.preventDefault();
+  if ((k.startsWith('arrow') || k === ' ') && S.mode === 'play') e.preventDefault();
   if (k === 'e' && S.mode === 'play' && !S.lock && S.near) talk();
 });
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -1710,6 +1689,8 @@ joyEl.addEventListener('pointermove', e => { if (joy.active) moveJoy(e); });
 joyEl.addEventListener('pointerup', endJoy); joyEl.addEventListener('pointercancel', endJoy);
 
 function movePlayer(dt) {
+  if (S.world === 'obby') { obbyMove(dt); return; }
+  if (S.world === 'royale') { royaleMove(dt); return; }
   let ix = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0) + joy.x;
   let iy = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + joy.y;
   const len = Math.hypot(ix, iy);
@@ -1738,7 +1719,7 @@ function movePlayer(dt) {
 
 function updateCamera(t, dt) {
   if (S.mode === 'play' && player) {
-    const tg = new THREE.Vector3(player.position.x, 1.8, player.position.z), pitch = 0.5, dist = 15;
+    const tg = new THREE.Vector3(player.position.x, 1.8 + (S.world === 'obby' ? player.position.y * 0.85 : 0), player.position.z), pitch = 0.5, dist = 15;
     const want = new THREE.Vector3(tg.x + Math.sin(camYaw) * Math.cos(pitch) * dist, tg.y + Math.sin(pitch) * dist, tg.z + Math.cos(camYaw) * Math.cos(pitch) * dist);
     if (S.snap) { camera.position.copy(want); S.snap = false; } else camera.position.lerp(want, 1 - Math.exp(-dt * 9));
     camera.lookAt(tg);
@@ -1758,9 +1739,281 @@ function updateCamera(t, dt) {
   }
 }
 
+/* =====================================================================
+   OBBY · carrera de obstáculos con «puertas del saber»
+   Saltos, plataformas móviles, vigas, checkpoints y 4 puertas que solo
+   se abren respondiendo bien. El recorrido es el mismo para todos
+   (depende del área) y se mide el tiempo; fallar suma segundos.
+   ===================================================================== */
+const OB_CX = 800, OB_G = 28, OB_JUMP = 11, OB_SPEED = 8.6;
+let OB = null;
+const obFmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+function obbyBuild(areaId) {
+  const a = areaById(areaId), R = rng(hash32('obby|' + areaId)), root = new THREE.Group();
+  root.position.set(OB_CX, 0, 0); scene.add(root);
+  const O = { areaId, root, plats: [], movers: [], gates: [], cp: null, qs: [], qi: 0, ok: 0, falls: 0, pen: 0, t: 0, mt: 0, started: false, vy: 0, ground: null, coyote: 0, jumpReq: false, done: false, finish: null, cur: null, par: 0, hudT: 0 };
+  const cols = [a.color, '#' + new THREE.Color(a.color).lerp(new THREE.Color('#ffffff'), 0.5).getHexString(), '#' + new THREE.Color(a.color).lerp(new THREE.Color('#1b2440'), 0.25).getHexString(), '#fbbf24', '#f472b6', '#34d399', '#60a5fa'];
+  const plat = (x, zc, w, d, top, c, o) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.7, d), lam(c)); m.position.set(x, top - 0.35, zc); root.add(m);
+    const pl = Object.assign({ m, w, d, top, x, z: zc, x0: x - w / 2, x1: x + w / 2, z0: zc - d / 2, z1: zc + d / 2, dx: 0 }, o || {}); O.plats.push(pl); return pl;
+  };
+  const lim = v => Math.max(-6, Math.min(6, v)), cc = () => cols[(Math.floor(R() * (cols.length - 1)) + 1) === 1 ? 3 : (Math.floor(R() * (cols.length - 1)) + 1)];
+  let cx = 0, ze = -6, cy = 0;
+  const first = plat(0, 0, 12, 12, 0, cols[1], { cp: true }); O.cp = { x: OB_CX, z: 2, y: 0 };
+  const flag = (x, z, top) => { bx(root, 0.2, 3.2, 0.2, '#6b4423', x, top, z); bx(root, 1.3, 0.8, 0.12, a.color, x + 0.65, top + 2.4, z); };
+  flag(-5, -4, 0);
+  const segs = ['gap', 'gap', 'steps', 'moving', 'beam', 'stones'];
+  for (let sc = 0; sc < 4; sc++) {
+    const n = 4 + sc;
+    for (let k = 0; k < n; k++) {
+      let t = segs[Math.floor(R() * segs.length)];
+      if (sc === 0 && (t === 'moving' || t === 'stones')) t = 'gap';
+      if (t === 'steps') {
+        const dir = cy < 1 ? 1 : cy > 3.5 ? -1 : (R() < 0.5 ? 1 : -1);
+        for (let i = 0; i < 3; i++) { cy += dir * 1.1; plat(cx, ze - 0.3 - 1.6, 5, 3.2, cy, cc()); ze -= 3.5; }
+      } else if (t === 'beam') {
+        plat(cx, ze - 2.4 - 4.5, 1.7, 9, cy, cols[2]); ze -= 2.4 + 9;
+      } else if (t === 'stones') {
+        for (let i = 0; i < 3; i++) { const nx = lim(cx + (R() - 0.5) * 4); plat(nx, ze - 2.8 - 1.3, 2.6, 2.6, cy, cc()); cx = nx; ze -= 2.8 + 2.6; }
+      } else if (t === 'moving') {
+        const mp = plat(cx, ze - 3.2 - 2.1, 4.2, 4.2, cy, cols[2], { mv: true });
+        O.movers.push({ p: mp, base: cx, amp: 3.2, w: Math.PI * 2 / 3.8, ph: R() * 6 });
+        const d = 4.5; plat(cx, ze - 3.2 - 4.2 - 3 - d / 2, 6, d, cy, cc()); ze -= 3.2 + 4.2 + 3 + d;
+      } else {
+        const g = 2.4 + R() * 1.6 + sc * 0.15, d = 3.5 + R() * 2.5, w = 5.5 - sc * 0.4 - R() * 0.8, nx = lim(cx + (R() - 0.5) * (g > 3.6 ? 3 : 5));
+        plat(nx, ze - g - d / 2, w, d, cy, cc()); cx = nx; ze -= g + d;
+      }
+    }
+    // plataforma de la puerta del saber
+    const gd = 9, gz = ze - 2.6 - gd / 2, gp = plat(cx, gz, 10, gd, cy, cols[1], { cp: true });
+    const gate = { x: cx, z: gz - 1.5, hw: 5, open: false, p: gp, cool: 0, sink: 0, g: new THREE.Group() };
+    gp.gate = gate; root.add(gate.g);
+    bx(gate.g, 0.7, 5.4, 0.7, '#1b2440', cx - 5, cy, gate.z); bx(gate.g, 0.7, 5.4, 0.7, '#1b2440', cx + 5, cy, gate.z); bx(gate.g, 10.7, 0.7, 0.7, '#1b2440', cx, cy + 5.4, gate.z);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(9.3, 4.6, 0.35), new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.55 })); panel.position.set(cx, cy + 2.4, gate.z); gate.g.add(panel);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ map: signTexture('❓ Puerta del saber ' + (sc + 1), a.color) })); sg.position.set(cx, cy + 3, gate.z + 0.25); gate.g.add(sg);
+    flag(cx - 4, gz + 3, cy);
+    O.gates.push(gate); ze = gz - gd / 2; 
+  }
+  // meta
+  const fd = 12, fz = ze - 3 - fd / 2, fp = plat(cx, fz, 14, fd, cy, cols[1], { cp: false }); O.finish = fp;
+  bx(root, 2.4, 0.8, 2.4, '#fbbf24', cx, cy, fz); ball(root, 0.9, '#fde047', cx, cy + 2.1, fz); bx(root, 0.3, 1.2, 0.3, '#fbbf24', cx, cy + 0.8, fz);
+  const bn = new THREE.Mesh(new THREE.PlaneGeometry(9, 2), new THREE.MeshBasicMaterial({ map: signTexture('🏁 META', '#16a34a') })); bn.position.set(cx, cy + 5.2, fz - 3); root.add(bn);
+  O.len = -(fz - fd / 2);
+  const lava = new THREE.Mesh(new THREE.PlaneGeometry(90, O.len + 90), new THREE.MeshBasicMaterial({ color: '#ff5a36' })); lava.rotation.x = -Math.PI / 2; lava.position.set(0, -5, -O.len / 2 + 20); root.add(lava);
+  O.par = Math.round(O.len / 6 + 4 * 14);
+  return O;
+}
+function openObbyMenu() {
+  const me = S.me; if (!me || S.world === 'obby') return; const ob = me.obby || {};
+  openModal(`${mhead('🏁', 'Obby del saber')}<div class="mbody"><div class="say">Corre, salta y cruza plataformas. Cada recorrido tiene <b>4 puertas del saber</b>: solo se abren si respondes bien (¡fallar suma 5 segundos y caerte 3!). Controles: <b>WASD</b> para moverte, <b>ESPACIO</b> para saltar y el mouse para girar la cámara. En celular usa el botón ⤒.</div>
+    <div class="list">${AREAS_ON().map(a => { const b = ob[a.id]; return `<div class="rcard"><p>${a.emoji} <b>${esc(a.nombre)}</b><br><span class="mute">${b && b.best != null ? '🏅 Tu mejor tiempo: ' + obFmt(b.best) + ' · ' + b.n + ' carreras' : 'Aún no lo has jugado'}</span></p><button class="btn sm mint" data-m="obgo" data-a="${a.id}">¡Correr!</button></div>`; }).join('')}</div></div>`);
+}
+function startObby(areaId, opts) {
+  if (!player || !S.me) return;
+  if (!areaOpen(areaId)) { toast('🔒 Esta área está cerrada por ahora.'); return; }
+  const qs = opts && opts.qs ? opts.qs : mgQs(areaId, 8); if (qs.length < 4) { toast('Todavía no hay suficientes retos de esta área para el obby.'); return; }
+  closeModal(); if (S.world === 'area') exitArea(); if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale();
+  S.plazaPos = player.position.clone(); S.world = 'obby'; S.near = null; $('#btnTalk').hidden = true;
+  OB = obbyBuild(areaId); OB.qs = qs; OB.lv0 = levelOf(S.me.xp); OB.race = opts && opts.race || null; OB.cd = OB.race ? 3.2 : 0; OB.pgT = 0; OB.pgLast = -1;
+  const a = areaById(areaId);
+  setSky('#' + new THREE.Color(a.color).lerp(new THREE.Color('#ffffff'), 0.8).lerp(new THREE.Color('#8fd3ff'), 0.4).getHexString());
+  player.position.set(OB_CX, 0, 2); player.rotation.y = Math.PI; camYaw = 0; S.snap = true; player.userData.amp = 0;
+  $('#btnPlaza').hidden = true; $('#hudWorld').hidden = true; $('#obHud').hidden = false; document.body.classList.add('obby');
+  presenceSwitch(); gfxFlags(); obbyHud();
+  toast(OB.race ? '🏁 ¡Carrera! Sal cuando termine la cuenta regresiva.' : '🏁 ¡Llega a la meta! Salta con ESPACIO (o el botón ⤒). El tiempo empieza cuando te mueves.');
+}
+function exitObby() {
+  const O = OB; if (!O) return; OB = null;
+  if (O.race && !O.done) { carreraPatch({ [O.race.side + '.fin']: true, [O.race.side + '.dnf']: true, [O.race.side + '.time']: null }); carreraStop(); }
+  O.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
+  scene.remove(O.root); S.world = 'plaza'; S.near = null;
+  setSky(WORLDS[S.bim - 1].sky);
+  if (player) { if (S.plazaPos) { player.position.copy(S.plazaPos); S.plazaPos = null; } player.position.y = 0; }
+  S.snap = true; $('#obHud').hidden = true; document.body.classList.remove('obby'); presenceSwitch();
+}
+function obbyHud() {
+  const O = OB; if (!O) return;
+  $('#obTxt').textContent = '⏱ ' + obFmt(O.t + O.pen) + (O.pen ? ' (+' + O.pen + ' s)' : '') + ' · 🚪 ' + O.gates.filter(g => g.open).length + '/4 · ⬇️ ' + O.falls + (O.race ? ' · 🆚 ' + O.race.rivalName + ' ' + O.race.rivalProg + '%' : '');
+}
+function obRespawn(penal) {
+  const O = OB; if (!O || !player) return; const c = O.cp;
+  player.position.set(c.x, c.y + 0.2, c.z); O.vy = 0; O.ground = null; O.coyote = 0; S.snap = true;
+  if (penal) { O.pen += 3; O.falls++; toast('⬇️ ¡Caíste! +3 segundos'); } obbyHud();
+}
+const obIn = (pl, lx, z, m) => lx > pl.x0 - m && lx < pl.x1 + m && z > pl.z0 - m && z < pl.z1 + m;
+function obbyMove(dt) {
+  const O = OB; if (!O || O.done) return;
+  if (O.cd > 0) { O.cd -= dt; if (O.cd > 0) { $('#obTxt').textContent = '🏁 ¡Prepárate! ' + Math.ceil(O.cd - 0.2 > 0 ? O.cd - 0.2 : 0) || '¡YA!'; return; } O.started = true; toast('¡YA! 🏁'); }
+  const u = player.userData, p = player.position;
+  let ix = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0) + joy.x, iy = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + joy.y;
+  const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
+  const moving = len > 0.08, wantJump = keys[' '] || O.jumpReq;
+  if (!O.started && (moving || wantJump)) O.started = true;
+  if (O.started) O.t += dt;
+  O.mt += dt;
+  O.movers.forEach(m => { const nx = m.base + m.amp * Math.sin(O.mt * m.w + m.ph), pl = m.p; pl.dx = nx - pl.x; pl.x = nx; pl.x0 = nx - pl.w / 2; pl.x1 = nx + pl.w / 2; pl.m.position.x = nx; });
+  O.gates.forEach(g => { if (g.open && g.sink < 1) { g.sink = Math.min(1, g.sink + dt * 1.6); g.g.position.y = -5.8 * g.sink; if (g.sink >= 1) g.g.visible = false; } });
+  if (O.ground && O.ground.dx) p.x += O.ground.dx;
+  const px = p.x, pz = p.z, prevY = p.y;
+  if (moving) {
+    const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
+    const mx = fx * iy + rx * ix, mz = fz * iy + rz * ix, sp = OB_SPEED * Math.min(1, len);
+    p.x += mx * sp * dt; p.z += mz * sp * dt;
+    let d = Math.atan2(mx, mz) - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * Math.min(1, dt * 12); u.walk += dt * 11;
+  }
+  // puertas cerradas
+  O.gates.forEach(g => { if (!g.open && Math.abs(p.x - OB_CX - g.x) < g.hw + 0.3 && p.z < g.z + 0.9 && p.z > g.z - 1.2 && p.y < g.p.top + 5) p.z = g.z + 0.9; });
+  // los lados de las plataformas son sólidos
+  const solid = (x, z) => O.plats.some(pl => obIn(pl, x - OB_CX, z, 0.35) && p.y < pl.top - 0.35 && p.y + 1.7 > pl.top - 0.7);
+  if (solid(p.x, p.z)) { if (!solid(px, p.z)) p.x = px; else if (!solid(p.x, pz)) p.z = pz; else { p.x = px; p.z = pz; } }
+  // salto y gravedad
+  if (wantJump && O.coyote > 0) { O.vy = OB_JUMP; O.coyote = 0; }
+  O.jumpReq = false;
+  O.vy -= OB_G * dt; p.y += O.vy * dt;
+  O.ground = null;
+  if (O.vy <= 0) { let best = null; O.plats.forEach(pl => { if (obIn(pl, p.x - OB_CX, p.z, 0.3) && prevY >= pl.top - 0.3 && p.y <= pl.top && (!best || pl.top > best.top)) best = pl; }); if (best) { p.y = best.top; O.vy = 0; O.ground = best; } }
+  O.coyote = O.ground ? 0.12 : Math.max(0, O.coyote - dt);
+  if (O.ground && O.ground.cp) { const gt = O.ground.gate; O.cp = { x: OB_CX + O.ground.x, z: gt && gt.open ? O.ground.z0 + 1.5 : O.ground.z1 - 1.5, y: O.ground.top }; }
+  u.amp += ((moving || !O.ground ? 0.75 : 0) - u.amp) * Math.min(1, dt * 10); swing(player, u.amp, u.walk);
+  if (p.y < -8) { obRespawn(true); return; }
+  if (O.ground && O.ground.gate && !O.ground.gate.open && p.z < O.ground.gate.z + 2.6) obGate(O.ground.gate);
+  if (O.ground === O.finish && O.started) { obbyFinish(); return; }
+  O.hudT -= dt; if (O.hudT <= 0) { O.hudT = 0.1; obbyHud(); }
+  if (O.race) { O.pgT -= dt; if (O.pgT <= 0) { O.pgT = 1.5; const pg = Math.max(0, Math.min(99, Math.round(-p.z / O.len * 100))); if (pg !== O.pgLast) { O.pgLast = pg; carreraPatch({ [O.race.side + '.prog']: pg }); } } }
+}
+function obGate(g) {
+  const O = OB; if (!O || g.open || S.lock || performance.now() < g.cool) return;
+  const q = O.qs[O.qi % O.qs.length]; O.qi++; O.cur = { g, q, done: false }; const a = areaById(O.areaId);
+  const opts = q.tipo === 'mcq' ? q.opciones.map((o, i) => `<button class="opt" data-m="obOpt" data-v="${i}">${esc(o)}</button>`) : [['true', '✔ Verdadero'], ['false', '✘ Falso']].map(([v, t]) => `<button class="opt" data-m="obOpt" data-v="${v}">${t}</button>`);
+  openModal(`${mhead('🚪', 'Puerta del saber ' + (O.gates.indexOf(g) + 1) + ' de 4')}<div class="mbody"><div class="say">Responde bien para abrir la puerta. Si fallas, pierdes 5 segundos. (El tiempo no corre mientras piensas.)</div><div class="enun">${esc(q.enunciado)}</div><div class="opts">${opts.join('')}</div><div id="obFb"></div></div>`, { color: a.color });
+}
+function obAnswer(val) {
+  const O = OB; if (!O || !O.cur || O.cur.done) return; O.cur.done = true; const { g, q } = O.cur;
+  const v = q.tipo === 'mcq' ? +val : val === 'true', ok = evalAns(q, v);
+  mgStat(q, ok); beep(ok);
+  document.querySelectorAll('#modalCard .opt').forEach(bn => { const dv = bn.dataset.v, right = q.tipo === 'mcq' ? +dv === q.correcta : (dv === 'true') === q.correcta; if (right) bn.classList.add('ok'); else if (dv === String(val)) bn.classList.add('bad'); bn.disabled = true; });
+  if (ok) { g.open = true; O.ok++; } else O.pen += 5;
+  const fb = $('#obFb'); if (fb) fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><h3>${ok ? '¡Puerta abierta! 🔓' : 'Incorrecto: +5 segundos'}</h3>${ok ? '' : `<div>La respuesta correcta es <b>${esc(correctText(q))}</b>.</div>`}<div style="margin-top:6px">${esc(q.explicacion)}</div></div>`;
+  obbyHud();
+  setTimeout(() => { if (OB === O && O.cur && O.cur.g === g) { g.cool = performance.now() + 900; closeModal(); } }, ok ? 1300 : 3200);
+}
+function obbyFinish() {
+  const O = OB; if (!O || O.done) return; O.done = true; const me = S.me, time = Math.round((O.t + O.pen) * 10) / 10, par = O.par;
+  if (O.race) { const rc = O.race; rc.myTime = time; rc.myFin = true; exitObby(); carreraPatch({ [rc.side + '.fin']: true, [rc.side + '.time']: time, [rc.side + '.prog']: 100 }); carreraResult(); return; }
+  const stars = time <= par * 1.5 ? 3 : time <= par * 2.5 ? 2 : 1;
+  me.obby = me.obby || {}; const b = me.obby[O.areaId] = me.obby[O.areaId] || { best: null, n: 0 }; const nuevo = b.best == null || time < b.best; if (nuevo) b.best = time; b.n++;
+  const g = { type: 'obby', areaId: O.areaId, lv0: O.lv0 }, falls = O.falls, ok = O.ok, best = b.best;
+  exitObby(); closeModal();
+  miniResult(g, '🏁', 'Obby del saber', stars, [`Tiempo: <b>${obFmt(time)}</b> (referencia ${obFmt(par)}) · ${falls} caída(s) · ${ok}/4 puertas abiertas a la primera.`, nuevo ? '🏅 ¡Nuevo récord personal!' : 'Tu mejor tiempo en esta área: <b>' + obFmt(best) + '</b>.']);
+}
+$('#obExit').addEventListener('click', () => { if (!OB) return; if (OB.race && !OB.done && !confirm('¿Abandonar la carrera? Tu rival ganará.')) return; exitObby(); });
+$('#obCp').addEventListener('click', () => { if (OB && !OB.done) { OB.pen += 3; obRespawn(false); } });
+$('#btnJump').addEventListener('pointerdown', e => { e.preventDefault(); if (OB) OB.jumpReq = true; });
+
+
+/* =====================================================================
+   ACCESIBILIDAD · leer en voz alta, letra grande, alto contraste, más tiempo
+   Se guarda en el equipo del estudiante.
+   ===================================================================== */
+const ACC = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem('ms_acc')) || {}; } catch (e) {} return { voz: !!v.voz, big: !!v.big, hc: !!v.hc, extra: !!v.extra }; })();
+function accApply() { document.body.classList.toggle('acc-big', ACC.big); document.body.classList.toggle('acc-hc', ACC.hc); try { localStorage.setItem('ms_acc', JSON.stringify(ACC)); } catch (e) {} }
+function accSpeak(text, lang) {
+  try {
+    if (!('speechSynthesis' in window)) { toast('Este navegador no puede leer en voz alta.'); return; }
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang || 'es-PE'; u.rate = 0.92;
+    const vs = speechSynthesis.getVoices(), pre = (lang || 'es').slice(0, 2), v = vs.find(x => x.lang === u.lang) || vs.find(x => x.lang.toLowerCase().startsWith(pre)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) { console.warn(e); }
+}
+function accLang() { const id = (S.session && S.session.areaId) || (S.mg && S.mg.areaId) || (OB && OB.areaId) || (RO && RO.d && RO.d.area) || (S.areaId); return id === 'ing' ? 'en-US' : 'es-PE'; }
+function accText(c) {
+  const en = c.querySelector('.enun'); if (!en) return ''; const opts = [...c.querySelectorAll('.opt')].map((o, i) => 'Opción ' + 'ABCD'[i] + ': ' + o.textContent.trim());
+  return en.textContent.replace('🔊', '').trim() + '. ' + opts.join('. ');
+}
+function accHook() {
+  const c = $('#modalCard'); if (!c) return; const en = c.querySelector('.enun'); if (!en || en.querySelector('.accb')) return;
+  const b = document.createElement('button'); b.className = 'btn sm alt accb'; b.type = 'button'; b.dataset.m = 'accSpeak'; b.title = 'Escuchar la pregunta'; b.setAttribute('aria-label', 'Escuchar la pregunta'); b.textContent = '🔊'; en.insertBefore(b, en.firstChild);
+  if (ACC.voz) setTimeout(() => { if (c.contains(b)) accSpeak(accText(c), accLang()); }, 350);
+}
+new MutationObserver(() => accHook()).observe($('#modalCard'), { childList: true, subtree: true });
+function openAcc() {
+  const row = (k, t, d) => `<label class="chip" style="margin:0;display:flex;gap:10px;align-items:flex-start;padding:10px"><input type="checkbox" class="accC" data-k="${k}" ${ACC[k] ? 'checked' : ''} style="width:auto;margin-top:4px"><span><b>${t}</b><br><span class="mute">${d}</span></span></label>`;
+  openModal(`${mhead('♿', 'Accesibilidad')}<div class="mbody"><div class="say">Elige lo que te ayude. Se guarda en este equipo.</div><div style="display:grid;gap:8px">
+    ${row('voz', '🔊 Leer las preguntas en voz alta', 'Lee sola cada pregunta con sus opciones. También hay un botón 🔊 en cada pregunta.')}
+    ${row('big', '🔎 Letra más grande', 'Agranda las ventanas de preguntas y lecciones.')}
+    ${row('hc', '◐ Alto contraste', 'Fondo blanco, letras negras y bordes más gruesos.')}
+    ${row('extra', '⏳ Más tiempo', 'Duplica el tiempo en la arena contrarreloj, la carrera de preguntas y la batalla.')}</div>
+    <div class="row"><button class="btn mint" data-m="accTest">🔊 Probar la voz</button><button class="btn" data-m="close">Listo</button></div></div>`);
+}
+$('#modalCard').addEventListener('change', e => { const t = e.target; if (t.classList && t.classList.contains('accC')) { ACC[t.dataset.k] = t.checked; accApply(); } });
+accApply();
+
+/* ---------- calidad gráfica (baja · media · alta) ---------- */
+const GFX = { q: 'media', sh: 0, auto: true, fN: 0, fT: 0, drops: 0, dome: null, grass: null };
+const GFX_LV = { baja: { pr: 1, sh: 0, tm: 0, sky: 0, tex: 0 }, media: { pr: 1.5, sh: 1024, tm: 0, sky: 1, tex: 1 }, alta: { pr: 2, sh: 2048, tm: 0, sky: 1, tex: 1 } };
+const gfxStored = () => { try { const v = localStorage.getItem('ms_gfx'); return GFX_LV[v] ? v : ''; } catch (e) { return ''; } };
+function gfxGrassTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const v = 205 + Math.floor(Math.random() * 50); x.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (0.25 + Math.random() * 0.4) + ')'; x.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 2 + Math.random() * 5); }
+  for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(150,170,140,' + (0.05 + Math.random() * 0.08) + ')'; x.beginPath(); x.arc(Math.random() * 256, Math.random() * 256, 6 + Math.random() * 16, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(55, 55); t.anisotropy = 4; return t;
+}
+function gfxDome() {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 12), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color('#5aa0ff') }, bot: { value: new THREE.Color('#9fd8ff') } },
+    vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ float k = smoothstep(0.0, 0.8, h); gl_FragColor = vec4(mix(bot, top, k), 1.0); }'
+  }));
+  m.frustumCulled = false; m.renderOrder = -10; scene.add(m); return m;
+}
+function gfxFlags() {
+  scene.traverse(o => {
+    if (!o.isMesh || o.userData._g) return; o.userData._g = 1;
+    const mt = o.material; if (!mt || mt.isMeshBasicMaterial || mt.isShaderMaterial) return;
+    const flat = ['PlaneGeometry', 'CircleGeometry', 'RingGeometry'].includes(o.geometry.type);
+    o.receiveShadow = true; o.castShadow = !flat;
+  });
+}
+function applyGfx(q, save) {
+  const L = GFX_LV[q]; GFX.q = q; GFX.sh = L.sh;
+  if (!GFX.dome) GFX.dome = gfxDome(); if (!GFX.grass) GFX.grass = gfxGrassTex();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, L.pr)); resize();
+  renderer.shadowMap.enabled = !!L.sh; renderer.shadowMap.type = q === 'alta' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  sun.castShadow = !!L.sh;
+  if (L.sh) {
+    sun.shadow.mapSize.set(L.sh, L.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    const c = sun.shadow.camera; c.left = -42; c.right = 42; c.top = 42; c.bottom = -42; c.near = 1; c.far = 260; c.updateProjectionMatrix();
+    sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.05;
+  }
+  renderer.toneMapping = L.tm ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; renderer.toneMappingExposure = 1;
+  GFX.dome.visible = !!L.sky; PM.ground.map = L.tex ? GFX.grass : null;
+  scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+  gfxFlags();
+  if (save) { GFX.auto = false; try { localStorage.setItem('ms_gfx', q); } catch (e) {} }
+}
+function gfxInit() { const st = gfxStored(); GFX.auto = !st; scene.add(sun.target); applyGfx(st || 'media'); setInterval(() => { if (GFX.sh) gfxFlags(); }, 3000); }
+function gfxCycle() {
+  const o = ['baja', 'media', 'alta'], q = o[(o.indexOf(GFX.q) + 1) % 3];
+  applyGfx(q, true); toast('🎮 Gráficos: ' + q + (q === 'baja' ? ' (más fluido)' : q === 'alta' ? ' (sombras suaves y más detalle)' : ' (equilibrado)'));
+}
+function gfxFps(dt) {   // si el equipo va lento y el estudiante no eligió, baja la calidad solo
+  if (!GFX.auto || GFX.q === 'baja' || dt <= 0) return;
+  GFX.fN++; GFX.fT += dt; if (GFX.fN < 150) return;
+  const avg = GFX.fT / GFX.fN; GFX.fN = 0; GFX.fT = 0;
+  if (avg > 0.045 && GFX.drops < 2) { GFX.drops++; applyGfx(GFX.q === 'alta' ? 'media' : 'baja'); toast('🎮 Se bajó la calidad gráfica para que el juego vaya fluido. Puedes cambiarla con el botón Gráficos.'); }
+}
+function gfxSky() {
+  if (!GFX.dome || !GFX.dome.visible) return; const E = ENV, u = GFX.dome.material.uniforms;
+  GFX.dome.position.copy(camera.position);
+  u.bot.value.copy(E.a); u.top.value.copy(E.a).multiply(E.b.set(0.6, 0.76, 1.0));
+}
+
 function tick() {
   requestAnimationFrame(tick);
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const dtr = clock.getDelta(), dt = Math.min(dtr, 0.05), t = clock.elapsedTime;
+  if (S.mode === 'play') gfxFps(dtr);
   if (S.mode === 'play' && !S.lock && player) { movePlayer(dt); updateNear(); }
   else if (S.mode === 'play' && player) { swing(player, 0, 0); }
   if (S.mode === 'creator' && player) { player.rotation.y += dt * 0.7; swing(player, 0.05, t * 2); }
@@ -1776,9 +2029,10 @@ function tick() {
   areaAnim.forEach((s, i) => { s.position.y = s.userData.y0 + Math.sin(t * 2 + i) * 0.18; });
   plazaAnim.forEach((s, i) => { s.position.y = s.userData.y0 + Math.sin(t * 2 + i) * 0.18; });
   presenceTick(dt, t);
+  if (RO) royaleTick(dt, t);
   if (S.world === 'area' && S.mode === 'play' && !S.lock && player) areaOrbs.forEach(o => { if (!o.got) { o.m.rotation.y += dt * 2; o.m.position.y = 1.2 + Math.sin(t * 3 + o.z) * 0.2; if (Math.hypot(player.position.x - o.x, player.position.z - o.z) < 1.9) collectOrb(o); } });
   updateCamera(t, dt);
-  envTick(dt);
+  envTick(dt); gfxSky();
   renderer.render(scene, camera);
 }
 
@@ -1815,7 +2069,7 @@ const precOf = s => { let c = 0, t = 0; Object.values(s.stats || {}).forEach(x =
 const shortName = s => s.nombres.split(' ')[0] + ' ' + s.apellidos.split(' ')[0];
 let persistTimer = null;
 function persist(now) {
-  if (!S.me) return;
+  if (!S.me || S.noSave) return;
   const save = () => { persistTimer = null; if (S.me) Store.saveStudent(S.me).catch(e => console.warn('No se pudo guardar', e)); };
   if (Store.mode !== 'online' || now) { clearTimeout(persistTimer); save(); return; }
   if (!persistTimer) persistTimer = setTimeout(save, 120000);   // en línea: como máximo una escritura cada 2 min salvo eventos importantes
@@ -1885,7 +2139,6 @@ $('#loginCard').addEventListener('submit', async e => {
     }
     st.owned = st.owned || []; st.ok = st.ok || {}; st.temas = st.temas || {}; st.stats = st.stats || {}; st.badges = st.badges || []; st.res = st.res || {}; st.city = st.city || []; st.bosses = st.bosses || {}; st.lessons = st.lessons || {}; st.comp = st.comp || {}; st.evals = st.evals || {}; st.rec = st.rec || {};
     ensureWeek(st); S.me = st; setPlayerAvatar(st.avatar); S.bim = allowedBim(st.bim); applyWorld(S.bim);
-    Store.watchMe(st);
     pinReset();
     if (nuevo) enterCreator(true); else enterPlay();
   } catch (err) { console.error(err); toast('No se pudo conectar. Revisa tu internet e inténtalo de nuevo.'); }
@@ -1912,8 +2165,8 @@ function enterCreator(first) {
   renderCreator();
 }
 function logout() {
-  Store.unwatchMe(); teamStop(); liveStop();
-  if (S.world === 'area') exitArea();
+  teamStop(); liveStop(); carreraStop(); royaleStop();
+  if (S.world === 'area') exitArea(); if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale();
   persist(true); S.me = null; S.mode = 'menu'; S.near = null;
   if (player) { scene.remove(player); player = null; }
   $('#hud').hidden = true; $('#screen-creator').hidden = true; $('#screen-login').hidden = false;
@@ -1972,7 +2225,7 @@ function openPerfil() {
   }).join('');
   const badges = me.badges.map(k => { const [aid, ...rest] = k.split('|'), ar = areaById(aid); return `<span class="tag" style="font-size:14px">🏅 ${esc(rest.join('|'))}${ar ? ' · ' + esc(ar.nombre) : ''}</span>`; }).join('');
   openModal(`${mhead('⭐', 'Mi progreso')}<div class="mbody">
-    <div class="kpis"><div class="kpi"><b>${L}</b>${lvlTitle(L)}</div><div class="kpi"><b>${me.xp}</b>XP total</div><div class="kpi"><b>+${wxpOf(me)}</b>XP esta semana</div><div class="kpi"><b>${precOf(me)}%</b>de aciertos</div><div class="kpi"><b>${Object.keys(me.ok).length}</b>retos dominados</div><div class="kpi"><b>${Object.keys(me.bosses || {}).length}</b>jefes vencidos</div><div class="kpi"><b>${(me.arena && me.arena.best) || 0}</b>récord en la Arena</div><div class="kpi"><b>${me.bw || 0}</b>batallas ganadas</div><div class="kpi"><b>${me.dw || 0}</b>duelos ganados</div></div>
+    <div class="kpis"><div class="kpi"><b>${L}</b>${lvlTitle(L)}</div><div class="kpi"><b>${me.xp}</b>XP total</div><div class="kpi"><b>+${wxpOf(me)}</b>XP esta semana</div><div class="kpi"><b>${precOf(me)}%</b>de aciertos</div><div class="kpi"><b>${Object.keys(me.ok).length}</b>retos dominados</div><div class="kpi"><b>${Object.keys(me.bosses || {}).length}</b>jefes vencidos</div><div class="kpi"><b>${(me.arena && me.arena.best) || 0}</b>récord en la Arena</div><div class="kpi"><b>${me.bw || 0}</b>batallas ganadas</div><div class="kpi"><b>${me.dw || 0}</b>duelos ganados</div><div class="kpi"><b>${me.cw || 0}</b>carreras ganadas</div></div>
     <div><div class="mute" style="margin-bottom:4px">Faltan ${a1 - me.xp} XP para el nivel ${L + 1}</div><div class="bar"><i style="width:${Math.round((me.xp - a0) / (a1 - a0) * 100)}%"></i></div></div>
     <div><h3 style="font-size:22px;margin-bottom:8px">Mis recursos · 🏙️ ${me.city.length} construcciones</h3>${AREAS.map(a => `<span class="tag" style="font-size:14px">${RES[a.id][0]} ${RES[a.id][1]}: ${me.res[a.id] || 0}</span>`).join('')}</div>
     <div><h3 style="font-size:22px;margin-bottom:8px">Avance por área</h3><div class="list">${rows || '<p class="mute">Aún no hay retos cargados para tu grado.</p>'}</div></div>
@@ -2034,7 +2287,7 @@ function evalItems(areaId, fase) {
 function openEval() {
   const f = evalFase(), me = S.me; if (!f || !me) { toast('No hay ninguna evaluación abierta.'); return; }
   me.evals = me.evals || {}; const done = me.evals[f] = me.evals[f] || {}, en = me.evals.entrada || {};
-  const rows = AREAS.map(a => {
+  const rows = AREAS_ON().map(a => {
     const n = evalPool(a.id).length; if (!n) return '';
     const d = done[a.id], e0 = en[a.id];
     const info = d ? 'Completada · ' + Math.round(d.c / d.t * 100) + '%' + (f === 'salida' && e0 ? ' (entrada ' + Math.round(e0.c / e0.t * 100) + '%)' : '') : Math.min(n, S.config.evalN || 10) + ' preguntas';
@@ -2151,7 +2404,7 @@ function tRetos() {
       <div><label for="tfArea">Área</label><select id="tfArea"><option value="">Todas</option>${AREAS.map(a => `<option value="${a.id}" ${T.fArea === a.id ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('')}</select></div>
       <div><label for="tfGrado">Grado</label><select id="tfGrado"><option value="">Todos</option>${gradosPerm().map(g => `<option value="${g}" ${String(T.fGrado) === String(g) ? 'selected' : ''}>${g}°</option>`).join('')}</select></div>
       <div><label for="tfBim">Bimestre</label><select id="tfBim"><option value="">Todos</option>${[1, 2, 3, 4].map(b => `<option value="${b}" ${String(T.fBim) === String(b) ? 'selected' : ''}>${ROMAN[b]} bimestre</option>`).join('')}</select></div>
-      <div style="flex:0 0 auto"><button class="btn mint" data-m="tnew">Nuevo reto</button></div>
+      <div style="flex:0 0 auto"><button class="btn mint" data-m="tnew">Nuevo reto</button></div><div style="flex:0 0 auto"><button class="btn" data-m="timpx">📥 Cargar varios desde Excel</button></div>
     </div>
     <p class="mute">${list.length} retos. Cada reto necesita una explicación: es la retroalimentación que verá el estudiante al responder.</p>
     <div class="list">${list.map(r => { const a = areaById(r.area); return `<div class="rcard"><div><p>${esc(r.enunciado)}</p><span class="tag">${a ? a.emoji + ' ' + esc(a.nombre) : esc(r.area)}</span><span class="tag">${esc(r.tema)}</span><span class="tag">${(r.grados || []).join('°, ')}°</span><span class="tag">${tipoName[r.tipo] || r.tipo}</span>${r.competencia ? `<span class="tag" title="${esc(compName(r.competencia))}">🎯 ${esc(compName(r.competencia).slice(0, 38))}…</span>` : ''}<span class="tag">${ROMAN[r.bimestre || 1]} bim.</span></div><div style="display:flex;gap:6px"><button class="btn sm" data-m="tedit" data-id="${esc(r.id)}">Editar</button><button class="btn sm coral" data-m="tdel" data-id="${esc(r.id)}">Borrar</button></div></div>`; }).join('') || '<p class="mute">No hay retos con este filtro.</p>'}</div>`;
@@ -2244,9 +2497,9 @@ async function tProgreso() {
     <div class="row" style="align-items:end;margin-bottom:12px">
       <div><label for="pgSel">Grado</label><select id="pgSel"><option value="">Todos</option>${gradosPerm().map(g => `<option value="${g}" ${String(T.pg) === String(g) ? 'selected' : ''}>${g}°</option>`).join('')}</select></div>
       <div><label for="psSel">Sección</label><select id="psSel"><option value="">Todas</option>${seccsPerm().map(s => `<option ${T.ps === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
-      <div style="flex:0 0 auto"><button class="btn sm" data-m="tcsv">Descargar CSV</button></div>
-      <div style="flex:0 0 auto"><button class="btn sm coral" data-m="trsAll" ${list.length ? '' : 'disabled'}>↺ Reiniciar ranking y progreso…</button></div>
+      <div style="flex:0 0 auto"><button class="btn sm" data-m="tcsv">Descargar CSV</button></div><div style="flex:0 0 auto"><button class="btn sm mint" data-m="treport">📄 Reporte de impacto (imprimir / PDF)</button></div>
     </div>
+    <div class="panel" style="padding:12px;display:grid;gap:8px;margin-bottom:12px"><b>Reiniciar a todo el grupo mostrado (${list.length})</b><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm alt" data-m="trst" data-k="sem">↺ Ranking semanal</button><button class="btn sm alt" data-m="trst" data-k="xp">↺ XP y ranking general</button><button class="btn sm coral" data-m="trst" data-k="all">↺ Todo el progreso</button></div><span class="mute">Usa los filtros de grado y sección para elegir a quiénes. Se pide confirmación. Si alguien está jugando, se le cierra la sesión.</span></div>
     <div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${list.length}</b>estudiantes</div><div class="kpi"><b>${list.length ? Math.round(list.reduce((a, s) => a + precOf(s), 0) / list.length) : 0}%</b>aciertos promedio</div><div class="kpi"><b>${list.reduce((a, s) => a + Object.keys(s.ok || {}).length, 0)}</b>retos dominados</div></div>
     <h3 style="font-size:20px;margin-bottom:6px">Evaluación de entrada y de salida</h3>
     ${evRows ? `<div class="tbl" style="margin-bottom:6px"><table><thead><tr><th>Área</th><th>Entrada (estudiantes)</th><th>Salida (estudiantes)</th><th>Mejora (quienes rindieron ambas)</th></tr></thead><tbody>${evRows}</tbody></table></div><p class="mute" style="margin:0 0 14px">Promedio de aciertos. La mejora son puntos porcentuales, calculados solo con estudiantes que rindieron entrada y salida en esa área.</p>` : '<p class="mute">Aún no hay evaluaciones rendidas. Ábrelas en «Datos y respaldo».</p>'}
@@ -2255,7 +2508,7 @@ async function tProgreso() {
     <h3 style="font-size:20px;margin-bottom:6px">Temas que más cuestan</h3>
     ${weak ? `<ul style="margin:0 0 14px;padding-left:20px;font-weight:700">${weak}</ul>` : '<p class="mute">Aún no hay suficientes respuestas para detectar temas difíciles.</p>'}
     <div class="tbl"><table><thead><tr><th>Estudiante</th><th>Gr./Sec.</th><th>Nivel</th><th>XP</th><th>Retos dominados</th><th>Aciertos</th><th>Entrada</th><th>Salida</th><th>Esfuerzo</th><th>Insignias</th><th></th></tr></thead><tbody>
-    ${list.map(s => `<tr><td>${esc(s.apellidos)}, ${esc(s.nombres)}</td><td>${s.grado}° ${esc(s.seccion)}</td><td>${levelOf(s.xp)}</td><td>${s.xp}</td><td>${Object.keys(s.ok || {}).length}</td><td>${precOf(s)}%</td><td>${evAvg(s, 'entrada') === null ? '—' : evAvg(s, 'entrada') + '%'}</td><td>${evAvg(s, 'salida') === null ? '—' : evAvg(s, 'salida') + '%'}</td><td title="Mejor racha de semanas · apoyos en equipo · temas superados">🔥${recVal(s.rec || {}, 'sem')} 🤝${(s.rec || {}).apoyo || 0} 💪${(s.rec || {}).mejoras || 0}</td><td>${(s.badges || []).length}</td><td><button class="btn sm alt" data-m="tpin" data-id="${esc(s.id)}" aria-label="Reiniciar el PIN de ${esc(s.nombres)} ${esc(s.apellidos)}">🔑 PIN</button> <button class="btn sm alt" data-m="trsOne" data-id="${esc(s.id)}" aria-label="Reiniciar el progreso de ${esc(s.nombres)} ${esc(s.apellidos)}">↺ Reiniciar</button> <button class="btn sm coral" data-m="tdelst" data-id="${esc(s.id)}" aria-label="Eliminar a ${esc(s.nombres)} ${esc(s.apellidos)}">🗑️ Eliminar</button></td></tr>`).join('') || '<tr><td colspan="11" class="mute">Aún no hay estudiantes registrados.</td></tr>'}
+    ${list.map(s => `<tr><td>${esc(s.apellidos)}, ${esc(s.nombres)}</td><td>${s.grado}° ${esc(s.seccion)}</td><td>${levelOf(s.xp)}</td><td>${s.xp}</td><td>${Object.keys(s.ok || {}).length}</td><td>${precOf(s)}%</td><td>${evAvg(s, 'entrada') === null ? '—' : evAvg(s, 'entrada') + '%'}</td><td>${evAvg(s, 'salida') === null ? '—' : evAvg(s, 'salida') + '%'}</td><td title="Mejor racha de semanas · apoyos en equipo · temas superados">🔥${recVal(s.rec || {}, 'sem')} 🤝${(s.rec || {}).apoyo || 0} 💪${(s.rec || {}).mejoras || 0}</td><td>${(s.badges || []).length}</td><td><button class="btn sm alt" data-m="tpin" data-id="${esc(s.id)}" aria-label="Reiniciar el PIN de ${esc(s.nombres)} ${esc(s.apellidos)}">🔑 PIN</button> <button class="btn sm alt" data-m="trst" data-k="all" data-id="${esc(s.id)}" aria-label="Reiniciar el progreso de ${esc(s.nombres)} ${esc(s.apellidos)}">↺ Progreso</button> <button class="btn sm coral" data-m="tdelst" data-id="${esc(s.id)}" aria-label="Eliminar a ${esc(s.nombres)} ${esc(s.apellidos)}">🗑️ Eliminar</button></td></tr>`).join('') || '<tr><td colspan="11" class="mute">Aún no hay estudiantes registrados.</td></tr>'}
     </tbody></table></div>`;
 }
 /* ---------- administrador: docentes ---------- */
@@ -2313,75 +2566,62 @@ async function tdAction(m, id) {
     tDocentes();
   } catch (e) { console.error(e); toast('No se pudo completar la acción.'); }
 }
+
+/* ---------- reporte de impacto imprimible (para el informe del proyecto) ---------- */
+function reporteHtml(list) {
+  const N = list.length, act = list.filter(s => Object.values(s.stats || {}).some(v => v.t > 0)), pc = (c, t) => t ? Math.round(c / t * 100) : null, fm = v => v === null ? '—' : v + '%';
+  let rc = 0, rt = 0, xp = 0, dom = 0, apo = 0, mej = 0, rach = 0; list.forEach(s => { Object.values(s.stats || {}).forEach(v => { rc += v.c; rt += v.t; }); xp += s.xp || 0; dom += Object.keys(s.ok || {}).length; const r = s.rec || {}; apo += r.apoyo || 0; mej += r.mejoras || 0; if (recVal(r, 'sem') >= 2) rach++; });
+  const evRows = AREAS.map(a => {
+    let ne = 0, se = 0, ns = 0, ss = 0, nb = 0, sd = 0;
+    list.forEach(s => { const E = s.evals || {}, en = (E.entrada || {})[a.id], sa = (E.salida || {})[a.id]; if (en && en.t) { ne++; se += en.c / en.t; } if (sa && sa.t) { ns++; ss += sa.c / sa.t; } if (en && en.t && sa && sa.t) { nb++; sd += sa.c / sa.t - en.c / en.t; } });
+    if (!ne && !ns) return ''; const dd = nb ? Math.round(sd / nb * 100) : null;
+    return `<tr><td>${esc(a.nombre)}</td><td>${ne ? Math.round(se / ne * 100) + '% (' + ne + ')' : '—'}</td><td>${ns ? Math.round(ss / ns * 100) + '% (' + ns + ')' : '—'}</td><td>${dd === null ? '—' : (dd > 0 ? '+' : '') + dd + ' puntos (' + nb + ')'}</td></tr>`;
+  }).join('');
+  const cagg = {}; list.forEach(s => Object.entries(s.comp || {}).forEach(([k, v]) => { const a = cagg[k] = cagg[k] || { c: 0, t: 0, n: 0 }; a.c += v.c; a.t += v.t; a.n++; }));
+  const compRows = Object.entries(cagg).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => { const ar = areaById(compArea(k)); return `<tr><td>${ar ? esc(ar.nombre) : ''}</td><td>${esc(compName(k))}</td><td>${v.t}</td><td>${pc(v.c, v.t)}%</td><td>${v.n}</td></tr>`; }).join('');
+  const agg = {}; list.forEach(s => Object.entries(s.stats || {}).forEach(([k, v]) => { const a = agg[k] = agg[k] || { c: 0, t: 0 }; a.c += v.c; a.t += v.t; }));
+  const weak = Object.entries(agg).filter(([, v]) => v.t >= 3).sort((x, y) => x[1].c / x[1].t - y[1].c / y[1].t).slice(0, 5).map(([k, v]) => { const [aid, ...r] = k.split('|'), ar = areaById(aid); return `<li>${ar ? esc(ar.nombre) + ': ' : ''}<b>${esc(r.join('|'))}</b> (${pc(v.c, v.t)}% de aciertos en ${v.t} respuestas)</li>`; }).join('');
+  const groups = {}; list.forEach(s => { const k = s.grado + '° ' + s.seccion; (groups[k] = groups[k] || []).push(s); });
+  const gRows = Object.keys(groups).sort().map(k => { const g = groups[k]; let c = 0, t = 0, en = [], sa = []; g.forEach(s => { Object.values(s.stats || {}).forEach(v => { c += v.c; t += v.t; }); const a = evAvg(s, 'entrada'), b = evAvg(s, 'salida'); if (a !== null) en.push(a); if (b !== null) sa.push(b); }); const av = x => x.length ? Math.round(x.reduce((m, n) => m + n, 0) / x.length) + '%' : '—'; return `<tr><td>${esc(k)}</td><td>${g.length}</td><td>${fm(pc(c, t))}</td><td>${av(en)}</td><td>${av(sa)}</td></tr>`; }).join('');
+  const fil = (T.pg ? T.pg + '° grado' : 'Todos los grados') + ' · ' + (T.ps ? 'sección ' + T.ps : 'todas las secciones');
+  return `<h1>Reporte de impacto · MundoSaber</h1><p>${esc(CONFIG.colegio)}<br>Fecha: ${new Date().toLocaleDateString('es-PE')} · ${esc(fil)}</p>
+  <h2>1. Participación y logro</h2><table><tbody><tr><td>Estudiantes registrados</td><td><b>${N}</b></td></tr><tr><td>Estudiantes que respondieron retos</td><td><b>${act.length}</b> (${fm(pc(act.length, N))})</td></tr><tr><td>Respuestas registradas</td><td><b>${rt}</b></td></tr><tr><td>Aciertos</td><td><b>${fm(pc(rc, rt))}</b></td></tr><tr><td>Retos dominados (total)</td><td><b>${dom}</b></td></tr><tr><td>XP acumulado</td><td><b>${xp}</b></td></tr></tbody></table>
+  <h2>2. Evaluación de entrada y de salida</h2>${evRows ? `<table><thead><tr><th>Área</th><th>Entrada (estudiantes)</th><th>Salida (estudiantes)</th><th>Mejora (quienes rindieron ambas)</th></tr></thead><tbody>${evRows}</tbody></table><p>La mejora se calcula solo con estudiantes que rindieron la entrada y la salida en esa área.</p>` : '<p>Aún no hay evaluaciones rendidas.</p>'}
+  <h2>3. Logro por competencia (CNEB)</h2>${compRows ? `<table><thead><tr><th>Área</th><th>Competencia</th><th>Respuestas</th><th>Aciertos</th><th>Estudiantes</th></tr></thead><tbody>${compRows}</tbody></table>` : '<p>Aún no hay respuestas con competencia asignada.</p>'}
+  <h2>4. Resultados por aula</h2><table><thead><tr><th>Aula</th><th>Estudiantes</th><th>Aciertos</th><th>Entrada</th><th>Salida</th></tr></thead><tbody>${gRows || '<tr><td colspan="5">Sin datos.</td></tr>'}</tbody></table>
+  <h2>5. Esfuerzo y colaboración</h2><table><tbody><tr><td>Apoyos entre compañeros (equipos)</td><td><b>${apo}</b></td></tr><tr><td>Temas superados tras reforzar</td><td><b>${mej}</b></td></tr><tr><td>Estudiantes con racha de 2 o más semanas</td><td><b>${rach}</b></td></tr></tbody></table>
+  <h2>6. Temas que más cuestan</h2>${weak ? '<ul>' + weak + '</ul>' : '<p>Aún no hay suficientes respuestas.</p>'}
+  <p style="margin-top:14px;font-size:11px">Datos generados automáticamente por MundoSaber a partir del uso real de los estudiantes. Los porcentajes de aciertos corresponden a respuestas en el juego; las evaluaciones de entrada y salida usan las mismas preguntas por área.</p>`;
+}
+function printReport() {
+  const html = reporteHtml(T.list || []); $('#printArea').innerHTML = html; document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done); setTimeout(() => window.print(), 100);
+}
 async function tResetPin(id) {
   const st = (T.list || []).find(x => x.id === id); if (!st) return;
   if (!confirm('¿Reiniciar el PIN de ' + st.apellidos + ', ' + st.nombres + '?\n\nEl estudiante creará un PIN nuevo la próxima vez que entre.')) return;
   try { delete st.pinHash; await Store.saveStudent(st); Store._allc = null; toast('PIN reiniciado.'); tProgreso(); }
   catch (e) { console.error(e); toast('No se pudo reiniciar el PIN.'); }
 }
-/* ---------- reiniciar ranking y progreso ---------- */
-const RS_OPTS = [
-  ['xp', 'Ranking y nivel', 'XP total y XP de la semana: todos vuelven al nivel 1.', true],
-  ['prog', 'Progreso de aprendizaje', 'Retos y temas dominados, jefes, lecciones, estadísticas y logro por competencia.', true],
-  ['logros', 'Insignias, misiones y esfuerzo', 'Insignias, misiones de construcción, historias, rachas y reconocimientos.', true],
-  ['evals', 'Evaluaciones de entrada y de salida', 'Podrán rendirse otra vez.', false],
-  ['eco', 'Monedas, recursos y fichas', 'Vuelven a 30 monedas, sin recursos ni fichas.', false],
-  ['ciudad', 'Mi ciudad, compras y avatar', 'Se borra la ciudad y los objetos comprados; el avatar vuelve al inicial.', false]
-];
-function resetFields(st, sel) {
-  const o = JSON.parse(JSON.stringify(st));
-  if (sel.xp) { o.xp = 0; o.wk = { k: weekKey(), base: 0 }; o.wxp = 0; o.wk_k = weekKey(); }
-  if (sel.prog) { o.ok = {}; o.temas = {}; o.bosses = {}; o.lessons = {}; o.stats = {}; o.comp = {}; }
-  if (sel.logros) { o.badges = []; o.mis = []; o.hist = {}; o.rec = {}; }
-  if (sel.evals) o.evals = {};
-  if (sel.eco) { o.coins = 30; o.res = {}; o.fichas = 0; }
-  if (sel.ciudad) { o.city = []; o.owned = []; o.avatar = defaultAvatar(); }
-  o.resetAt = Date.now(); o.updated = Date.now(); return o;
-}
-function tResetView(ids, label) {
-  T.rs = { ids, label }; const n = (T.list || []).filter(x => ids.includes(x.id)).length;
-  $('#tBody').innerHTML = `<div class="say" style="background:#fff3cd"><b>⚠️ Vas a reiniciar a ${n} estudiante${n === 1 ? '' : 's'}:</b> ${esc(label)}.<br>Esta acción <b>no se puede deshacer</b>. Antes se descargará automáticamente un respaldo (archivo JSON) con sus datos actuales: guárdalo en un lugar seguro.</div>
-    <div class="list" style="margin:10px 0">${RS_OPTS.map(([k, t, d, on]) => `<label class="rcard" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="rsOpt" value="${k}" ${on ? 'checked' : ''} style="width:22px;height:22px;flex:none;margin-top:2px"><div><b>${t}</b><div class="mute">${d}</div></div></label>`).join('')}</div>
-    <p class="mute">No se modifican: nombres, grado, sección, PIN ni los equipos.</p>
-    <label for="rsConf">Para confirmar, escribe <b>REINICIAR</b></label><input id="rsConf" autocomplete="off" placeholder="REINICIAR">
-    <div class="row" style="margin-top:10px"><button class="btn alt" data-m="rsCancel">Cancelar</button><button class="btn coral" id="rsGo" data-m="rsGo" disabled>Reiniciar ahora</button></div>`;
-  $('#rsConf').addEventListener('input', e => { $('#rsGo').disabled = e.target.value.trim().toUpperCase() !== 'REINICIAR'; });
-}
-function tResetAll() {
-  const list = T.list || []; if (!list.length) return;
-  tResetView(list.map(x => x.id), list.length + ' estudiantes (' + (T.pg ? T.pg + '°' : 'todos los grados') + (T.ps ? ' ' + T.ps : ', todas las secciones') + ')');
-}
-function tResetOne(id) { const st = (T.list || []).find(x => x.id === id); if (st) tResetView([id], st.apellidos + ', ' + st.nombres + ' (' + st.grado + '° ' + st.seccion + ')'); }
-async function tResetRun() {
-  const rs = T.rs; if (!rs) return; const sel = {}; $$('.rsOpt').forEach(c => { sel[c.value] = c.checked; });
-  if (!Object.values(sel).some(Boolean)) return toast('Elige qué quieres reiniciar.');
-  if ($('#rsConf').value.trim().toUpperCase() !== 'REINICIAR') return;
-  const list = (T.list || []).filter(x => rs.ids.includes(x.id) && aulaOk(x.grado, x.seccion)); if (!list.length) return;
-  download('respaldo-antes-de-reiniciar-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(list, null, 1), 'application/json');
-  $('#tBody').innerHTML = '<p class="mute">Reiniciando a ' + list.length + ' estudiante(s)…</p>';
+async function tResetProg(kind, id) {
+  const list = id ? (T.list || []).filter(x => x.id === id) : (T.list || []); if (!list.length) { toast('No hay estudiantes en la lista.'); return; }
+  const que = { sem: 'el ranking SEMANAL (el XP de esta semana vuelve a 0)', xp: 'el XP y el nivel (el ranking general vuelve a 0; se conservan monedas, retos, insignias y avatar)', all: 'TODO el progreso (XP, monedas, retos, evaluaciones, insignias, ciudad…). Se conservan nombre, aula, PIN, avatar y equipo' }[kind]; if (!que) return;
+  const quien = id ? list[0].apellidos + ', ' + list[0].nombres : list.length + ' estudiante(s) de la lista actual (' + (T.pg ? T.pg + '°' : 'todos los grados') + ' ' + (T.ps || 'todas las secciones') + ')';
+  if (!confirm('¿Reiniciar ' + que + ' de ' + quien + '?\n\nNo se puede deshacer. Si alguien está jugando, se le cerrará la sesión.')) return;
+  if (list.length > 1 && kind !== 'sem' && prompt('Para confirmar escribe REINICIAR') !== 'REINICIAR') { toast('Cancelado.'); return; }
+  let n = 0;
   try {
-    const out = list.map(x => resetFields(x, sel)), res = await Store.resetStudents(out), done = out.filter(o => res.ok.includes(o.id));
-    const mine = S.me && done.find(o => o.id === S.me.id); if (mine) { Object.assign(S.me, mine); updateHUD(); }
-    $('#tBody').innerHTML = '<p class="mute">Verificando que los cambios se mantengan en la base de datos…</p>';
-    await new Promise(r => setTimeout(r, 4000));
-    T.rsLast = { done, fail: res.fail, bad: await Store.verifyReset(done) }; T.rs = null; tResetResult();
-  } catch (e) { console.error(e); toast('No se pudo reiniciar: ' + ((e && (e.code || e.message)) || 'error')); tProgreso(); }
-}
-function tResetResult() {
-  const R = T.rsLast; if (!R) return tProgreso();
-  const nm = id => { const x = (T.list || []).find(y => y.id === id); return x ? esc(x.apellidos + ', ' + x.nombres + ' (' + x.grado + '° ' + x.seccion + ')') : esc(id); };
-  const good = R.done.filter(o => !R.bad.includes(o.id)).length;
-  const why = c => /permission/i.test(c) ? 'Firestore no permite escribir (revisa las reglas)' : /unavailable|network|offline/i.test(c) ? 'sin conexión' : esc(c);
-  $('#tBody').innerHTML = `<div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${good}</b>reiniciados y confirmados</div><div class="kpi"><b>${R.fail.length}</b>no se pudieron escribir</div><div class="kpi"><b>${R.bad.length}</b>sobrescritos después</div></div>
-    ${R.fail.length ? `<div class="say" style="background:#ffe0e0"><b>No se pudieron escribir:</b><ul style="margin:6px 0 0;padding-left:20px">${R.fail.map(f => `<li>${nm(f.id)}: ${why(String(f.err))}</li>`).join('')}</ul></div>` : ''}
-    ${R.bad.length ? `<div class="say" style="background:#fff3cd;margin-top:8px"><b>Volvieron a su progreso anterior:</b> tienen el juego abierto con una versión vieja y lo guardaron encima del reinicio.<ul style="margin:6px 0 0;padding-left:20px">${R.bad.map(id => `<li>${nm(id)}</li>`).join('')}</ul>Pídeles que recarguen la página (Ctrl+Shift+R) y vuelve a reiniciarlos.</div>` : ''}
-    ${!R.fail.length && !R.bad.length ? '<div class="say" style="background:#e6f7ea">✅ Todo quedó reiniciado y confirmado en la base de datos.</div>' : ''}
-    <p class="mute">Si un dispositivo con la versión vieja sigue abierto, puede volver a guardar su progreso más tarde: usa «Comprobar de nuevo» unos minutos después.</p>
-    <div class="row" style="margin-top:10px"><button class="btn alt" data-m="rsCheck">Comprobar de nuevo</button><button class="btn mint" data-m="rsCancel">Volver al progreso</button></div>`;
-}
-async function tResetCheck() {
-  const R = T.rsLast; if (!R) return; $('#tBody').innerHTML = '<p class="mute">Comprobando…</p>';
-  R.bad = await Store.verifyReset(R.done); tResetResult();
+    for (const st of list) {
+      let f = st;
+      if (kind === 'all') { f = newStudent(st.apellidos, st.nombres, st.grado, st.seccion, st.id); ['avatar', 'owned', 'pinHash', 'team', 'created'].forEach(k => { if (st[k] !== undefined) f[k] = st[k]; }); }
+      else if (kind === 'xp') { f.xp = 0; }
+      f.wk = { k: weekKey(), base: kind === 'sem' ? (f.xp || 0) : 0 };
+      await Store.saveStudent(f); n++;
+      if (Live.on) Live.set('ctl/' + st.id, { a: 'reset', t: pnow() }).catch(() => {});
+    }
+    Store._allc = null; toast('Listo: ' + n + ' estudiante(s) reiniciado(s).');
+  } catch (e) { console.error(e); toast('Se reiniciaron ' + n + '. Hubo un error con el resto.'); }
+  tProgreso();
 }
 async function tDeleteStudent(id) {
   const st = (T.list || []).find(x => x.id === id); if (!st) return;
@@ -2400,10 +2640,81 @@ function tDatos() {
     <div class="say">Modo de almacenamiento: <b>${Store.mode === 'online' ? 'en línea (Firebase): ranking y progreso de todo el colegio' : 'local: los datos se guardan solo en este equipo'}</b>.</div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Mundos por bimestre</h3><p class="mute" style="margin:0">Elige el bimestre en curso. Los estudiantes pueden viajar al mundo de ese bimestre y de los anteriores.</p><div class="row" style="align-items:end"><div><label for="cfgBim">Bimestre actual</label><select id="cfgBim">${[1, 2, 3, 4].map(b => `<option value="${b}" ${S.config.bimestreActual === b ? 'selected' : ''}>${ROMAN[b]} bimestre</option>`).join('')}</select></div><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" id="cfgAll" ${S.config.abrirTodos ? 'checked' : ''} style="width:auto"> Abrir todos los mundos</label><button class="btn sm mint" data-m="tcfg" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Evaluación de entrada y de salida</h3><p class="mute" style="margin:0">Abre la evaluación que quieres que rindan los estudiantes. Usa las mismas preguntas en ambas, sin mostrar las respuestas, y una sola vez por área. Así puedes medir cuánto mejoraron.</p><div class="row" style="align-items:end"><div><label for="cfgEv">Evaluación abierta</label><select id="cfgEv">${[['', 'Cerrada'], ['entrada', 'Entrada (diagnóstico)'], ['salida', 'Salida (final)']].map(([v, n]) => `<option value="${v}" ${(S.config.evalFase || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="cfgEvN">Preguntas por área</label><select id="cfgEvN">${[5, 8, 10, 12, 15].map(n => `<option ${(S.config.evalN || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><button class="btn sm mint" data-m="tev" style="flex:0 0 auto">Guardar</button></div></div>
+    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Áreas abiertas para los estudiantes</h3><p class="mute" style="margin:0">Marca las áreas a las que SÍ pueden entrar. Las desmarcadas quedan con 🔒 en la plaza, el obby, la arena, los duelos, las batallas y la evaluación. Los estudiantes ven el cambio la próxima vez que entren o actualicen la página.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${AREAS.map(a => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="arOn" value="${a.id}" ${areaOpen(a.id) ? 'checked' : ''} style="width:auto"> ${a.emoji} ${esc(a.nombre)}</label>`).join('')}</div><div class="row"><button class="btn sm mint" data-m="tareas">Guardar</button><button class="btn sm alt" data-m="tareasAll" data-v="1">Abrir todas</button><button class="btn sm alt" data-m="tareasAll" data-v="0">Cerrar todas</button></div></div>
     <div class="grid2" style="margin-top:12px">
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Respaldo de retos</h3><p class="mute" style="margin:0">Descarga todos los retos en un archivo o carga los de otro docente o equipo.</p><button class="btn sm" data-m="texp">Descargar retos (JSON)</button><input type="file" id="tImp" accept=".json,application/json" aria-label="Cargar retos desde un archivo JSON"></div>
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Para activar el modo en línea</h3><p class="mute" style="margin:0">Crea un proyecto de Firebase con Firestore y pega su configuración en la constante CONFIG.firebase, al inicio del código de este archivo. La clave docente también se cambia ahí (CONFIG.claveDocente).</p></div>
     </div>`;
+}
+
+/* ---------- carga masiva de retos desde Excel / CSV (o pegando celdas) ---------- */
+const IMP_COLS = ['area', 'grado', 'bimestre', 'tema', 'tipo', 'pregunta', 'A', 'B', 'C', 'D', 'correcta', 'explicacion', 'dificultad'];
+function parseTable(text) {
+  text = String(text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n'); const first = text.split('\n')[0] || '';
+  const del = first.includes('\t') ? '\t' : ((first.match(/;/g) || []).length >= (first.match(/,/g) || []).length && first.includes(';') ? ';' : ',');
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === del) { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  row.push(cur); rows.push(row);
+  return rows.filter(r => r.some(x => String(x).trim()));
+}
+function impParse(text) {
+  let rows = parseTable(text); const ok = [], err = [];
+  if (rows.length && norm(rows[0][0]) === 'area') rows = rows.slice(1);
+  rows.forEach((r, i) => {
+    const n = i + 2, c = r.map(x => String(x == null ? '' : x).trim()), bad = m => err.push('Fila ' + n + ': ' + m);
+    const ar = AREAS.find(a => norm(a.id) === norm(c[0]) || norm(a.nombre) === norm(c[0]));
+    if (!ar) return bad('el área «' + c[0] + '» no existe (usa por ejemplo: Matemática, Comunicación…).');
+    let gs = []; const g = norm(c[1]);
+    if (g === 'todos') gs = [1, 2, 3, 4, 5]; else if (/^\d\s*-\s*\d$/.test(g)) { const [a, b] = g.split('-').map(Number); for (let k = a; k <= b; k++) gs.push(k); } else gs = (g.match(/[1-5]/g) || []).map(Number);
+    gs = [...new Set(gs)].filter(x => x >= 1 && x <= 5 && gradoOk(x)).sort();
+    if (!gs.length) return bad('grado no válido o sin permiso (escribe 1, 2, 3, 1-3 o todos).');
+    const bim = +c[2] || (S.config.bimestreActual || 1); if (bim < 1 || bim > 4) return bad('el bimestre debe ser 1, 2, 3 o 4.');
+    if (!c[3]) return bad('falta el tema.'); if (!c[5]) return bad('falta la pregunta.'); if (!c[11]) return bad('falta la explicación (es la retroalimentación del estudiante).');
+    const ops = [c[6], c[7], c[8], c[9]]; let tipo = norm(c[4]);
+    tipo = /^(mcq|opcion|alternativ|multiple)/.test(tipo) ? 'mcq' : /^(vf|verdader|v\/f)/.test(tipo) ? 'vf' : /^(num|numer)/.test(tipo) ? 'num' : (ops.filter(Boolean).length >= 2 ? 'mcq' : /^(v|f|verdadero|falso|true|false)$/.test(norm(c[10])) ? 'vf' : 'num');
+    const o = { id: uid() + i, area: ar.id, tema: c[3], grados: gs, bimestre: bim, tipo, enunciado: c[5], explicacion: c[11], dificultad: Math.max(1, Math.min(3, +c[12] || 1)), competencia: '', opciones: null, correcta: null };
+    const cor = norm(c[10]);
+    if (tipo === 'mcq') {
+      if (ops.filter(Boolean).length < 2) return bad('escribe al menos dos opciones (A y B).');
+      const k = 'abcd'.indexOf(cor.charAt(0)) >= 0 && cor.length === 1 ? 'abcd'.indexOf(cor) : (/^[1-4]$/.test(cor) ? +cor - 1 : -1);
+      if (k < 0 || !ops[k]) return bad('la respuesta correcta debe ser A, B, C o D y esa opción no puede estar vacía.');
+      o.opciones = ops; o.correcta = k;
+    } else if (tipo === 'vf') {
+      if (/^(v|verdadero|true|verdadera)$/.test(cor)) o.correcta = true; else if (/^(f|falso|false|falsa)$/.test(cor)) o.correcta = false; else return bad('en verdadero/falso la respuesta debe ser V o F.');
+    } else {
+      const v = parseFloat(String(c[10]).replace(',', '.')); if (isNaN(v)) return bad('la respuesta numérica no es un número.'); o.correcta = v;
+    }
+    ok.push(o);
+  });
+  return { ok, err };
+}
+function tImpX() {
+  const r = T.imp, aviso = r ? `<div class="say"><b>${r.ok.length}</b> reto(s) listo(s) para cargar${r.err.length ? ' y <b>' + r.err.length + '</b> fila(s) con problema (esas no se cargan)' : ''}.${r.err.length ? '<br>' + r.err.slice(0, 8).map(esc).join('<br>') + (r.err.length > 8 ? '<br>…' : '') : ''}</div>${r.ok.length ? `<div class="list" style="max-height:200px;overflow:auto">${r.ok.slice(0, 6).map(o => `<div class="rcard"><div><p>${esc(o.enunciado)}</p><span class="tag">${areaById(o.area).emoji} ${esc(areaById(o.area).nombre)}</span><span class="tag">${esc(o.tema)}</span><span class="tag">${o.grados.join(', ')}°</span><span class="tag">${o.tipo}</span></div></div>`).join('')}${r.ok.length > 6 ? '<p class="mute">…y ' + (r.ok.length - 6) + ' más.</p>' : ''}</div><button class="btn mint" data-m="timpGo">✅ Cargar ${r.ok.length} reto(s)</button>` : ''}` : '';
+  $('#tBody').innerHTML = `<h3 style="font-size:22px">Cargar varios retos desde Excel</h3>
+    <ol style="margin:0 0 10px;padding-left:20px;font-weight:700;display:grid;gap:4px"><li>Descarga la plantilla y ábrela en Excel.</li><li>Escribe una pregunta por fila (borra las de ejemplo).</li><li>Guárdala como <b>CSV</b>, o copia las celdas y pégalas abajo.</li><li>Revisa y carga.</li></ol>
+    <p class="mute" style="margin:0 0 10px">Columnas: área · grado (1, 1-3 o todos) · bimestre (1 a 4) · tema · tipo (opcion, vf o num) · pregunta · A · B · C · D · correcta (A-D, V/F o el número) · explicación · dificultad (1 a 3). Para VF y numéricas deja A–D vacías.</p>
+    <div class="row" style="align-items:end"><button class="btn sm" data-m="timpTpl">⬇ Descargar plantilla</button><div><label for="tImpX">Archivo CSV</label><input type="file" id="tImpX" accept=".csv,.txt,text/csv"></div></div>
+    <label for="impTxt" style="margin-top:10px">…o pega aquí las filas copiadas de Excel</label><textarea id="impTxt" rows="5" placeholder="Matemática	1	1	Suma	opcion	¿Cuánto es 2+3?	4	5	6	7	B	Porque 2+3=5	1"></textarea>
+    <div class="row"><button class="btn sm" data-m="timpRev">🔍 Revisar lo pegado</button><button class="btn sm alt" data-m="timpBack">← Volver a los retos</button></div>${aviso}`;
+}
+function impTemplate() {
+  const q = v => /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v, rows = [IMP_COLS,
+    ['Matemática', '1', '1', 'Suma y resta', 'opcion', '¿Cuánto es 25 + 17?', '32', '42', '52', '41', 'B', 'Al sumar 25 + 17 se obtiene 42.', '1'],
+    ['Matemática', '1-2', '1', 'Números pares', 'vf', 'El número 14 es par.', '', '', '', '', 'V', 'Los números que terminan en 0, 2, 4, 6 u 8 son pares.', '1'],
+    ['Matemática', '2', '1', 'Multiplicación', 'num', '¿Cuánto es 6 × 7?', '', '', '', '', '42', '6 veces 7 es 42.', '2']];
+  download('plantilla-retos-mundosaber.csv', '﻿' + rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+async function impGo() {
+  const r = T.imp; if (!r || !r.ok.length) return;
+  try { await Store.replaceRetos(S.retos.concat(r.ok)); S.retos = S.retos.concat(r.ok); toast(r.ok.length + ' retos cargados.'); T.imp = null; tRetos(); }
+  catch (e) { console.error(e); toast('No se pudieron cargar. Revisa tu conexión.'); }
 }
 async function importRetos(file) {
   try {
@@ -2425,8 +2736,26 @@ $('#modalCard').addEventListener('click', e => {
   const d = b.dataset;
   switch (d.m) {
     case 'close': closeModal(); break;
+    case 'lcStart': lcStart(d.a, d.t); break;
+    case 'lcOpt': lcAnswer(d.v); break;
+    case 'lcNext': lcNext(); break;
+    case 'lcRe': openLeccion(d.a, d.t); break;
+    case 'accSpeak': accSpeak(accText($('#modalCard')), accLang()); break;
+    case 'accTest': accSpeak('Hola. Así se escucharán las preguntas en MundoSaber.', 'es-PE'); break;
     case 'again': startPractica(d.a, d.t); break;
+    case 'obgo': startObby(d.a); break;
+    case 'obOpt': obAnswer(d.v); break;
     case 'duCrear': dueloCrear(); break;
+    case 'carCrear': carreraCrear(); break;
+    case 'carCancel': { const rc = S.race; if (rc) { Store.dDelete('battles', rc.id).catch(() => {}); carreraStop(); } closeModal(); break; }
+    case 'carClose': carreraStop(); closeModal(); break;
+    case 'roCrear': royaleCrear(); break;
+    case 'roStart': royaleBegin(); break;
+    case 'roCancel': { const ro = S.roy; if (ro) { Store.dDelete('battles', ro.id).catch(() => {}); royaleStop(); } closeModal(); break; }
+    case 'roLeave': { const ro = S.roy; if (ro) { const id = ro.id, mid = S.me.id; royaleStop(); Store.dMut('battles', id, b => { if (b.players) delete b.players[mid]; }).catch(() => {}); } closeModal(); break; }
+    case 'roOpt': roAnswer(d.v); break;
+    case 'roWatch': closeModal(); break;
+    case 'roLeaveArena': exitRoyale(); closeModal(); break;
     case 'duUnir': dueloJoin(d.id); break;
     case 'duCodigo': dueloJoin($('#duCod').value); break;
     case 'duRef': openDuelo(); break;
@@ -2481,7 +2810,7 @@ $('#modalCard').addEventListener('click', e => {
       break;
     case 'mundo': chooseWorld(+d.b); break;
     case 'arena': startArena(d.f || $('#arenaSel').value); break;
-    case 'tcfg': S.config = { bimestreActual: +$('#cfgBim').value, abrirTodos: $('#cfgAll').checked, evalFase: S.config.evalFase || '', evalN: S.config.evalN || 10, chat: S.config.chat }; Store.saveConfig(S.config).then(() => toast('Configuración guardada.')).catch(() => toast('No se pudo guardar.')); break;
+    case 'tcfg': S.config = { bimestreActual: +$('#cfgBim').value, abrirTodos: $('#cfgAll').checked, evalFase: S.config.evalFase || '', evalN: S.config.evalN || 10, areasOff: S.config.areasOff || [], chat: S.config.chat }; Store.saveConfig(S.config).then(() => toast('Configuración guardada.')).catch(() => toast('No se pudo guardar.')); break;
     case 'boss': startBoss(d.a, d.t); break;
     case 'leido': { const k = tkey(d.a, d.t); if (!S.me.lessons[k]) { S.me.lessons[k] = 1; S.me.xp += 5; persist(); updateHUD(); S.dirty = true; } startPractica(d.a, d.t); break; }
     case 'goto': { const sp = areaSpaces[+d.i]; if (sp) { closeModal(); player.position.set(sp.front.x, 0, sp.front.z); S.snap = true; } break; }
@@ -2508,12 +2837,18 @@ $('#modalCard').addEventListener('click', e => {
     case 'tdAll': { const cs = $$('.dAula'), on = cs.some(c => !c.checked); cs.forEach(c => { c.checked = on; }); break; }
     case 'tdEdit': case 'tdAct': case 'tdMail': case 'tdDel': tdAction(d.m, d.id); break;
     case 'tdelst': tDeleteStudent(d.id); break;
-    case 'trsAll': tResetAll(); break;
-    case 'trsOne': tResetOne(d.id); break;
-    case 'rsCancel': tProgreso(); break;
-    case 'rsGo': tResetRun(); break;
-    case 'rsCheck': tResetCheck(); break;
     case 'tpin': tResetPin(d.id); break;
+    case 'trst': tResetProg(d.k, d.id); break;
+    case 'treport': printReport(); break;
+    case 'timpx': T.imp = null; tImpX(); break;
+    case 'timpTpl': impTemplate(); break;
+    case 'timpRev': T.imp = impParse($('#impTxt').value); tImpX(); break;
+    case 'timpGo': impGo(); break;
+    case 'timpBack': T.imp = null; tRetos(); break;
+    case 'tareasAll': $$('.arOn').forEach(c => { c.checked = d.v === '1'; }); break;
+    case 'tareas': S.config.areasOff = $$('.arOn').filter(c => !c.checked).map(c => c.value); Store.saveConfig(S.config).then(() => toast(S.config.areasOff.length ? 'Guardado: ' + S.config.areasOff.length + ' área(s) cerrada(s).' : 'Guardado: todas las áreas abiertas.')).catch(() => toast('No se pudo guardar.')); break;
+    case 'tconMute': { const m = parseInt(prompt('¿Cuántos minutos silenciar el chat de ' + d.n + '?', '30'), 10); if (m > 0) Live.set('mutes/' + d.id, Date.now() + m * 60000).then(() => toast(d.n + ' fue silenciado ' + m + ' min.')).catch(() => toast('No se pudo silenciar.')); break; }
+    case 'tconKick': { const m = parseInt(prompt('¿Por cuántos minutos sacar del juego a ' + d.n + '?', '10'), 10); if (m > 0) Live.set('ctl/' + d.id, { a: 'kick', until: pnow() + m * 60000, t: pnow() }).then(() => toast(d.n + ' fue sacado del juego ' + m + ' min.')).catch(() => toast('No se pudo. Revisa las reglas de Realtime Database.')); break; }
     case 'tnew': renderRetoForm(null); break;
     case 'tedit': renderRetoForm(S.retos.find(r => r.id === d.id)); break;
     case 'tcancel': tRetos(); break;
@@ -2544,6 +2879,7 @@ $('#modalCard').addEventListener('change', e => {
   else if (t.id === 'pgSel') { T.pg = t.value; tProgreso(); }
   else if (t.id === 'psSel') { T.ps = t.value; tProgreso(); }
   else if (t.id === 'tImp' && t.files[0]) importRetos(t.files[0]);
+  else if (t.id === 'tImpX' && t.files[0]) t.files[0].text().then(x => { T.imp = impParse(x); tImpX(); });
 });
 $('#hudTools').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || !S.me) return;
@@ -2551,13 +2887,15 @@ $('#hudTools').addEventListener('click', e => {
   else if (b.dataset.act === 'ranking') openRanking();
   else if (b.dataset.act === 'eval') openEval();
   else if (b.dataset.act === 'plaza') exitArea();
-  else if (b.dataset.act === 'mundos') openMundos();
+  else if (b.dataset.act === 'mundos') { if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale(); openMundos(); }
   else if (b.dataset.act === 'equipo') openTeam();
   else if (b.dataset.act === 'duelo') openDuelo();
   else if (b.dataset.act === 'chat') toggleChat();
-  else if (b.dataset.act === 'ciudad') enterCity();
+  else if (b.dataset.act === 'ciudad') { if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale(); enterCity(); }
   else if (b.dataset.act === 'clima') envCycle();
-  else if (b.dataset.act === 'avatar') enterCreator(false);
+  else if (b.dataset.act === 'gfx') gfxCycle();
+  else if (b.dataset.act === 'acc') openAcc();
+  else if (b.dataset.act === 'avatar') { if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale(); enterCreator(false); }
   else if (b.dataset.act === 'salir') logout();
 });
 
@@ -2893,15 +3231,61 @@ const LESS_SEED = [
   { id: 'l11', area: 'com', grados: [3], tema: 'Tildación general', contenido: 'Toda palabra tiene una sílaba tónica: la que se pronuncia con más fuerza. Según dónde cae, la palabra es:\n\nAGUDA: la fuerza cae en la última sílaba (ca-FÉ, can-CIÓN, pa-RED). Lleva tilde si termina en n, s o vocal.\n\nGRAVE o LLANA: la fuerza cae en la penúltima sílaba (ME-sa, e-XA-men, ÁR-bol, LÁ-piz). Lleva tilde si NO termina en n, s o vocal.\n\nESDRÚJULA: la fuerza cae en la antepenúltima sílaba (te-LÉ-fo-no, MÚ-si-ca). Siempre lleva tilde.\n\nSOBRESDRÚJULA: la fuerza cae antes de la antepenúltima sílaba (CÓM-pra-me-lo, DÍ-ga-me-lo). Siempre lleva tilde.\n\nTruco: separa la palabra en sílabas, busca la sílaba tónica y cuenta desde el final: 1 = aguda, 2 = grave, 3 = esdrújula, 4 o más = sobresdrújula.' }
 ];
 const leccionDe = (areaId, tema) => S.lecciones.find(l => l.area === areaId && l.tema === tema && (l.grados || []).includes(S.me.grado));
+/* teoría con formato sencillo: # título · - viñeta · > recuerda · **negrita** */
+const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/); return m ? m[1] : ''; };
+function mdLite(t) {
+  const inl = x => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), out = []; let ul = false;
+  const close = () => { if (ul) { out.push('</ul>'); ul = false; } };
+  String(t || '').split('\n').forEach(line => {
+    const L = line.trim();
+    if (!L) { close(); return; }
+    if (/^#\s+/.test(L)) { close(); out.push('<h3 style="margin:6px 0 0;font-size:21px;font-weight:900">' + inl(L.replace(/^#\s+/, '')) + '</h3>'); }
+    else if (/^[-*•]\s+/.test(L)) { if (!ul) { out.push('<ul style="margin:0;padding-left:22px;font-weight:700;line-height:1.55">'); ul = true; } out.push('<li>' + inl(L.replace(/^[-*•]\s+/, '')) + '</li>'); }
+    else if (/^>\s*/.test(L)) { close(); out.push('<div class="say" style="margin:0">💡 ' + inl(L.replace(/^>\s*/, '')) + '</div>'); }
+    else { close(); out.push('<p style="margin:0;font-weight:700;line-height:1.55">' + inl(L) + '</p>'); }
+  });
+  close(); return out.join('');
+}
+function lessonHtml(l) {
+  const v = ytId(l.video), img = /^https:\/\//.test(l.img || '') ? l.img : '';
+  return (img ? `<img src="${esc(img)}" alt="Imagen de la lección" style="max-width:100%;max-height:240px;border-radius:12px;border:3px solid var(--ink);align-self:center">` : '')
+    + mdLite(l.contenido)
+    + (l.ejemplo ? `<div class="panel" style="padding:12px;display:grid;gap:6px;background:#f0fff4"><b>✏️ Ejemplo resuelto</b>${mdLite(l.ejemplo)}</div>` : '')
+    + (v ? `<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;border:3px solid var(--ink)"><iframe src="https://www.youtube-nocookie.com/embed/${v}" title="Video de la lección" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><p class="mute" style="margin:0">🎬 Si el video no carga, pide a tu docente que lo proyecte.</p>` : '');
+}
 function openLeccion(areaId, tema) {
   const a = areaById(areaId), me = S.me, k = tkey(areaId, tema), l = leccionDe(areaId, tema), bank = temasDe(areaId)[tema] || [];
   let body;
-  if (l) body = l.contenido.split(/\n{2,}/).map(p => `<p style="margin:0;font-weight:700;line-height:1.55">${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  if (l) body = lessonHtml(l);
   else {
     const ideas = [...new Set(bank.map(r => r.explicacion).filter(Boolean))].slice(0, 8);
     body = `<p class="mute" style="margin:0">Todavía no hay una lección escrita para este tema. Estas son sus ideas clave:</p><ul style="margin:0;padding-left:20px;font-weight:700;line-height:1.55">${ideas.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
   }
-  openModal(`${mhead('📖', 'Aprende · ' + tema)}<div class="mbody">${body}<div class="row"><button class="btn mint" data-m="leido" data-a="${areaId}" data-t="${esc(tema)}">${me.lessons[k] ? 'Practicar ahora' : '¡Entendido! A practicar'}</button><button class="btn alt" data-m="close">Seguir explorando</button></div></div>`, { color: a.color });
+  openModal(`${mhead('📖', 'Aprende · ' + tema)}<div class="mbody">${body}<div class="row">${lcBank(areaId, tema).length >= 2 ? `<button class="btn mint" data-m="lcStart" data-a="${areaId}" data-t="${esc(tema)}">${me.lessons[k] ? '🧠 Repasar (2 preguntas)' : '✅ Comprobar lo aprendido (2 preguntas)'}</button>${me.lessons[k] ? `<button class="btn" data-m="leido" data-a="${areaId}" data-t="${esc(tema)}">Practicar ahora</button>` : ''}` : `<button class="btn mint" data-m="leido" data-a="${areaId}" data-t="${esc(tema)}">${me.lessons[k] ? 'Practicar ahora' : '¡Entendido! A practicar'}</button>`}<button class="btn alt" data-m="close">Seguir explorando</button></div></div>`, { color: a.color });
+}
+/* comprobación corta al final de la lección: 2 preguntas del tema, con retroalimentación */
+const lcBank = (a, t) => (temasDe(a)[t] || []).filter(r => r.tipo === 'mcq' || r.tipo === 'vf');
+function lcStart(a, t) {
+  const bank = lcBank(a, t); if (bank.length < 2) { S.me.lessons[tkey(a, t)] = 1; startPractica(a, t); return; }
+  S.lc = { a, t, qs: shuffle(bank).sort((x, y) => (x.dificultad || 1) - (y.dificultad || 1)).slice(0, 2), i: 0, ok: 0, done: false }; lcRender();
+}
+function lcRender() {
+  const L = S.lc; if (!L) return; const q = L.qs[L.i], ar = areaById(L.a); L.done = false;
+  const opts = q.tipo === 'mcq' ? q.opciones.map((o, i) => `<button class="opt" data-m="lcOpt" data-v="${i}">${esc(o)}</button>`) : [['true', '✔ Verdadero'], ['false', '✘ Falso']].map(([v, t]) => `<button class="opt" data-m="lcOpt" data-v="${v}">${t}</button>`);
+  openModal(`${mhead('🧠', 'Comprueba · ' + L.t)}<div class="mbody"><div class="mute">Pregunta ${L.i + 1} de ${L.qs.length} · sin presión: es para ver si quedó claro</div><div class="enun">${esc(q.enunciado)}</div><div class="opts">${opts.join('')}</div><div id="lcFb"></div></div>`, { color: ar.color });
+}
+function lcAnswer(val) {
+  const L = S.lc; if (!L || L.done) return; L.done = true; const q = L.qs[L.i], ok = evalAns(q, q.tipo === 'mcq' ? +val : val === 'true'); mgStat(q, ok); beep(ok); if (ok) L.ok++;
+  document.querySelectorAll('#modalCard .opt').forEach(bn => { const dv = bn.dataset.v, right = q.tipo === 'mcq' ? +dv === q.correcta : (dv === 'true') === q.correcta; if (right) bn.classList.add('ok'); else if (dv === String(val)) bn.classList.add('bad'); bn.disabled = true; });
+  const last = L.i === L.qs.length - 1;
+  $('#lcFb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><h3>${ok ? '¡Muy bien! ✅' : 'Casi. Mira la explicación 👇'}</h3>${ok ? '' : `<div>La respuesta correcta es <b>${esc(correctText(q))}</b>.</div>`}<div style="margin-top:6px">${esc(q.explicacion)}</div></div><div class="row" style="margin-top:10px"><button class="btn mint" data-m="lcNext">${last ? 'Ver resultado' : 'Siguiente'}</button></div>`;
+}
+function lcNext() {
+  const L = S.lc; if (!L) return; if (L.i < L.qs.length - 1) { L.i++; lcRender(); return; }
+  const me = S.me, k = tkey(L.a, L.t), first = !me.lessons[k], bonus = first ? L.ok * 3 : 0; me.lessons[k] = 1; me.xp += first ? 5 + bonus : 0; persist(); updateHUD(); S.dirty = true;
+  const msg = L.ok === L.qs.length ? '¡Lo entendiste muy bien! 🌟' : L.ok === 1 ? 'Vas bien. Repasa lo que fallaste y practica.' : 'Vale la pena releer la lección antes de practicar. ¡Tú puedes!';
+  const a = L.a, t = L.t, ok = L.ok, n = L.qs.length; S.lc = null;
+  openModal(`${mhead('🧠', 'Comprueba · ' + t)}<div class="mbody"><div class="big">${ok === n ? '🌟' : ok ? '👍' : '📖'}</div><h2 style="text-align:center;font-size:24px">${ok} de ${n} correctas</h2><div class="say" style="text-align:center">${msg}${first ? '<br><b>+' + (5 + bonus) + ' XP</b>' : ''}</div><div class="row"><button class="btn mint" data-m="leido" data-a="${esc(a)}" data-t="${esc(t)}">Practicar ahora</button><button class="btn alt" data-m="lcRe" data-a="${esc(a)}" data-t="${esc(t)}">📖 Releer la lección</button></div></div>`, { color: areaById(a).color });
 }
 
 /* ---------- avance, medallas y desbloqueo ---------- */
@@ -2919,8 +3303,8 @@ let plazaItems = null;
 function talk() { if (S.near) S.near.use(); }
 $('#btnTalk').addEventListener('click', talk);
 function updateNear() {
-  if (!plazaItems) plazaItems = zones.map(z => ({ key: z.area.id, x: z.npc.position.x, z: z.npc.position.z, r: 4.8, label: 'Entrar · ' + z.area.emoji + ' ' + z.area.nombre, use: () => enterArea(z.area.id) })).concat([{ key: 'arena', x: -8, z: -5, r: 3.6, label: '⚔️ Arena de repaso (sin fin)', use: () => openArena() }, { key: 'mundos', x: 8, z: -5, r: 3.6, label: '🗺️ Viajar a otro mundo', use: () => openMundos() }]);
-  const items = S.world === 'area' ? areaItems : plazaItems, px = player.position.x, pz = player.position.z;
+  if (!plazaItems) plazaItems = zones.map(z => ({ key: z.area.id, x: z.npc.position.x, z: z.npc.position.z, r: 4.8, label: 'Entrar · ' + z.area.emoji + ' ' + z.area.nombre, use: () => enterArea(z.area.id) })).concat([{ key: 'arena', x: -8, z: -5, r: 3.6, label: '⚔️ Arena de repaso (sin fin)', use: () => openArena() }, { key: 'mundos', x: 8, z: -5, r: 3.6, label: '🗺️ Viajar a otro mundo', use: () => openMundos() }, { key: 'obby', x: 0, z: -11, r: 3.6, label: '🏁 Obby: carrera de obstáculos', use: () => openObbyMenu() }]);
+  const items = (S.world === 'obby' || S.world === 'royale') ? [] : S.world === 'area' ? areaItems : plazaItems, px = player.position.x, pz = player.position.z;
   let best = Infinity; S.near = null;
   items.forEach(it => { const d = Math.hypot(px - it.x, pz - it.z); if (d < it.r && d < best) { best = d; S.near = it; } });
   const b = $('#btnTalk');
@@ -3158,6 +3542,8 @@ function buildAreaWorld(areaId) {
   }
 }
 function enterArea(areaId) {
+  if (!areaOpen(areaId)) { toast('🔒 Esta área está cerrada por ahora. Tu docente la abrirá cuando toque.'); return; }
+  if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale();
   const a = areaById(areaId);
   S.plazaPos = player.position.clone(); S.world = 'area'; S.areaId = areaId; S.near = null;
   buildAreaWorld(areaId);
@@ -3212,6 +3598,7 @@ function newSession(mode, areaId, tema, list) {
   return { mode, areaId, tema, list, i: 0, firstTry: 0, total: 0, xp: 0, rg: 0, res: [], seen: new Set(), lv0: levelOf(S.me.xp), answered: false, lives: 3, maxLives: 3 };
 }
 function startPractica(areaId, tema) {
+  if (!areaOpen(areaId)) { toast('🔒 Esta área está cerrada por ahora.'); return; }
   const list = buildRound(areaId, tema); if (!list.length) { toast('Este tema todavía no tiene retos.'); return; }
   S.session = newSession('practica', areaId, tema, list); S.session.weak0 = !!(((S.me.rec || {}).weak || {})[tkey(areaId, tema)]); renderReto();
 }
@@ -3359,11 +3746,15 @@ function renderLeccionForm(l) {
       <div><label for="lTema">Tema (igual al nombre del tema de los retos)</label><input id="lTema" list="dlTemasL" value="${esc(l.tema)}"><datalist id="dlTemasL">${temas.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
     </div>
     <div style="margin-bottom:10px"><label>Grados</label><div class="tabs">${[1, 2, 3, 4, 5].map(g => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="lg" value="${g}" ${(l.grados || []).includes(g) ? 'checked' : ''} style="width:auto"> ${g}°</label>`).join('')}</div></div>
-    <div style="margin-bottom:12px"><label for="lCont">Lección (separa los párrafos con una línea en blanco)</label><textarea id="lCont" style="min-height:240px">${esc(l.contenido)}</textarea></div>
+    <div style="margin-bottom:12px"><label for="lCont">Teoría</label><textarea id="lCont" style="min-height:220px">${esc(l.contenido)}</textarea><p class="mute" style="margin:4px 0 0">Formato: <b># Título</b> · <b>- viñeta</b> · <b>&gt; recuerda esto</b> (cuadro destacado) · <b>**negrita**</b>. Separa los párrafos con una línea.</p></div>
+    <div style="margin-bottom:12px"><label for="lEj">Ejemplo resuelto (opcional)</label><textarea id="lEj" style="min-height:90px">${esc(l.ejemplo || '')}</textarea></div>
+    <div class="grid2" style="margin-bottom:12px"><div><label for="lVid">Video de YouTube (opcional, pega el enlace)</label><input id="lVid" value="${esc(l.video || '')}" placeholder="https://youtu.be/..."></div><div><label for="lImg">Imagen (opcional, enlace https)</label><input id="lImg" value="${esc(l.img || '')}" placeholder="https://..."></div></div>
     <div class="row"><button class="btn alt" data-m="lcancel">Cancelar</button><button class="btn mint" data-m="lsave">${nuevo ? 'Guardar lección' : 'Guardar cambios'}</button></div>`;
 }
 async function saveLeccionForm() {
-  const l = T.ldraft, obj = { id: l.id, area: $('#lArea').value, tema: $('#lTema').value.trim(), grados: $$('.lg').filter(c => c.checked).map(c => +c.value), contenido: $('#lCont').value.trim() };
+  const l = T.ldraft, obj = { id: l.id, area: $('#lArea').value, tema: $('#lTema').value.trim(), grados: $$('.lg').filter(c => c.checked).map(c => +c.value), contenido: $('#lCont').value.trim(), ejemplo: $('#lEj').value.trim(), video: $('#lVid').value.trim(), img: $('#lImg').value.trim() };
+  if (obj.video && !ytId(obj.video)) return toast('El enlace del video no parece de YouTube.');
+  if (obj.img && !/^https:\/\//.test(obj.img)) return toast('El enlace de la imagen debe empezar con https://');
   if (!obj.tema) return toast('Escribe el nombre del tema.');
   if (!obj.grados.length) return toast('Elige al menos un grado.');
   if (obj.contenido.length < 20) return toast('Escribe la lección.');
@@ -3421,7 +3812,7 @@ function applyWorld(b) {
   PM.flowers.visible = b === 1;
 }
 function buildPlazaProps() {
-  [['⚔️', 'Arena', -8, -5, '#ef4444'], ['🗺️', 'Mundos', 8, -5, '#6d28d9']].forEach(([emoji, label, x, z, c]) => {
+  [['⚔️', 'Arena', -8, -5, '#ef4444'], ['🗺️', 'Mundos', 8, -5, '#6d28d9'], ['🏁', 'Obby', 0, -11, '#16a34a']].forEach(([emoji, label, x, z, c]) => {
     cyl(scene, 1.4, 1.6, 0.6, c, x, 0, z, 16);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: stationTexture(emoji, label, false) }));
     sp.scale.set(3, 2.4, 1); sp.position.set(x, 2.9, z); sp.userData.y0 = 2.9; scene.add(sp); plazaAnim.push(sp);
@@ -3454,7 +3845,7 @@ function chooseWorld(b) {
 
 /* ---------- Arena de repaso (sin fin) ---------- */
 function arenaPick(s) {
-  const me = S.me, ids = s.areaFilter === 'all' ? AREAS.map(a => a.id) : [s.areaFilter];
+  const me = S.me, ids = s.areaFilter === 'all' ? AREAS_ON().map(a => a.id) : [s.areaFilter];
   const base = S.retos.filter(r => ids.includes(r.area) && (r.grados || []).includes(me.grado) && (r.bimestre || 1) <= S.bim);
   if (!base.length) return null;
   const maxD = 1 + Math.floor(s.streak / 5), easy = base.filter(r => (r.dificultad || 1) <= maxD), pool0 = easy.length ? easy : base;
@@ -3470,7 +3861,7 @@ function openArena() {
   openModal(`${mhead('⚔️', 'Arena de repaso')}<div class="mbody">
     <div class="say">Responde sin parar con 3 vidas. Cada acierto seguido sube tu racha y gana más XP; cada 3 aciertos ganas un recurso. Las preguntas salen de tus temas de este bimestre y de los anteriores, y se ponen más difíciles con tu racha.</div>
     <div class="kpis"><div class="kpi"><b>${rec}</b>tu récord</div><div class="kpi"><b>${(me.arena && me.arena.total) || 0}</b>aciertos totales</div></div>
-    <div><label for="arenaSel">Área</label><select id="arenaSel"><option value="all">Todas las áreas</option>${AREAS.map(a => `<option value="${a.id}">${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select></div>
+    <div><label for="arenaSel">Área</label><select id="arenaSel"><option value="all">Todas las áreas</option>${AREAS_ON().map(a => `<option value="${a.id}">${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select></div>
     <div class="row"><button class="btn coral" data-m="arena">¡A luchar!</button><button class="btn alt" data-m="close">Ahora no</button></div></div>`);
 }
 function startArena(filter) {
@@ -3600,7 +3991,7 @@ function miniResult(g, emoji, title, stars, lines) {
 function startMini(kind, areaId) {
   if (kind === 'pares') startPares(areaId); else if (kind === 'memoria') startMemoria(areaId); else if (kind === 'palabra') startPalabra(areaId);
   else if (kind === 'orden') startOrden(areaId); else if (kind === 'reloj') startReloj(areaId);
-  else if (kind === 'carrera') startCarrera(areaId); else if (kind === 'atrapa') startAtrapa(areaId);
+  else if (kind === 'carrera') startCarrera(areaId); else if (kind === 'atrapa') startAtrapa(areaId); else if (kind === 'obby') startObby(areaId);
 }
 const starsByErrors = e => e === 0 ? 3 : e <= 2 ? 2 : e <= 4 ? 1 : 0;
 
@@ -3621,7 +4012,7 @@ function renderCarrera() {
   openModal(`${mhead('🏎️', 'Carrera del saber')}<div class="mbody"><div class="cr-track">${lanes}<div class="cr-fin">🏁</div></div>
     <div class="qhead"><span class="mute">Pregunta ${g.i + 1} de ${g.qs.length}${g.streak >= 2 ? ' · 🔥 racha x' + g.streak : ''}</span><b>⏱️ <span id="crT">15</span> s</b></div>
     <div class="enun">${esc(q.enunciado)}</div><div class="opts">${opts.join('')}</div><div id="crFb"></div></div>`, { color: a.color });
-  clearInterval(S.timer); g.t = 15; g.answered = false;
+  clearInterval(S.timer); g.t = 15 * (ACC.extra ? 2 : 1); g.answered = false;
   S.timer = setInterval(() => { if (S.mg !== g || g.answered) return; g.t--; const el = $('#crT'); if (el) el.textContent = Math.max(g.t, 0); if (g.t <= 0) crAnswer(null); }, 1000);
 }
 function crAnswer(val) {
@@ -3791,7 +4182,7 @@ function mgOrden(i) {
 /* ---------- Contrarreloj ---------- */
 function startReloj(areaId) {
   const s = newSession('timed', areaId, 'Contrarreloj', []);
-  s.areaFilter = areaId; s.streak = 0; s.score = 0; s.maxStreak = 0; s.missed = []; s.deadline = Date.now() + 60000;
+  s.areaFilter = areaId; s.streak = 0; s.score = 0; s.maxStreak = 0; s.missed = []; s.deadline = Date.now() + 60000 * (ACC.extra ? 2 : 1);
   const first = arenaPick(s); if (!first) { toast('Todavía no hay retos para tu grado en esta área.'); return; }
   s.list = [first]; S.session = s; renderReto();
 }
@@ -4005,7 +4396,7 @@ function renderTeamLobby(d) {
   const feed = tmFeed(d, 12) || '<p class="mute" style="margin:0">Aún no hay mensajes. Usa las frases rápidas.</p>';
   const quick = FRASES.map((f, k) => `<button class="chip" data-m="tmSay" data-k="${k}">${esc(f)}</button>`).join('');
   const leader = lead
-    ? `<div class="panel" style="padding:12px;display:grid;gap:8px"><b>Reto en equipo (8 preguntas)</b><div class="row" style="align-items:end"><div><label for="tmArea">Área</label><select id="tmArea">${AREAS.map(a => `<option value="${a.id}" ${s.area === a.id ? 'selected' : ''}>${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select></div><button class="btn mint" data-m="tmStart" style="flex:0 0 auto" ${d.miembros.length < 2 ? 'disabled' : ''}>Empezar</button></div>${d.miembros.length < 2 ? '<span class="mute">Necesitas al menos 2 integrantes para empezar.</span>' : ''}</div>`
+    ? `<div class="panel" style="padding:12px;display:grid;gap:8px"><b>Reto en equipo (8 preguntas)</b><div class="row" style="align-items:end"><div><label for="tmArea">Área</label><select id="tmArea">${AREAS_ON().map(a => `<option value="${a.id}" ${s.area === a.id ? 'selected' : ''}>${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select></div><button class="btn mint" data-m="tmStart" style="flex:0 0 auto" ${d.miembros.length < 2 ? 'disabled' : ''}>Empezar</button></div>${d.miembros.length < 2 ? '<span class="mute">Necesitas al menos 2 integrantes para empezar.</span>' : ''}</div>`
     : '<div class="say">Espera a que el líder 👑 empiece un reto en equipo.</div>';
   openModal(`${mhead('👥', d.nombre)}<div class="mbody">
     <div class="say">Código para invitar: <b style="font-size:22px;letter-spacing:3px">${esc(d.code)}</b> · ${d.miembros.length} de 4 integrantes${Store.mode === 'local' ? '<br><span class="mute">Modo local: solo entre pestañas de este navegador.</span>' : ''}</div>
@@ -4444,6 +4835,7 @@ function presenceWarn(e) { console.warn(e); if (!Pres.warned) { Pres.warned = tr
 setInterval(() => { if (Pres.path) Live.update(Pres.path, { t: pnow() }).catch(() => {}); }, 15000);
 async function presenceSwitch() {
   presenceLeave();
+  if (S.world === 'obby' || S.world === 'royale') return;   // en el obby y la batalla no se muestran otros jugadores
   const me = S.me; if (!me || !Live.on || (S.config.chat && S.config.chat.presencia === false) || !player) return;
   const room = S.bim + '-' + (S.world === 'area' ? S.areaId : 'plaza'), token = Pres.token; Pres.room = room;
   let shards = {}; try { shards = (await Live.get('presence/' + room)) || {}; } catch (e) { presenceWarn(e); return; }
@@ -4455,6 +4847,7 @@ async function presenceSwitch() {
   }
   Pres.shard = shardName || 's0';
   Pres.path = 'presence/' + room + '/' + Pres.shard + '/' + me.id;
+  if (!player || token !== Pres.token) return;
   const p = player.position;
   try { await Live.set(Pres.path, { n: shortName(me), g: me.grado, s: me.seccion, av: me.avatar, x: r1(p.x), z: r1(p.z), r: r1(player.rotation.y), m: 0, t: now }); } catch (e) { presenceWarn(e); return; }
   if (token !== Pres.token) { Live.remove(Pres.path).catch(() => {}); return; }
@@ -4481,16 +4874,23 @@ function presenceTick(dt, t) {
 
 /* ---------- arranque y cierre ---------- */
 let liveOn = false;
+/* órdenes del docente: sacar del juego por un tiempo, o avisar que su progreso fue reiniciado */
+function ctlHandle(v) {
+  const me = S.me; if (!me || !v) return; const now = pnow();
+  if (v.a === 'kick' && v.until > now) { const m = Math.max(1, Math.ceil((v.until - now) / 60000)); logout(); alert('Tu docente te sacó del juego por unos ' + m + ' minuto(s). Conversa con él o ella y vuelve a entrar después.'); }
+  else if (v.a === 'reset' && v.t > (S.ctlT || 0)) { S.noSave = true; logout(); S.noSave = false; alert('Tu docente reinició tu progreso. Vuelve a entrar con tu PIN para empezar de nuevo.'); }
+}
 function liveStart() {
   if (liveOn || !S.me) return;
   if (!Live.on) { $('#btnChat').hidden = true; return; }
   liveOn = true; $('#btnChat').hidden = false;
   Chat.unsubMute = Live.onValue('mutes/' + S.me.id, v => { Chat.muteUntil = Number(v) || 0; });
+  S.ctlT = pnow(); Chat.unsubCtl = Live.onValue('ctl/' + S.me.id, ctlHandle);
   const chs = chatChannels(); if (chs[0]) chatSelect(chs[0].id);
   presenceSwitch();
 }
 function liveStop() {
-  if (Chat.unsub) { Chat.unsub(); Chat.unsub = null; } if (Chat.unsubMute) { Chat.unsubMute(); Chat.unsubMute = null; }
+  if (Chat.unsub) { Chat.unsub(); Chat.unsub = null; } if (Chat.unsubMute) { Chat.unsubMute(); Chat.unsubMute = null; } if (Chat.unsubCtl) { Chat.unsubCtl(); Chat.unsubCtl = null; }
   Chat.ch = null; Chat.msgs = new Map(); Chat.open = false; Chat.unread = 0; Chat.muteUntil = 0; Chat.strikes = []; Chat.reported = new Set();
   presenceLeave(); liveOn = false; $('#chatDock').hidden = true; $('#btnChat').hidden = true; chatBadge();
 }
@@ -4505,15 +4905,15 @@ async function tConectados() {
   try { tree = (await Live.get('presence')) || {}; } catch (e) { console.warn(e); box.innerHTML = '<p>No se pudo leer a los conectados. Revisa las reglas de Realtime Database.</p>'; return; }
   if (T.tab !== 'conectados' || !$('#tBody')) return;
   const now = pnow(), rooms = {};
-  Object.entries(tree).forEach(([room, shards]) => Object.values(shards || {}).forEach(sh => Object.values(sh || {}).forEach(v => {
-    if (v && v.n && now - (v.t || 0) < 45000 && aulaOk(v.g, v.s)) (rooms[room] = rooms[room] || []).push(v);
+  Object.entries(tree).forEach(([room, shards]) => Object.values(shards || {}).forEach(sh => Object.entries(sh || {}).forEach(([uid, v]) => {
+    if (v && v.n && now - (v.t || 0) < 45000 && aulaOk(v.g, v.s)) (rooms[room] = rooms[room] || []).push(Object.assign({ id: uid }, v));
   })));
   const keys = Object.keys(rooms).sort(), total = keys.reduce((a, k) => a + rooms[k].length, 0);
   const label = k => { const [b, ...r] = k.split('-'), id = r.join('-'), ar = areaById(id); return (ROMAN[+b] || b) + ' bimestre · ' + (id === 'plaza' ? '🏛️ Plaza' : ar ? ar.emoji + ' ' + ar.lugar + ' (' + ar.nombre + ')' : id); };
   const aviso = f.presencia === false ? '<div class="say" style="margin-bottom:12px">«Verse en vivo en el mundo» está desactivado en Seguridad y chat: los estudiantes no aparecen aquí mientras siga así.</div>' : '';
   box.innerHTML = aviso + `<div class="row" style="align-items:center;margin-bottom:12px"><div class="kpis" style="margin:0"><div class="kpi"><b>${total}</b>conectados ahora</div><div class="kpi"><b>${keys.length}</b>lugares con gente</div></div><div style="flex:0 0 auto"><button class="btn sm" data-m="tconRef">Actualizar</button></div></div>
-    <p class="mute">Se actualiza solo cada 10 segundos. Aparece quien está dentro del mundo en los últimos 45 segundos.</p>
-    <div class="list">${keys.map(k => `<div class="rcard"><div><p><b>${label(k)}</b> · ${rooms[k].length}</p><span class="mute">${rooms[k].sort((a, b) => (a.g - b.g) || String(a.s).localeCompare(b.s) || String(a.n).localeCompare(b.n)).map(v => esc(v.n) + ' (' + v.g + '° ' + esc(v.s) + ')').join(', ')}</span></div></div>`).join('') || '<p class="mute">Nadie está conectado en este momento.</p>'}</div>`;
+    <p class="mute">Se actualiza solo cada 10 segundos. Aparece quien está dentro del mundo en los últimos 45 segundos (no aparecen quienes están dentro de un obby o una batalla). <b>🔇</b> silencia su chat un tiempo; <b>🚪</b> lo saca del juego un tiempo.</p>
+    <div class="list">${keys.map(k => `<div class="rcard"><div><p><b>${label(k)}</b> · ${rooms[k].length}</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${rooms[k].sort((a, b) => (a.g - b.g) || String(a.s).localeCompare(b.s) || String(a.n).localeCompare(b.n)).map(v => `<span class="tag">${esc(v.n)} (${v.g}° ${esc(v.s)}) <button class="btn sm alt" style="padding:2px 8px" title="Silenciar el chat" data-m="tconMute" data-id="${esc(v.id)}" data-n="${esc(v.n)}">🔇</button><button class="btn sm coral" style="padding:2px 8px" title="Sacar del juego" data-m="tconKick" data-id="${esc(v.id)}" data-n="${esc(v.n)}">🚪</button></span>`).join('')}</div></div></div>`).join('') || '<p class="mute">Nadie está conectado en este momento.</p>'}</div>`;
   clearTimeout(T.conT);
   T.conT = setTimeout(() => { if (T.tab === 'conectados' && $('#tBody')) tConectados(); }, 10000);
 }
@@ -4628,7 +5028,7 @@ function battlePanel(d) {
   if (d.batalla) return `<div class="panel" style="padding:12px;display:grid;gap:8px;background:#ffe9e9"><b>⚔️ ¡Hay una batalla en curso!</b><button class="btn coral" data-m="btEntrar" data-id="${esc(d.batalla)}">Entrar a la batalla</button></div>`;
   if (d.miembros.length < 2) return '<div class="say">⚔️ Para luchar contra otro equipo necesitan ser al menos 2 integrantes.</div>';
   if (!lead) return '<div class="say">⚔️ Tu líder 👑 puede iniciar una batalla contra otro equipo.</div>';
-  return `<div class="panel" style="padding:12px;display:grid;gap:8px;background:#fff5f5"><b>⚔️ Batalla entre equipos</b><p class="mute" style="margin:0">3 niveles (calentamiento, combate y jefe final con daño x2). Cada acierto daña al rival; las rachas y los poderes ⚡🛡️💚 cambian la batalla.</p><div class="row" style="align-items:end"><div><label for="tmArea2">Área</label><select id="tmArea2">${AREAS.map(a => `<option value="${a.id}" ${s.area === a.id ? 'selected' : ''}>${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select></div><button class="btn coral" data-m="btCrear" style="flex:0 0 auto">Crear batalla</button><button class="btn" data-m="btBuscar" style="flex:0 0 auto">Buscar rival</button></div></div>`;
+  return `<div class="panel" style="padding:12px;display:grid;gap:8px;background:#fff5f5"><b>⚔️ Batalla entre equipos</b><p class="mute" style="margin:0">3 niveles (calentamiento, combate y jefe final con daño x2). Cada acierto daña al rival; las rachas y los poderes ⚡🛡️💚 cambian la batalla.</p><div class="row" style="align-items:end"><div><label for="tmArea2">Área</label><select id="tmArea2">${AREAS_ON().map(a => `<option value="${a.id}" ${s.area === a.id ? 'selected' : ''}>${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select></div><button class="btn coral" data-m="btCrear" style="flex:0 0 auto">Crear batalla</button><button class="btn" data-m="btBuscar" style="flex:0 0 auto">Buscar rival</button></div></div>`;
 }
 async function btCrear() {
   const s = S.team, d = s.data, me = S.me;
@@ -4647,7 +5047,7 @@ async function btCrear() {
 async function btBuscar() {
   const s = S.team, d = s.data; let list = [];
   try { list = await Store.dOpen('battles'); } catch (e) { console.warn(e); toast('No se pudo buscar rivales.'); return; }
-  const now = Date.now(); list = list.filter(b => b.estado === 'esperando' && !b.B && b.A.code !== d.code && now - (b.creado || 0) < 1800000);
+  const now = Date.now(); list = list.filter(b => b.estado === 'esperando' && !b.B && !b.duelo && !b.carrera && !b.royale && b.A.code !== d.code && now - (b.creado || 0) < 1800000);
   s.busy = true;
   openModal(`${mhead('⚔️', 'Buscar rival')}<div class="mbody">
     <div class="list">${list.map(b => { const a = areaById(b.area); return `<div class="rcard"><div><p>${esc(b.A.nombre)} <span class="mute">· ${b.A.miembros.length} integrantes · ${b.grado}°</span></p><span class="tag">${a.emoji} ${esc(a.nombre)}</span><span class="tag">${b.pregs.length} preguntas</span></div><div><button class="btn sm coral" data-m="btUnir" data-id="${esc(b.id)}">¡Luchar!</button></div></div>`; }).join('') || '<p class="mute">No hay equipos esperando ahora. Crea tu batalla y comparte el código con otro equipo.</p>'}</div>
@@ -4708,12 +5108,18 @@ async function btAdvance() {
       if (v2) {
         b.A.cb = cA === nA ? (b.A.cb || 0) + 1 : 0; b.B.cb = cB === nB ? (b.B.cb || 0) + 1 : 0;
         if (cA === nA) dmgB += btCombo(b.A.cb); if (cB === nB) dmgA += btCombo(b.B.cb);
+        let spA = 0, spB = 0;
+        if (b.duelo) {   // bono por rapidez: el acierto más veloz hace hasta +10 de daño
+          const sp = r => r && r.ok && r.ms != null ? Math.round(10 * (1 - Math.min(r.ms, 20000) / 20000)) : 0;
+          spA = sp(resp[b.A.miembros[0].k]); spB = sp(resp[b.B.miembros[0].k]); dmgB += spA; dmgA += spB;
+        }
+        b._spA = spA; b._spB = spB;
         if (pw.A === 'doble') dmgB *= 2; if (pw.B === 'doble') dmgA *= 2;
         if (pw.A === 'escudo') dmgA = Math.round(dmgA / 2); if (pw.B === 'escudo') dmgB = Math.round(dmgB / 2);
       }
       b.B.hp = Math.max(0, b.B.hp - dmgB); b.A.hp = Math.max(0, b.A.hp - dmgA);
       if (v2) { if (pw.A === 'curar') b.A.hp = Math.min(mx, b.A.hp + Math.round(mx * 0.1)); if (pw.B === 'curar') b.B.hp = Math.min(mx, b.B.hp + Math.round(mx * 0.1)); }
-      b.rondas = b.rondas || {}; b.rondas['q' + i] = { a: dmgA, b: dmgB, pa: pw.A || null, pb: pw.B || null };
+      b.rondas = b.rondas || {}; b.rondas['q' + i] = { a: dmgA, b: dmgB, pa: pw.A || null, pb: pw.B || null, sa: b._spA || 0, sb: b._spB || 0 }; delete b._spA; delete b._spB;
       b.i = i + 1; b.t0 = Date.now();
       if (b.i >= b.pregs.length || b.A.hp <= 0 || b.B.hp <= 0) { b.estado = 'fin'; b.ganador = b.A.hp > b.B.hp ? 'A' : (b.B.hp > b.A.hp ? 'B' : 'E'); }
     });
@@ -4741,7 +5147,7 @@ async function btAnswer(val) {
   const v = q.tipo === 'mcq' ? +val : q.tipo === 'vf' ? val === 'true' : String(val), ok = evalAns(q, v);
   const k = tkey(q.area, q.tema), st = me.stats[k] = me.stats[k] || { c: 0, t: 0 }; st.t++; if (ok) st.c++; compStat(me, q, ok); persist();
   bt.sending = true;
-  try { await Store.dPatch('battles', b.id, { ['resp.q' + b.i + '.' + mem.k]: { ok, v } }); } catch (e) { console.error(e); toast('No se pudo enviar tu respuesta.'); }
+  try { await Store.dPatch('battles', b.id, { ['resp.q' + b.i + '.' + mem.k]: { ok, v, ms: Math.max(0, Date.now() - (bt.qAt || Date.now())) } }); } catch (e) { console.error(e); toast('No se pudo enviar tu respuesta.'); }
   bt.sending = false;
 }
 const hpBar = (t, label, hit, mx = BT_HP) => { const pct = Math.round(t.hp / mx * 100); return `<div class="${hit ? 'hit' : ''}"><b>${esc(label)}</b> <span class="mute">${esc(t.nombre)}</span><div class="hpbar ${pct <= 30 ? 'low' : ''}"><i style="width:${pct}%"></i></div><div class="mute" style="font-weight:800">❤️ ${t.hp} / ${mx}</div></div>`; };
@@ -4762,9 +5168,10 @@ function renderBattle() {
   }
   if (b.estado === 'listo') {
     openModal(`${head}<div class="mbody"><div class="vs"><div class="say" style="text-align:center"><b>${esc(b.A.nombre)}</b><br>${du ? 'Jugador' : b.A.miembros.length + ' integrantes'}</div><div class="big">⚔️</div><div class="say" style="text-align:center"><b>${esc(b.B.nombre)}</b><br>${du ? 'Jugador' : b.B.miembros.length + ' integrantes'}</div></div>
-      <h2 style="text-align:center;font-size:26px">${du ? '¡Prepárate! El duelo empieza en unos segundos…' : '¡Prepárense! La batalla empieza en unos segundos…'}</h2>${b.v === 2 ? '<div class="say" style="text-align:center">🔥 Nivel 1 Calentamiento · ⚔️ Nivel 2 Combate (daño x1.5) · 💀 Nivel 3 ¡Jefe final! (daño x2)<br>Cada ' + (du ? 'jugador tiene' : 'equipo tiene') + ' 3 poderes: ⚡ Doble daño, 🛡️ Escudo y 💚 Curar. ¡Úsenlos con estrategia!</div>' : ''}</div>`, { color: '#ffd6d6' });
+      <h2 style="text-align:center;font-size:26px">${du ? '¡Prepárate! El duelo empieza en unos segundos…' : '¡Prepárense! La batalla empieza en unos segundos…'}</h2>${b.v === 2 ? '<div class="say" style="text-align:center">🔥 Nivel 1 Calentamiento · ⚔️ Nivel 2 Combate (daño x1.5) · 💀 Nivel 3 ¡Jefe final! (daño x2)<br>Cada ' + (du ? 'jugador tiene' : 'equipo tiene') + ' 3 poderes: ⚡ Doble daño, 🛡️ Escudo y 💚 Curar. ¡Úsenlos con estrategia!' + (du ? '<br>⚡ ¡Responde rápido! El acierto más veloz hace hasta +10 de daño.' : '') + '</div>' : ''}</div>`, { color: '#ffd6d6' });
     return;
   }
+  if (b.estado === 'jugando' && bt.qIdx !== b.i) { bt.qIdx = b.i; bt.qAt = Date.now(); }   // para medir la rapidez de respuesta
   const prev = bt.lastHp, hitMine = prev && mine.hp < prev[side], hitFoe = prev && rival.hp < prev[foe];
   bt.lastHp = { A: b.A.hp, B: b.B.hp }; if (hitMine || hitFoe) beep(!hitMine);
   if (b.estado === 'jugando') {
@@ -4775,7 +5182,7 @@ function renderBattle() {
     const lvBanner = lv ? `<div class="lvl lv${li}">${lv.e} Nivel ${li + 1}: ${lv.n}${lv.m > 1 ? ' · daño x' + lv.m : ''}${cbn >= 2 ? ' · 🔥 Racha x' + cbn : ''}</div>` : '';
     const pwBar = lv ? `<div class="pws">${Object.entries(BT_PW).map(([k, [e, n]]) => `<button class="btn sm ${curPw[side] === k ? 'mint' : 'alt'}" data-m="btPow" data-v="${k}" ${mu[k] || curPw[side] ? 'disabled' : ''}>${e} ${n}${mu[k] ? ' (usado)' : ''}</button>`).join('')}${curPw[foe] ? `<span class="tag">Rival: ${BT_PW[curPw[foe]][0]} ${BT_PW[curPw[foe]][1]}</span>` : ''}</div>` : '';
     const pr = b.i > 0 && b.rondas && b.rondas['q' + (b.i - 1)];
-    const banner = pr ? `<div class="say" style="text-align:center;font-weight:800">Ronda ${b.i}: ${du ? 'tú hiciste' : 'tu equipo hizo'} <span style="color:var(--ok)">−${side === 'A' ? pr.b : pr.a}</span> de daño · el rival hizo <span style="color:var(--bad)">−${side === 'A' ? pr.a : pr.b}</span>${pr.pa || pr.pb ? ' · ' + [pr.pa && 'Equipo A ' + BT_PW[pr.pa][0], pr.pb && 'Equipo B ' + BT_PW[pr.pb][0]].filter(Boolean).join(' · ') : ''}</div>` : '';
+    const banner = pr ? `<div class="say" style="text-align:center;font-weight:800">Ronda ${b.i}: ${du ? 'tú hiciste' : 'tu equipo hizo'} <span style="color:var(--ok)">−${side === 'A' ? pr.b : pr.a}</span> de daño · el rival hizo <span style="color:var(--bad)">−${side === 'A' ? pr.a : pr.b}</span>${du && (side === 'A' ? pr.sa : pr.sb) ? ' · ⚡ +' + (side === 'A' ? pr.sa : pr.sb) + ' por rapidez' : ''}${pr.pa || pr.pb ? ' · ' + [pr.pa && 'Equipo A ' + BT_PW[pr.pa][0], pr.pb && 'Equipo B ' + BT_PW[pr.pb][0]].filter(Boolean).join(' · ') : ''}</div>` : '';
     let body = '';
     if (q.tipo === 'mcq') body = `<div class="opts">${q.opciones.map((o, idx) => `<button class="opt ${mineA ? (idx === q.correcta ? 'ok' : (mineA.v === idx ? 'bad' : '')) : ''}" data-m="btAns" data-v="${idx}" ${mineA ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
     else if (q.tipo === 'vf') body = `<div class="opts">${[['true', '✔ Verdadero'], ['false', '✘ Falso']].map(([v, t]) => `<button class="opt ${mineA ? (((v === 'true') === q.correcta) ? 'ok' : ((mineA.v === (v === 'true')) ? 'bad' : '')) : ''}" data-m="btAns" data-v="${v}" ${mineA ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
@@ -4826,8 +5233,8 @@ function btReward(b) {
 const btInfoSolo = (me, hp, k) => ({ cb: 0, used: {}, code: '', nombre: shortName(me) + ' · ' + me.grado + '° ' + me.seccion, lider: me.id, hp, miembros: [{ id: me.id, k, n: shortName(me), g: me.grado, s: me.seccion, c: me.avatar.shirt }] });
 Object.assign(Store, {
   async dOpenDuelos() {
-    if (this.mode === 'online') { const snap = await this.db.collection('battles').where('estado', '==', 'esperando').where('duelo', '==', true).limit(30).get(); return snap.docs.map(d => d.data()); }
-    return Object.values(this._dk('battles')).filter(b => b.estado === 'esperando' && b.duelo);
+    if (this.mode === 'online') { const snap = await this.db.collection('battles').where('estado', '==', 'esperando').limit(40).get(); return snap.docs.map(d => d.data()).filter(b => b.duelo || b.carrera || b.royale); }
+    return Object.values(this._dk('battles')).filter(b => b.estado === 'esperando' && (b.duelo || b.carrera || b.royale));
   }
 });
 async function openDuelo() {
@@ -4836,18 +5243,19 @@ async function openDuelo() {
   let list = []; try { list = await Store.dOpenDuelos(); } catch (e) { console.warn(e); }
   const now = Date.now();
   list = list.filter(b => b.estado === 'esperando' && !b.B && b.host !== me.id && b.grado === me.grado && now - (b.creado || 0) < 1800000)
-    .sort((a, b) => (b.A.miembros[0].s === me.seccion) - (a.A.miembros[0].s === me.seccion));
+    .sort((a, b) => ((b.carrera || b.royale ? b.A.s : b.A.miembros[0].s) === me.seccion) - ((a.carrera || a.royale ? a.A.s : a.A.miembros[0].s) === me.seccion));
   if (!$('#modalCard') || !$('#modalCard').textContent.includes('Duelo 1 contra 1')) return;
   openModal(`${mhead('🥊', 'Duelo 1 contra 1')}<div class="mbody">
     <div class="say">Reta a un compañero de tu grado, de tu sección o de otra. 10 preguntas en 3 niveles (calentamiento, combate y jefe final), con poderes ⚡ 🛡️ 💚. Los duelos dan menos XP que las batallas de equipo y hay un tope de 6 por día.</div>
-    <div class="row" style="align-items:end"><div><label for="duArea">Área del duelo</label><select id="duArea">${AREAS.map(a => `<option value="${a.id}">${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select></div><button class="btn coral" data-m="duCrear" style="flex:0 0 auto">Crear duelo</button></div>
+    <div class="row" style="align-items:end"><div><label for="duArea">Área del duelo</label><select id="duArea">${AREAS_ON().map(a => `<option value="${a.id}">${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select></div><button class="btn coral" data-m="duCrear" style="flex:0 0 auto">🥊 Crear duelo</button><button class="btn mint" data-m="carCrear" style="flex:0 0 auto">🏁 Crear carrera de obby</button><button class="btn" data-m="roCrear" style="flex:0 0 auto">🏝️ Batalla del saber</button></div>
+    <p class="mute" style="margin:0">🏁 <b>Carrera de obby:</b> los dos corren el mismo recorrido con las mismas preguntas. Gana quien llegue con el menor tiempo (las caídas y los errores suman segundos).<br>🏝️ <b>Batalla del saber:</b> de 2 a 30 estudiantes en una isla que se achica. Pierdes ❤ si fallas retos o te quedas fuera de la zona segura. ¡El último en pie gana!</p>
     <h3 style="font-size:20px">Rivales esperando (${list.length})</h3>
-    <div class="list">${list.map(b => { const a = areaById(b.area), r = b.A.miembros[0], mism = r.s === me.seccion; return `<div class="rcard"><div><p>${esc(r.n)} <span class="mute">· ${r.g}° ${esc(r.s)}</span></p><span class="tag">${a.emoji} ${esc(a.nombre)}</span><span class="tag">${mism ? '👥 Tu sección' : '🔀 Otra sección'}</span></div><div><button class="btn sm coral" data-m="duUnir" data-id="${esc(b.id)}">¡Retar!</button></div></div>`; }).join('') || '<p class="mute">Nadie está esperando ahora. Crea tu duelo y comparte el código con un compañero.</p>'}</div>
+    <div class="list">${list.map(b => { const a = areaById(b.area), r = b.carrera || b.royale ? b.A : b.A.miembros[0], mism = r.s === me.seccion; return `<div class="rcard"><div><p>${esc(r.n)} <span class="mute">· ${r.g}° ${esc(r.s)}</span></p><span class="tag">${b.royale ? '🏝️ Batalla · ' + Object.keys(b.players || {}).length + '/' + (b.max || 30) : b.carrera ? '🏁 Carrera' : '🥊 Duelo'}</span><span class="tag">${a.emoji} ${esc(a.nombre)}</span><span class="tag">${mism ? '👥 Tu sección' : '🔀 Otra sección'}</span></div><div><button class="btn sm coral" data-m="duUnir" data-id="${esc(b.id)}">${b.royale ? '¡Unirme!' : '¡Retar!'}</button></div></div>`; }).join('') || '<p class="mute">Nadie está esperando ahora. Crea tu duelo y comparte el código con un compañero.</p>'}</div>
     <div class="row" style="align-items:end"><div><label for="duCod">¿Tienes un código?</label><input id="duCod" maxlength="6" autocomplete="off" placeholder="Ej. K7QX2" style="text-transform:uppercase"></div><button class="btn" data-m="duCodigo" style="flex:0 0 auto">Entrar</button></div>
     <div class="row"><button class="btn sm alt" data-m="duRef">Actualizar lista</button><button class="btn sm alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffd6d6' });
 }
 async function dueloCrear() {
-  const me = S.me, area = ($('#duArea') || {}).value || 'mat';
+  const me = S.me, area = ($('#duArea') || {}).value || 'mat'; if (!areaOpen(area)) { toast('🔒 Esa área está cerrada.'); return; }
   const qs = buildTeamQs(area, 10); if (!qs) { toast('No hay retos de esta área para tu grado y bimestre.'); return; }
   qs.sort((a, b) => (a.dificultad || 1) - (b.dificultad || 1)); const nq = qs.length, niv = [0, Math.round(nq / 3), Math.round(2 * nq / 3)], hpMax = nq * 20;
   let id, tries = 0;
@@ -4857,20 +5265,332 @@ async function dueloCrear() {
   } catch (e) { console.error(e); toast('No se pudo crear el duelo. Revisa tu conexión.'); return; }
   btStart(id);
 }
+/* ---------- carrera de obby en vivo (1 contra 1) ---------- */
+function carreraPatch(p) { const rc = S.race; if (!rc) return; Store.dPatch('battles', rc.id, p).catch(e => console.warn(e)); }
+function carreraStop() { const rc = S.race; if (!rc) return; if (rc.unsub) rc.unsub(); S.race = null; }
+async function carreraCrear() {
+  const me = S.me, area = ($('#duArea') || {}).value || 'mat'; if (!areaOpen(area)) { toast('🔒 Esa área está cerrada.'); return; }
+  const qs = mgQs(area, 8);
+  if (qs.length < 4) { toast('No hay suficientes retos de esta área para tu grado y bimestre.'); return; }
+  let id, tries = 0;
+  try {
+    do { id = genCode(); tries++; } while (tries < 6 && await Store.dGet('battles', id));
+    await Store.dSet('battles', id, { id, area, estado: 'esperando', creado: Date.now(), host: me.id, grado: me.grado, seccion: me.seccion, carrera: true, pregs: qs, A: { id: me.id, n: shortName(me), g: me.grado, s: me.seccion, prog: 0, fin: false, time: null }, B: null });
+  } catch (e) { console.error(e); toast('No se pudo crear la carrera. Revisa tu conexión.'); return; }
+  carreraStart(id);
+}
+function carreraStart(id) {
+  carreraStop();
+  const rc = S.race = { id, data: null, unsub: null, side: 'A', started: false, myFin: false, myTime: null, rivalName: '', rivalProg: 0, rw: null };
+  openModal(`${mhead('🏁', 'Carrera de obby')}<div class="mbody"><p class="mute">Cargando…</p></div>`, { color: '#d9f7e4' });
+  rc.unsub = Store.dWatch('battles', id, d => { if (S.race === rc) carreraOnData(d); });
+}
+function carreraOnData(d) {
+  const rc = S.race, me = S.me; if (!rc || !me) return;
+  if (!d) { if (!rc.myFin) { toast('La carrera fue cancelada.'); if (OB && OB.race) exitObby(); else closeModal(); } carreraStop(); return; }
+  rc.data = d; rc.side = d.A && d.A.id === me.id ? 'A' : 'B';
+  const rv = d[rc.side === 'A' ? 'B' : 'A']; rc.rivalName = rv ? rv.n.split(' ')[0] : ''; rc.rivalProg = rv ? (rv.prog || 0) : 0;
+  if (d.estado === 'esperando') {
+    if (!rc.waitShown) { rc.waitShown = true; openModal(`${mhead('🏁', 'Carrera de obby')}<div class="mbody"><div class="big">⏳</div><h2 style="text-align:center;font-size:24px">Esperando a un rival…</h2><div class="say" style="text-align:center">Código: <b style="font-size:26px;letter-spacing:4px">${esc(d.id)}</b><br><span class="mute">Pásalo a un compañero de tu grado, o espera a que te encuentren en «🥊 Duelo».</span></div><button class="btn alt" data-m="carCancel">Cancelar</button></div>`, { color: '#d9f7e4' }); }
+    return;
+  }
+  if (d.estado === 'jugando' && !rc.started) {
+    rc.started = true; closeModal();
+    startObby(d.area, { qs: d.pregs, race: rc }); return;
+  }
+  if (OB && OB.race === rc) obbyHud();
+  if (rc.myFin) carreraResult();
+}
+function carreraResult() {
+  const rc = S.race, me = S.me; if (!rc || !rc.data) { return; }
+  const d = rc.data, rv = d[rc.side === 'A' ? 'B' : 'A'], a = areaById(d.area);
+  const rvDone = rv && rv.fin, rvTime = rv && rv.time != null ? rv.time : Infinity, my = rc.myTime;
+  let state = 'wait';   // wait · win · lose · tie
+  if (rvDone) state = my < rvTime ? 'win' : my > rvTime ? 'lose' : 'tie';
+  if (state !== 'wait' && !rc.rw) rc.rw = raceReward(state === 'win', state === 'tie');
+  const rw = rc.rw, rn = rv ? esc(rv.n.split(' ')[0]) : 'tu rival';
+  const title = state === 'win' ? '¡Ganaste la carrera! 🏆' : state === 'lose' ? 'Esta vez ganó ' + rn : state === 'tie' ? '¡Empate!' : 'Terminaste. Esperando a ' + rn + '…';
+  openModal(`${mhead('🏁', 'Carrera de obby · ' + a.nombre)}<div class="mbody"><div class="big">${state === 'win' ? '🏆' : state === 'wait' ? '⏳' : '🏁'}</div><h2 style="text-align:center;font-size:26px">${title}</h2>
+    <div class="kpis"><div class="kpi"><b>${obFmt(my)}</b>tu tiempo</div><div class="kpi"><b>${rvDone ? (rv.dnf ? 'abandonó' : obFmt(rvTime)) : '…'}</b>${rn}</div></div>
+    ${rw ? (rw.cap ? '<div class="say">Ya llegaste al límite de recompensas por duelos y carreras de hoy.</div>' : `<div class="kpis"><div class="kpi"><b>+${rw.xp}</b>XP</div><div class="kpi"><b>+${rw.coins}</b>🪙</div></div>`) : '<div class="say">Cuando tu rival termine verás el resultado aquí.</div>'}
+    <div class="row"><button class="btn mint" data-m="carClose">${rw ? 'Cerrar' : 'Cerrar (sin esperar)'}</button></div></div>`, { color: '#d9f7e4' });
+}
+function raceReward(win, tie) {
+  const me = S.me, dd = ymd(); me.duD = me.duD && me.duD.d === dd ? me.duD : { d: dd, n: 0 };
+  let xp = 0, coins = 0, cap = false;
+  if (me.duD.n >= 6) cap = true;
+  else { me.duD.n++; xp = win ? 30 : tie ? 20 : 12; coins = win ? 10 : 5; me.xp += xp; me.coins += coins; giveFichas(win ? 3 : 1); }
+  if (win) me.cw = (me.cw || 0) + 1;
+  persist(true); updateHUD(); return { xp, coins, cap };
+}
+/* =====================================================================
+   BATALLA DEL SABER · isla que se achica, de 2 a 30 estudiantes
+   Nadie ataca a nadie: se pierde vida respondiendo mal o quedándose
+   fuera de la zona segura (la marea sube). Las orbes ❓ dan energía ⚡,
+   escudos 🛡️ y corazones ❤️. Con 2 ⚡ puedes lanzar una «bola de
+   preguntas»: el rival debe responder bien para esquivarla.
+   Gana quien queda en pie. El estado en vivo va por Realtime Database.
+   ===================================================================== */
+const RO_CX = 1600, RO_R = 34, RO_GRACE = 25, RO_END = 240, RO_RMIN = 8, RO_MAX = 330, RO_HP = 5, RO_Q_SEC = 25;
+let RO = null;
+const roAlive = s => s && s.al === 1 && pnow() - (s.t || 0) < 25000;
+const roRank = (a, b) => (roAlive(b) - roAlive(a)) || (roAlive(a) ? ((b.hp - a.hp) || (b.ok - a.ok)) : ((b.out || 0) - (a.out || 0)));
+function roZone(sec) { return sec <= RO_GRACE ? RO_R : Math.max(RO_RMIN, RO_R - (RO_R - RO_RMIN) * Math.min(1, (sec - RO_GRACE) / (RO_END - RO_GRACE))); }
+function royaleBuild(d) {
+  const a = areaById(d.area), R = rng(hash32('ro|' + d.id)), root = new THREE.Group(); root.position.set(RO_CX, 0, 0); scene.add(root);
+  const isl = new THREE.Mesh(new THREE.CylinderGeometry(RO_R + 1.5, RO_R + 2.5, 1.4, 48), lam('#7ccf6a')); isl.position.y = -0.7; root.add(isl);
+  const sand = new THREE.Mesh(new THREE.CylinderGeometry(RO_R + 3.2, RO_R + 3.4, 1.2, 48), lam('#f1d9a0')); sand.position.y = -0.9; root.add(sand);
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(220, 40), new THREE.MeshBasicMaterial({ color: '#3da9fc' })); sea.rotation.x = -Math.PI / 2; sea.position.y = -1.6; root.add(sea);
+  const mid = new THREE.Mesh(new THREE.CircleGeometry(5, 24), lam(a.color)); mid.rotation.x = -Math.PI / 2; mid.position.y = 0.03; root.add(mid);
+  const obs = [];
+  for (let i = 0; i < 12; i++) {
+    const ang = R() * Math.PI * 2, rr = 8 + R() * 22, x = Math.cos(ang) * rr, z = Math.sin(ang) * rr, big = R() < 0.5;
+    if (big) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 3.4, 10), lam('#9aa4b5')); m.position.set(x, 1.7, z); root.add(m); bx(root, 1.8, 0.5, 1.8, a.color, x, 3.4, z); obs.push({ x, z, r: 1.7 }); }
+    else { bx(root, 2, 1.6, 2, '#c58b4f', x, 0, z); obs.push({ x, z, r: 1.5 }); }
+  }
+  for (let i = 0; i < 14; i++) { const ang = R() * Math.PI * 2, rr = 4 + R() * 28; ball(root, 0.5 + R() * 0.4, ['#34d399', '#fbbf24', '#f472b6'][i % 3], Math.cos(ang) * rr, 0.35, Math.sin(ang) * rr); }
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 7, 48, 1, true), new THREE.MeshBasicMaterial({ color: '#2f80ff', transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })); wall.position.y = 3.5; root.add(wall);
+  const tide = new THREE.Mesh(new THREE.RingGeometry(RO_R, RO_R + 3, 48), new THREE.MeshBasicMaterial({ color: '#2f80ff', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); tide.rotation.x = -Math.PI / 2; tide.position.y = 0.08; root.add(tide);
+  return { root, obs, wall, tide, tideR: -1 };
+}
+function royaleStart(id) {
+  royaleStop();
+  const ro = S.roy = { id, data: null, unsub: null, started: false, host: false };
+  openModal(`${mhead('🏝️', 'Batalla del saber')}<div class="mbody"><p class="mute">Cargando…</p></div>`, { color: '#e3dcff' });
+  ro.unsub = Store.dWatch('battles', id, d => { if (S.roy === ro) royaleOnData(d); });
+}
+function royaleStop() { const ro = S.roy; if (!ro) return; if (ro.unsub) ro.unsub(); S.roy = null; }
+async function royaleCrear() {
+  const me = S.me, area = ($('#duArea') || {}).value || 'mat'; if (!areaOpen(area)) { toast('🔒 Esa área está cerrada.'); return; }
+  const qs = mgQs(area, 14);
+  if (qs.length < 6) { toast('No hay suficientes retos de esta área para tu grado y bimestre.'); return; }
+  let id, tries = 0;
+  try {
+    do { id = genCode(); tries++; } while (tries < 6 && await Store.dGet('battles', id));
+    await Store.dSet('battles', id, { id, area, estado: 'esperando', creado: Date.now(), host: me.id, grado: me.grado, seccion: me.seccion, royale: true, max: 30, pregs: qs, t0: 0, A: { id: me.id, n: shortName(me), g: me.grado, s: me.seccion }, B: null, players: { [me.id]: { n: shortName(me), g: me.grado, s: me.seccion } } });
+  } catch (e) { console.error(e); toast('No se pudo crear la batalla. Revisa tu conexión.'); return; }
+  royaleStart(id);
+}
+function royaleOnData(d) {
+  const ro = S.roy, me = S.me; if (!ro || !me) return;
+  if (!d) { if (!RO) { toast('La batalla fue cancelada por quien la creó.'); closeModal(); royaleStop(); } return; }
+  ro.data = d; ro.host = d.host === me.id;
+  if (d.estado === 'esperando') {
+    const ps = Object.entries(d.players || {}), a = areaById(d.area);
+    openModal(`${mhead('🏝️', 'Batalla del saber · ' + a.nombre)}<div class="mbody"><div class="say" style="text-align:center">Código: <b style="font-size:26px;letter-spacing:4px">${esc(d.id)}</b><br><span class="mute">Comparte el código o espera: la batalla aparece en «🥊 Duelo» para los de ${d.grado}°. Cupo: ${ps.length}/${d.max}.</span></div>
+      <p class="mute" style="margin:0">Pierdes ❤ si fallas un reto o si te quedas fuera de la zona segura. Resuelve las orbes ❓ para ganar ⚡ 🛡️ ❤️. ¡El último en pie gana!</p>
+      <div class="list">${ps.map(([k, v]) => `<div class="rcard"><p>${k === d.host ? '👑 ' : '🙂 '}${esc(v.n)} <span class="mute">· ${v.g}° ${esc(v.s)}</span></p></div>`).join('')}</div>
+      ${ro.host ? `<div class="row"><button class="btn coral" data-m="roStart" ${ps.length < 2 ? 'disabled' : ''}>▶ Iniciar batalla (${ps.length})</button><button class="btn alt" data-m="roCancel">Cancelar</button></div>${ps.length < 2 ? '<p class="mute">Necesitas al menos 2 jugadores.</p>' : '<p class="mute">Lo ideal son 10 o más. Inicia cuando estén todos.</p>'}` : `<p class="mute">Esperando a que ${esc((d.A || {}).n || 'el creador')} inicie…</p><button class="btn alt" data-m="roLeave">Salir de la sala</button>`}</div>`, { color: '#e3dcff' });
+    return;
+  }
+  if (d.estado === 'jugando' && !RO && !ro.started) {
+    if (!d.players || !d.players[me.id]) { toast('La batalla ya empezó.'); closeModal(); royaleStop(); return; }
+    ro.started = true; closeModal(); startRoyale(d);
+  }
+}
+async function royaleBegin() {
+  const ro = S.roy; if (!ro || !ro.host) return;
+  try { await Store.dMut('battles', ro.id, b => { if (b.estado !== 'esperando') return { error: 'x' }; if (Object.keys(b.players || {}).length < 2) return { error: 'Faltan jugadores.' }; b.estado = 'jugando'; b.t0 = pnow() + 6000; }); } catch (e) { console.error(e); toast('No se pudo iniciar.'); }
+}
+function startRoyale(d) {
+  if (!player || !S.me) return; const me = S.me;
+  if (S.world === 'area') exitArea(); if (S.world === 'obby') exitObby();
+  S.plazaPos = player.position.clone(); S.world = 'royale'; S.near = null; $('#btnTalk').hidden = true;
+  const ids = Object.keys(d.players).sort(), idx = Math.max(0, ids.indexOf(me.id)), ang = idx / ids.length * Math.PI * 2, sp = 25;
+  const B = royaleBuild(d);
+  RO = Object.assign(B, { id: d.id, d, t0: d.t0, qs: d.pregs.filter(q => q.tipo === 'mcq' || q.tipo === 'vf'), hp: RO_HP, sh: 0, en: 0, ok: 0, bad: 0, streak: 0, al: 1, out: 0, place: 0, done: false, ps: new Map(), others: new Map(), orbs: [], orbT: 2, dmgT: 0, sendT: 0, beatT: 0, lastSend: '', cur: null, pend: [], fx: [], zapPrev: false, zapReq: false, qi: Math.floor(Math.random() * 99), rw: null, hudT: 0, endT: 0, over: false, subs: [], sec: (pnow() - d.t0) / 1000 });
+  const a = areaById(d.area);
+  setSky('#' + new THREE.Color(a.color).lerp(new THREE.Color('#ffffff'), 0.8).lerp(new THREE.Color('#8fd3ff'), 0.4).getHexString());
+  player.position.set(RO_CX + Math.cos(ang) * sp, 0, Math.sin(ang) * sp); player.rotation.y = Math.atan2(-Math.cos(ang), -Math.sin(ang)); camYaw = 0; S.snap = true; player.userData.amp = 0;
+  $('#btnPlaza').hidden = true; $('#hudWorld').hidden = true; $('#roHud').hidden = false; document.body.classList.add('royale');
+  presenceSwitch(); gfxFlags();
+  const base = 'royale/' + d.id, p = player.position;
+  if (Live.on) {
+    Live.set(base + '/p/' + me.id, { n: shortName(me), g: me.grado, s: me.seccion, av: me.avatar, x: r1(p.x - RO_CX), z: r1(p.z), r: r1(player.rotation.y), hp: RO_HP, sh: 0, en: 0, ok: 0, al: 1, t: pnow() }).catch(e => console.warn(e));
+    Live.onDisc(base + '/p/' + me.id);
+    RO.subs.push(Live.onChild(base + '/p', 0, { added: roPState, changed: roPState, removed: roPGone }));
+    RO.subs.push(Live.onChild(base + '/ev', 0, { added: roEvent }));
+  }
+  roHud(); toast('🏝️ ¡Batalla del saber! Mantente dentro de la zona segura y resuelve las orbes ❓');
+}
+function roPState(id, v) {
+  const O = RO; if (!O || !v || typeof v.x !== 'number') return; const me = S.me;
+  const prev = O.ps.get(id); O.ps.set(id, v);
+  if (id === me.id) return;
+  if (prev && prev.al === 1 && v.al === 0) toast('💤 ' + String(v.n || '').split(' ')[0] + ' fue eliminado');
+  let o = O.others.get(id);
+  if (v.al === 0) { if (o) { o.g.visible = false; } return; }
+  if (!o) {
+    const av = Object.assign(defaultAvatar(), v.av || {}); av.acc = Array.isArray(av.acc) ? av.acc : Object.values(av.acc || {});
+    const g = buildAvatar(av); g.userData.amp = 0; g.position.set(RO_CX + v.x, 0, v.z); g.rotation.y = v.r || 0;
+    const lb = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, depthTest: false, transparent: true })); lb.scale.set(4.6, 1.15, 1); lb.position.set(0, 3.9, 0); lb.renderOrder = 9; g.add(lb); O.root.parent.add(g);
+    o = { g, lb, tx: RO_CX + v.x, tz: v.z, tr: v.r || 0, key: '' }; O.others.set(id, o);
+  }
+  o.g.visible = true; o.tx = RO_CX + v.x; o.tz = v.z; o.tr = v.r || 0;
+  const k = v.hp + '|' + v.sh; if (o.key !== k) { o.key = k; if (lb_map(o)) lb_map(o).dispose(); o.lb.material.map = labelTexture(String(v.n || '').split(' ')[0] + ' ' + '❤'.repeat(Math.max(0, v.hp)) + (v.sh ? '🛡' : '')); o.lb.material.needsUpdate = true; }
+}
+const lb_map = o => o.lb.material.map;
+function roPGone(id) {
+  const O = RO; if (!O) return; const s = O.ps.get(id); if (s && s.al === 1) { s.al = 0; s.out = pnow(); s.gone = 1; }
+  const o = O.others.get(id); if (o) { O.root.parent.remove(o.g); O.others.delete(id); }
+}
+function roEvent(key, e) {
+  const O = RO, me = S.me; if (!O || !e || e.t < O.t0 - 10000 || O.seen && O.seen[key]) return; O.seen = O.seen || {}; O.seen[key] = 1;
+  const from = O.ps.get(e.from), to = O.ps.get(e.to), fo = e.from === me.id ? player : (O.others.get(e.from) || {}).g, tg = e.to === me.id ? player : (O.others.get(e.to) || {}).g;
+  if (fo && tg) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), new THREE.MeshBasicMaterial({ color: '#fde047' })); m.position.copy(fo.position); m.position.y = 2.2; O.root.parent.add(m); O.fx.push({ m, a: fo.position.clone(), b: tg, t: 0 }); }
+  if (e.to === me.id && O.al && !O.over) setTimeout(() => roGotBall(e), 450);
+}
+function roGotBall(e) {
+  const O = RO; if (!O || !O.al || O.over) return;
+  if (O.sh > 0) { O.sh--; toast('🛡️ ¡Tu escudo bloqueó la bola de ' + esc(e.fn) + '!'); roSend(true); roHud(); return; }
+  if (O.cur) { O.pend.push(e); return; }
+  roAsk('ball', e.fn);
+}
+function roAsk(kind, fn) {
+  const O = RO; if (!O || O.cur || !O.al) return; const q = O.qs[O.qi++ % O.qs.length]; O.cur = { q, kind, done: false }; joy.x = joy.y = 0;
+  const a = areaById(O.d.area), opts = q.tipo === 'mcq' ? q.opciones.map((o, i) => `<button class="opt" data-m="roOpt" data-v="${i}">${esc(o)}</button>`) : [['true', '✔ Verdadero'], ['false', '✘ Falso']].map(([v, t]) => `<button class="opt" data-m="roOpt" data-v="${v}">${t}</button>`);
+  const head = kind === 'ball' ? `⚡ ¡${esc(fn)} te lanzó una bola de preguntas! Responde bien para esquivarla; si fallas pierdes 1 ❤.` : '❓ Orbe del saber. Si aciertas ganas ⚡; si fallas pierdes 1 ❤.';
+  openModal(`${mhead(kind === 'ball' ? '⚡' : '❓', 'Batalla del saber')}<div class="mbody"><div class="say">${head} Tienes ${RO_Q_SEC} segundos.</div><div class="enun">${esc(q.enunciado)}</div><div class="opts">${opts.join('')}</div><div id="roFb"></div></div>`, { color: a.color });
+  O.cur.timer = setTimeout(() => roAnswer(null), RO_Q_SEC * (ACC.extra ? 2 : 1) * 1000);
+}
+function roAnswer(val) {
+  const O = RO; if (!O || !O.cur || O.cur.done) return; const c = O.cur; c.done = true; clearTimeout(c.timer); const q = c.q;
+  const ok = val !== null && evalAns(q, q.tipo === 'mcq' ? +val : val === 'true'); mgStat(q, ok); beep(ok);
+  document.querySelectorAll('#modalCard .opt').forEach(bn => { const dv = bn.dataset.v, right = q.tipo === 'mcq' ? +dv === q.correcta : (dv === 'true') === q.correcta; if (right) bn.classList.add('ok'); else if (dv === String(val)) bn.classList.add('bad'); bn.disabled = true; });
+  let msg = '';
+  if (ok) {
+    O.ok++; O.streak++;
+    if (c.kind === 'orb') { O.en = Math.min(5, O.en + 1); msg = '+1 ⚡'; if (O.ok % 3 === 0 && O.sh < 2) { O.sh++; msg += ' · +1 🛡️'; } if (O.ok % 5 === 0 && O.hp < RO_HP) { O.hp++; msg += ' · +1 ❤️'; } }
+    else msg = '¡Esquivaste la bola! 😎';
+  } else { O.streak = 0; O.bad++; msg = val === null ? 'Se acabó el tiempo: ' : ''; if (O.sh > 0 && c.kind === 'orb') { O.sh--; msg += 'Tu escudo 🛡️ te protegió.'; } else { O.hp--; msg += '−1 ❤'; } }
+  const fb = $('#roFb'); if (fb) fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><h3>${ok ? '¡Correcto! ' : 'Incorrecto. '}${msg}</h3>${ok ? '' : `<div>La respuesta correcta es <b>${esc(correctText(q))}</b>.</div>`}<div style="margin-top:6px">${esc(q.explicacion)}</div></div>`;
+  roHud(); roSend(true); if (O.hp <= 0) roOut();
+  setTimeout(() => { if (RO === O && O.cur === c) { O.cur = null; if (!O.over) { closeModal(); if (O.al && O.pend.length) { const e = O.pend.shift(); roGotBall(e); } } } }, ok ? 1200 : 3000);
+}
+function roSend(force) {
+  const O = RO; if (!O || !Live.on) return; const p = player.position, now = pnow();
+  const st = r1(p.x - RO_CX) + '|' + r1(p.z) + '|' + r1(player.rotation.y) + '|' + O.hp + '|' + O.sh + '|' + O.en + '|' + O.ok + '|' + O.al;
+  if (!force && st === O.lastSend && now - O.beatT < 5000) return;
+  O.lastSend = st; O.beatT = now;
+  Live.update('royale/' + O.id + '/p/' + S.me.id, { x: r1(p.x - RO_CX), z: r1(p.z), r: r1(player.rotation.y), hp: Math.max(0, O.hp), sh: O.sh, en: O.en, ok: O.ok, al: O.al, out: O.out || null, t: now }).catch(() => {});
+}
+function roOut() {
+  const O = RO; if (!O || !O.al) return; O.al = 0; O.hp = 0; O.out = pnow();
+  const others = [...O.ps.entries()].filter(([id, s]) => id !== S.me.id && roAlive(s)).length; O.place = others + 1;
+  roSend(true); O.rw = roReward(O.place, Object.keys(O.d.players).length);
+  toast('💤 Quedaste eliminado. Puesto ' + O.place + '. Puedes mirar cómo termina.');
+  setTimeout(() => { if (RO === O && !O.over && !S.lock) openModal(`${mhead('💤', 'Eliminado')}<div class="mbody"><div class="big">💤</div><h2 style="text-align:center;font-size:24px">¡Buen intento! Puesto ${O.place}</h2>${roRwHtml(O.rw)}<div class="row"><button class="btn" data-m="roWatch">Mirar el final</button><button class="btn alt" data-m="roLeaveArena">Salir de la arena</button></div></div>`, { color: '#e3dcff' }); }, 3300);
+}
+function roReward(place, total) {
+  const me = S.me, dd = ymd(); me.brD = me.brD && me.brD.d === dd ? me.brD : { d: dd, n: 0 }; const O = RO;
+  if (me.brD.n >= 3) return { cap: true, place };
+  me.brD.n++;
+  const half = Math.ceil(total / 2), xp = 15 + (place === 1 ? 45 : place <= 3 ? 25 : place <= half ? 10 : 0) + Math.min(20, O.ok * 2), coins = place === 1 ? 15 : place <= 3 ? 8 : 4, fich = place === 1 ? 4 : place <= 3 ? 2 : 1;
+  me.xp += xp; me.coins += coins; giveFichas(fich); if (place === 1 && total >= 2) me.bw = (me.bw || 0) + 1; persist(true); updateHUD(); return { xp, coins, place };
+}
+const roRwHtml = rw => rw ? (rw.cap ? '<div class="say">Ya llegaste al límite de recompensas de batallas de hoy (3).</div>' : `<div class="kpis"><div class="kpi"><b>+${rw.xp}</b>XP</div><div class="kpi"><b>+${rw.coins}</b>🪙</div></div>`) : '';
+function roZap() {
+  const O = RO; if (!O || !O.al || O.over || S.lock) return;
+  if (O.sec < 0) return; if (O.en < 2) { toast('⚡ Necesitas 2 de energía (resuelve orbes ❓).'); return; }
+  let best = null, bd = 16; O.others.forEach((o, id) => { const s = O.ps.get(id); if (!s || !roAlive(s) || !o.g.visible) return; const dd = Math.hypot(o.g.position.x - player.position.x, o.g.position.z - player.position.z); if (dd < bd) { bd = dd; best = id; } });
+  if (!best) { toast('Nadie está a tu alcance (16 m).'); return; }
+  O.en -= 2; Live.push('royale/' + O.id + '/ev', { from: S.me.id, to: best, fn: shortName(S.me).split(' ')[0], t: pnow() }).catch(() => {});
+  toast('⚡ ¡Bola de preguntas lanzada a ' + String((O.ps.get(best) || {}).n || '').split(' ')[0] + '!'); roHud(); roSend(true);
+}
+function roHud() {
+  const O = RO; if (!O) return; const alive = [...O.ps.values()].filter(roAlive).length, r = roZone(Math.max(0, O.sec || 0));
+  $('#roTxt').textContent = '❤'.repeat(Math.max(0, O.hp)) + (O.sh ? ' 🛡' + O.sh : '') + ' · ⚡ ' + O.en + ' · 👥 ' + Math.max(alive, O.al ? 1 : 0) + ' en pie · 🌊 zona ' + Math.round(r) + ' m' + (O.al ? '' : ' · 👀 espectador');
+  $('#roZap').textContent = '⚡ Lanzar (2)'; $('#roZap').disabled = !O.al || O.en < 2;
+}
+function royaleTick(dt, t) {
+  const O = RO; if (!O || !player) return; const now = pnow(), sec = (now - O.t0) / 1000; O.sec = sec;
+  // movimiento de los demás y de las bolas
+  O.others.forEach((o, id) => { const dx = o.tx - o.g.position.x, dz = o.tz - o.g.position.z, k = 1 - Math.exp(-dt * 6); o.g.position.x += dx * k; o.g.position.z += dz * k; let dr = o.tr - o.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); o.g.rotation.y += dr * k; const mv = Math.hypot(dx, dz) > 0.15, u = o.g.userData; if (mv) u.walk += dt * 11; u.amp += ((mv ? 0.75 : 0) - u.amp) * Math.min(1, dt * 10); swing(o.g, u.amp, u.walk); });
+  O.fx = O.fx.filter(f => { f.t += dt * 2.2; if (f.t >= 1) { O.root.parent.remove(f.m); f.m.geometry.dispose(); return false; } const k = f.t; f.m.position.set(f.a.x + (f.b.position.x - f.a.x) * k, 2.2 + Math.sin(k * Math.PI) * 1.5, f.a.z + (f.b.position.z - f.a.z) * k); return true; });
+  // zona segura
+  const r = roZone(sec);
+  if (Math.abs(r - O.tideR) > 0.15) { O.tideR = r; O.wall.scale.set(r, 1, r); O.tide.geometry.dispose(); O.tide.geometry = new THREE.RingGeometry(r, RO_R + 3.4, 56); }
+  O.orbs.forEach(o => { o.m.rotation.y += dt * 2; o.m.position.y = 1.3 + Math.sin(t * 3 + o.x) * 0.2; });
+  const px = player.position.x - RO_CX, pz = player.position.z, dist = Math.hypot(px, pz);
+  if (O.al && !O.over && sec > 0 && !S.lock) {
+    if (dist > r) { O.dmgT += dt; if (O.dmgT >= 4) { O.dmgT = 0; O.hp--; toast('🌊 La marea te quita 1 ❤. ¡Vuelve a la zona segura!'); roHud(); roSend(true); if (O.hp <= 0) roOut(); } } else O.dmgT = Math.max(0, O.dmgT - dt * 2);
+    O.orbT -= dt; if (O.orbT <= 0 && O.orbs.length < 3) { O.orbT = 5; const ang = Math.random() * Math.PI * 2, rr = Math.random() * Math.max(2, r - 3), x = Math.cos(ang) * rr, z = Math.sin(ang) * rr, m = ball(O.root, 0.8, '#fde047', x, 1.3, z); const q = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: signTexture('❓', '#f59e0b'), transparent: true })); q.position.set(0, 1.4, 0); m.add(q); m.userData.q = q; O.orbs.push({ m, x, z }); }
+    for (let i = O.orbs.length - 1; i >= 0; i--) { const o = O.orbs[i]; if (Math.hypot(px - o.x, pz - o.z) < 1.8 && !O.cur) { O.root.remove(o.m); O.orbs.splice(i, 1); roAsk('orb'); break; } }
+  }
+  O.sendT -= dt; if (O.sendT <= 0) { O.sendT = 0.35; roSend(false); }
+  O.hudT -= dt; if (O.hudT <= 0) { O.hudT = 0.4; roHud(); }
+  // fin de la batalla
+  if (!O.over && sec > 6) {
+    O.endT -= dt; if (O.endT <= 0) {
+      O.endT = 1; const all = [...O.ps.entries()]; if (O.al && !O.ps.has(S.me.id)) all.push([S.me.id, { al: 1, hp: O.hp, ok: O.ok, t: now, n: shortName(S.me) }]);
+      const alive = all.filter(([, s]) => roAlive(s)).length, n = Object.keys(O.d.players).length;
+      if ((alive <= 1 && n >= 2) || sec > RO_MAX) royaleEnd();
+    }
+  }
+}
+function royaleMove(dt) {
+  const O = RO; if (!O || !O.al || O.over) { if (O && player) swing(player, 0, 0); return; }
+  if (O.sec < 0) { $('#roTxt').textContent = '🏝️ ¡Prepárate! ' + Math.ceil(-O.sec); swing(player, 0, 0); return; }
+  const u = player.userData, p = player.position;
+  let ix = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0) + joy.x, iy = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + joy.y;
+  const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
+  const moving = len > 0.08;
+  if (moving) {
+    const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw), mx = fx * iy + rx * ix, mz = fz * iy + rz * ix, sp = 8.4 * Math.min(1, len);
+    p.x += mx * sp * dt; p.z += mz * sp * dt;
+    let d = Math.atan2(mx, mz) - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * Math.min(1, dt * 12); u.walk += dt * 11;
+  }
+  O.obs.forEach(o => { const dx = p.x - RO_CX - o.x, dz = p.z - o.z, dd = Math.hypot(dx, dz), m = o.r + 0.5; if (dd < m) { const k = dd < 0.001 ? 1 : m / dd; p.x = RO_CX + o.x + (dd < 0.001 ? m : dx * k); p.z = o.z + (dd < 0.001 ? 0 : dz * k); } });
+  const dc = Math.hypot(p.x - RO_CX, p.z); if (dc > RO_R + 1) { p.x = RO_CX + (p.x - RO_CX) / dc * (RO_R + 1); p.z = p.z / dc * (RO_R + 1); }
+  u.amp += ((moving ? 0.75 : 0) - u.amp) * Math.min(1, dt * 10); swing(player, u.amp, u.walk);
+  const kz = !!(keys['f'] || keys[' ']); if ((kz && !O.zapPrev) || O.zapReq) roZap(); O.zapPrev = kz; O.zapReq = false;
+}
+function royaleEnd() {
+  const O = RO; if (!O || O.over) return; O.over = true;
+  const all = [...O.ps.entries()].map(([id, s]) => Object.assign({ id }, s)); if (!all.some(s => s.id === S.me.id)) all.push({ id: S.me.id, n: shortName(S.me), al: O.al, hp: O.hp, ok: O.ok, out: O.out, t: pnow() });
+  all.sort(roRank); const mine = all.findIndex(s => s.id === S.me.id) + 1;
+  if (O.al) { O.place = mine || 1; if (!O.rw) O.rw = roReward(O.place, Object.keys(O.d.players).length); }
+  Store.dPatch('battles', O.id, { estado: 'fin' }).catch(() => {});
+  if (S.me.id === O.d.host && Live.on) setTimeout(() => Live.remove('royale/' + O.id).catch(() => {}), 20000);
+  const win = all[0], won = win && win.id === S.me.id, medals = ['🥇', '🥈', '🥉'];
+  clearTimeout(O.cur && O.cur.timer); O.cur = null;
+  openModal(`${mhead('🏝️', 'Batalla del saber · resultado')}<div class="mbody"><div class="big">${won ? '🏆' : '🏝️'}</div><h2 style="text-align:center;font-size:26px">${won ? '¡Eres el último en pie! 🏆' : 'Ganó ' + esc(String((win || {}).n || '—').split(' ')[0])}</h2>
+    <div class="list">${all.slice(0, 5).map((s, i) => `<div class="rcard"><p>${medals[i] || (i + 1) + '.'} ${esc(s.n || '')} <span class="mute">· ${s.ok || 0} aciertos${roAlive(s) ? ' · ❤ ' + s.hp : ''}</span></p></div>`).join('')}</div>
+    <div class="kpis"><div class="kpi"><b>${O.place || mine}°</b>tu puesto</div><div class="kpi"><b>${O.ok}</b>aciertos</div></div>${roRwHtml(O.rw)}
+    <div class="row"><button class="btn mint" data-m="roLeaveArena">Cerrar</button></div></div>`, { color: '#e3dcff' });
+}
+function exitRoyale() {
+  const O = RO; if (!O) return; RO = null;
+  clearTimeout(O.cur && O.cur.timer); O.subs.forEach(f => { try { f(); } catch (e) {} });
+  if (Live.on) Live.remove('royale/' + O.id + '/p/' + S.me.id).catch(() => {});
+  O.others.forEach(o => { O.root.parent && O.root.parent.remove(o.g); }); O.fx.forEach(f => O.root.parent && O.root.parent.remove(f.m));
+  O.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
+  scene.remove(O.root); S.world = 'plaza'; S.near = null; setSky(WORLDS[S.bim - 1].sky);
+  if (player) { if (S.plazaPos) { player.position.copy(S.plazaPos); S.plazaPos = null; } player.position.y = 0; }
+  S.snap = true; $('#roHud').hidden = true; document.body.classList.remove('royale'); presenceSwitch(); royaleStop();
+}
+$('#roExit').addEventListener('click', () => { if (!RO) return; if (!RO.over && RO.al && !confirm('¿Salir de la batalla? Quedarás eliminado.')) return; exitRoyale(); closeModal(); });
+$('#roZap').addEventListener('click', () => { if (RO) RO.zapReq = true; });
+$('#btnZap').addEventListener('pointerdown', e => { e.preventDefault(); if (RO) RO.zapReq = true; });
+
 async function dueloJoin(id) {
   const me = S.me; id = String(id || '').trim().toUpperCase(); if (id.length < 4) { toast('Escribe el código del duelo.'); return; }
   let r;
   try {
     r = await Store.dMut('battles', id, b => {
-      if (!b.duelo) return { error: 'Ese código es de una batalla de equipos.' };
+      if (!b.duelo && !b.carrera && !b.royale) return { error: 'Ese código es de una batalla de equipos.' };
       if (b.estado !== 'esperando' || b.B) return { error: 'Ese duelo ya no está disponible.' };
       if (b.host === me.id) return { error: 'No puedes retarte a ti mismo.' };
       if (b.grado !== me.grado) return { error: 'Solo puedes hacer duelos con estudiantes de tu mismo grado.' };
-      b.B = btInfoSolo(me, b.hpMax || BT_HP, 'm2'); b.estado = 'listo';
+      if (!areaOpen(b.area)) return { error: 'Esa área está cerrada por ahora.' };
+      if (b.royale) { b.players = b.players || {}; if (Object.keys(b.players).length >= (b.max || 30)) return { error: 'La sala está llena.' }; b.players[me.id] = { n: shortName(me), g: me.grado, s: me.seccion }; return; }
+      if (b.carrera) { b.B = { id: me.id, n: shortName(me), g: me.grado, s: me.seccion, prog: 0, fin: false, time: null }; b.estado = 'jugando'; }
+      else { b.B = btInfoSolo(me, b.hpMax || BT_HP, 'm2'); b.estado = 'listo'; }
     });
     if (r.error) { toast(r.error === 'No existe.' ? 'No existe un duelo con ese código.' : r.error); return; }
   } catch (e) { console.error(e); toast('No se pudo entrar al duelo.'); return; }
-  btStart(id);
+  let dd = null; try { dd = await Store.dGet('battles', id); } catch (e) { console.warn(e); }
+  if (dd && dd.royale) royaleStart(id); else if (dd && dd.carrera) carreraStart(id); else btStart(id);
 }
 async function tBatallasInfo(box) {
   let list = []; try { list = await Store.dAll('battles'); } catch (e) { return; }
@@ -4882,7 +5602,7 @@ async function tBatallasInfo(box) {
    INICIO
    ===================================================================== */
 (async function init() {
-  resize(); buildWorld(); buildPlazaProps(); buildCityScene(); applyWorld(1); tick();
+  resize(); buildWorld(); buildPlazaProps(); buildCityScene(); applyWorld(1); gfxInit(); tick();
   $('#colegioName').textContent = CONFIG.colegio;
   await Store.init();
   if (CONFIG.firebase && Store.mode === 'local') toast('No se pudo conectar con Firebase: el juego funciona en modo local en esta computadora.');
