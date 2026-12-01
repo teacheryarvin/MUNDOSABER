@@ -228,6 +228,8 @@ body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-h
 .dsn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:var(--sun);font-size:14px;margin-right:8px;vertical-align:middle;padding:0 4px}
 .dsin{min-height:80px}
 .dsfillp{margin:0;font-weight:800;font-size:18px;line-height:2.3}
+.dstab{display:grid;gap:6px}.dstabr{display:grid;grid-template-columns:170px 1fr;gap:8px;align-items:center;border:3px solid var(--ink);border-radius:12px;padding:6px 8px;background:#fff}.dstin{padding:6px 10px}
+@media (max-width:560px){.dstabr{grid-template-columns:1fr}}
 .dsfill{display:inline-block;width:auto;min-width:120px;max-width:180px;padding:3px 10px;margin:0 3px;border-width:2.5px;border-radius:10px;font-size:16px}
 .dsfill.okc{background:#c9f2df;border-color:var(--ok)}.dsfill.badc{background:#ffd6d6;border-color:var(--bad)}
 .dsbank{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -242,6 +244,18 @@ body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-h
 .dscase-h{display:flex;gap:10px;align-items:center}
 .dscase-h h3{font-size:22px}
 .dscase-e{font-size:32px;line-height:1;flex:none}
+.ntb{display:inline-block;min-width:34px;padding:2px 6px;border-radius:8px;color:#fff;font-weight:900;font-size:13px;border:2px solid var(--ink)}
+.petcard{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;border:3px solid var(--ink);border-radius:18px;padding:12px;background:#fff7e6}
+.petbig{text-align:center;line-height:1;animation:petbob 1.6s ease-in-out infinite}
+@keyframes petbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.petacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.petacts .item{cursor:pointer;color:var(--ink)}.petacts .item .mute{font-size:12px}
+.petshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media (max-width:560px){.petcard{grid-template-columns:1fr}}
+.btline{display:grid;gap:4px}
+.btev{display:grid;grid-template-columns:48px 28px 1fr;gap:8px;align-items:start;padding:5px 8px;border-radius:10px;font-size:14px}
+.btev:nth-child(odd){background:#f6f8fd}.btev.f{background:#fff3c4;border:2px solid #f59e0b}.btev.a{background:#ffe1e1;border:2px solid #e5484d}
+.btt{font-weight:800;color:var(--mute)}.bte{font-size:18px;line-height:1}
 .dssub{border-left:5px solid var(--c,var(--sun));padding-left:12px}
 @media (max-width:560px){.dsgar{grid-template-columns:1fr}.dsstep{grid-template-columns:40px 1fr}.dsstep>div:last-child{grid-column:1/-1}.dsstep>div:last-child .btn{width:100%}.dsfillp{font-size:16px}}
 </style>
@@ -266,7 +280,7 @@ body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-h
     <div id="pinConfRow" hidden><label for="inPin2">Repite tu PIN</label><input id="inPin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••"></div>
     <div class="priv" id="pinMsg" hidden style="color:var(--ink)"></div>
     <button class="btn" type="submit" id="btnEnter">Entrar al mundo</button>
-    <div class="priv">Se guardan solo tu nombre, grado, sección, tu PIN (cifrado) y tu progreso en el juego.</div>
+    <div class="priv">Se guardan tu nombre, grado, sección, tu PIN (cifrado), tu progreso y un registro de tu actividad en el juego (ingresos, actividades y mensajes del chat) que tus docentes pueden revisar para cuidar la convivencia.</div>
   </form>
   <button class="linkbtn" id="btnDocente" type="button">Soy docente</button>
 </section>
@@ -616,6 +630,7 @@ const Store = {
     let p = null;
     try { const ad = await this.db.collection('admins').doc(u.uid).get(); if (ad.exists) p = { role: 'admin', aulas: null, nombre: (ad.data() || {}).nombre || '' }; } catch (e) { console.warn(e); }
     if (!p) { try { const d = await this.db.collection('docentes').doc(u.uid).get(); if (d.exists && d.data().activo !== false) p = { role: 'docente', aulas: d.data().aulas || [], nombre: d.data().nombre || '' }; } catch (e) { console.warn(e); } }
+    if (p && p.role === 'admin') await this._staff(u.uid, true);   // el administrador también necesita permiso de lectura en Realtime Database (chat, alertas)
     if (!p) { await a.signOut(); await a.signInAnonymously(); const er = new Error('sin-permiso'); er.code = 'sin-permiso'; throw er; }
     TP.role = p.role; TP.aulas = p.aulas; TP.nombre = p.nombre; TP.uid = u.uid; return p;
   },
@@ -1670,7 +1685,7 @@ BK('com', 1, [3], 'Tildación general', [
   ['«Lápices» lleva tilde porque es esdrújula.', true, 'LÁ-pi-ces: el acento cae en la antepenúltima sílaba. El singular «lápiz» es grave terminada en z.', 3]
 ]);
 
-const SEED_VERSION = 5;   // 5: sesión de Tutoría «Disciplina y convivencia escolar»
+const SEED_VERSION = 6;   // 5: sesión de Tutoría «Disciplina y convivencia escolar»
 
 /* =====================================================================
    MI CIUDAD · recursos, catálogo de construcciones y escenario
@@ -2523,10 +2538,10 @@ async function docenteLogin() {
 function openDocente(tab) {
   if (tab) T.tab = tab;
   const adm = TP.role === 'admin';
-  const tabs = [['retos', 'Retos por tema'], ['lecciones', 'Lecciones'], ['juegos', 'Juegos'], ['equipos', 'Equipos'], ...(adm ? [['seguridad', 'Seguridad y chat']] : []), ['conectados', 'Conectados ahora'], ['progreso', 'Progreso de estudiantes'], ...(adm && Store.mode === 'online' ? [['docentes', 'Docentes']] : []), ...(adm ? [['datos', 'Datos y respaldo']] : [])];
+  const tabs = [['bitacora', '📋 Bitácora'], ['notas', '📊 Calificaciones'], ['monitor', '👁️ Monitor de chat'], ['retos', 'Retos por tema'], ['lecciones', 'Lecciones'], ['juegos', 'Juegos'], ['equipos', 'Equipos'], ...(adm ? [['seguridad', 'Seguridad y chat']] : []), ['conectados', 'Conectados ahora'], ['progreso', 'Progreso de estudiantes'], ...(adm && Store.mode === 'online' ? [['docentes', 'Docentes']] : []), ...(adm ? [['datos', 'Datos y respaldo']] : [])];
   if (!tabs.some(t => t[0] === T.tab)) T.tab = 'retos';
   openModal(`${mhead('👩‍🏫', 'Panel docente')}<div class="mbody"><div class="tabs">${tabs.map(([id, n]) => `<button class="chip ${T.tab === id ? 'on' : ''}" data-m="ttab" data-t="${id}">${n}</button>`).join('')}</div><div id="tBody"></div></div>`, { wide: true, color: '#c7e9ff' });
-  if (T.tab === 'retos') tRetos(); else if (T.tab === 'lecciones') tLecciones(); else if (T.tab === 'juegos') tJuegos(); else if (T.tab === 'equipos') tEquipos(); else if (T.tab === 'seguridad') tSeguridad(); else if (T.tab === 'conectados') tConectados(); else if (T.tab === 'progreso') tProgreso(); else if (T.tab === 'docentes') tDocentes(); else tDatos();
+  if (T.tab === 'bitacora') tBitacora(); else if (T.tab === 'notas') tNotas(); else if (T.tab === 'monitor') tMonitor(); else if (T.tab === 'retos') tRetos(); else if (T.tab === 'lecciones') tLecciones(); else if (T.tab === 'juegos') tJuegos(); else if (T.tab === 'equipos') tEquipos(); else if (T.tab === 'seguridad') tSeguridad(); else if (T.tab === 'conectados') tConectados(); else if (T.tab === 'progreso') tProgreso(); else if (T.tab === 'docentes') tDocentes(); else tDatos();
 }
 const tipoName = { mcq: 'Opción múltiple', vf: 'Verdadero / falso', num: 'Respuesta numérica' };
 function tRetos() {
@@ -3396,7 +3411,7 @@ function lessonHtml(l) {
     + (v ? `<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;border:3px solid var(--ink)"><iframe src="https://www.youtube-nocookie.com/embed/${v}" title="Video de la lección" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><p class="mute" style="margin:0">🎬 Si el video no carga, pide a tu docente que lo proyecte.</p>` : '');
 }
 function openLeccion(areaId, tema) {
-  if (areaId === 'tut' && tema === DISC_TEMA) { openDisc(); return; }   // la sesión guiada reemplaza a la lección simple
+  { const X = sesDeTema(areaId, tema); if (X) { openDisc(X.id); return; } }   // la sesión guiada reemplaza a la lección simple
   const a = areaById(areaId), me = S.me, k = tkey(areaId, tema), l = leccionDe(areaId, tema), bank = temasDe(areaId)[tema] || [];
   let body;
   if (l) body = lessonHtml(l);
@@ -3434,7 +3449,7 @@ function lcNext() {
 /* ---------- avance, medallas y desbloqueo ---------- */
 function temasDe(areaId) {
   const map = {};
-  S.retos.filter(r => r.area === areaId && ((r.bimestre || 1) === S.bim || (r.area === 'tut' && r.tema === DISC_TEMA)) && (r.grados || []).includes(S.me.grado)).forEach(r => { (map[r.tema] = map[r.tema] || []).push(r); });
+  S.retos.filter(r => r.area === areaId && ((r.bimestre || 1) === S.bim || SES_TEMAS.has(r.area + '|' + r.tema)) && (r.grados || []).includes(S.me.grado)).forEach(r => { (map[r.tema] = map[r.tema] || []).push(r); });
   return map;
 }
 const dominio = (areaId, tema) => { const l = temasDe(areaId)[tema] || []; return l.length ? l.filter(r => S.me.ok[r.id]).length / l.length : 0; };
@@ -3602,7 +3617,7 @@ function emojiSprite(ch) {
 function buildAreaWorld(areaId) {
   disposeArea();
   const a = areaById(areaId), temas = temasDe(areaId), names = Object.keys(temas);
-  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || (areaId === 'tut' && n === DISC_TEMA));
+  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || SES_TEMAS.has(areaId + '|' + n));
   const root = new THREE.Group(); root.position.set(AREA_CX, 0, 0); scene.add(root); areaRoot = root;
   const gcol = '#' + new THREE.Color(a.color).lerp(new THREE.Color('#ffffff'), 0.6).lerp(new THREE.Color(WORLDS[S.bim - 1].ground), 0.35).getHexString();
   const ground = new THREE.Mesh(new THREE.CircleGeometry(110, 48), lam(gcol)); ground.rotation.x = -Math.PI / 2; root.add(ground);
@@ -3707,7 +3722,7 @@ function refreshArea() { if (S.world !== 'area' || !player) return; const pos = 
 
 function openMapa(areaId) {
   const a = areaById(areaId), me = S.me, temas = temasDe(areaId), names = Object.keys(temas);
-  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || (areaId === 'tut' && n === DISC_TEMA)), first = me.nombres.split(' ')[0];
+  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || SES_TEMAS.has(areaId + '|' + n)), first = me.nombres.split(' ')[0];
   const cards = names.map((t, i) => {
     const dom = Math.round(dominio(areaId, t) * 100);
     return `<div class="tema"><div><h3>${un[i] ? '' : '🔒 '}${esc(t)} ${medalOf(areaId, t)}</h3><span class="mute">${temas[t].length} retos · dominio ${dom}%${bossDone(areaId, t) ? ' · jefe vencido' : ''}</span></div><div style="text-align:right"><button class="btn sm" data-m="goto" data-i="${i}" ${un[i] ? '' : 'disabled'}>Ir allá</button></div><div class="bar" style="--c:${a.color}"><i style="width:${dom}%"></i></div></div>`;
@@ -3715,7 +3730,7 @@ function openMapa(areaId) {
   const say = names.length
     ? `¡Hola, ${esc(first)}! Bienvenido al mundo de ${esc(a.nombre)}. Cada espacio tiene tres puestos: 📖 Aprende, 🎯 Practica y 🏆 Jefe. Vence al jefe de un tema para abrir el siguiente espacio. En el centro hay un parque de juegos y por todo el mundo hay orbes 💎 para recoger.`
     : `Hola, ${esc(first)}. Todavía no hay temas de ${esc(a.nombre)} para ${me.grado}° grado. ¡Vuelve pronto!`;
-  openModal(`${mhead(a.emoji, a.lugar + ' · mapa')}<div class="mbody"><div class="say">${say}</div>${areaId === 'tut' ? discMapCard() : ''}${cards}</div>`, { color: a.color });
+  openModal(`${mhead(a.emoji, a.lugar + ' · mapa')}<div class="mbody"><div class="say">${say}</div>${Object.values(SESIONES).filter(X => X.area === areaId).map(X => discMapCard(X.id)).join('')}${cards}</div>`, { color: a.color });
 }
 
 /* =====================================================================
@@ -5081,6 +5096,7 @@ async function tSeguridad() {
   box.innerHTML = toggles + `
     <h3 style="font-size:20px;margin:6px 0">Alertas del filtro (${al.length})</h3><div class="list">${alHtml}</div>
     <h3 style="font-size:20px;margin:14px 0 6px">Mensajes reportados (${rp.length})</h3><div class="list">${rpHtml}</div>
+    <div class="say" style="margin-top:12px">👁️ Para ver <b>todos los chats en vivo</b> usa la pestaña <b>Monitor de chat</b>.</div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:14px"><h3 style="font-size:20px">Ver un chat</h3>
       <div class="row" style="align-items:end"><div><label for="sgGr">Grado</label><select id="sgGr">${[1, 2, 3, 4, 5].map(g => `<option>${g}</option>`).join('')}</select></div><div><label for="sgSec">Sección</label><select id="sgSec"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div><div><label for="sgTipo">Canal</label><select id="sgTipo"><option value="sec">Sección</option><option value="gr">Grado</option><option value="col">Colegio</option><option value="eq">Equipo (código)</option></select></div><div><label for="sgCod">Código de equipo</label><input id="sgCod" maxlength="6" placeholder="Solo para equipo"></div><button class="btn sm" data-m="sgView" style="flex:0 0 auto">Ver</button></div>
       <div id="sgChat" class="list"></div></div>
@@ -5104,6 +5120,105 @@ async function sgClean() {
   if (n) await Live.update('chat', patch); toast(n + ' mensajes borrados.');
 }
 
+
+
+/* =====================================================================
+   MONITOR DE CHAT (docentes y administración)
+   Todos los canales en una sola vista, en vivo, con filtros y acciones.
+   El docente solo ve mensajes de sus aulas; el administrador ve todo.
+   ===================================================================== */
+const MON = { canal: '', g: '', s: '', q: '', rep: false, dias: 1, pausa: false, err: '' };
+const monChName = ch => ch === 'col' ? '🏫 Colegio' : ch.startsWith('sec_') ? '👥 Sección ' + ch.slice(4).replace(/^(\d)/, '$1° ') : ch.startsWith('gr_') ? '🎓 Grado ' + ch.slice(3) + '°' : ch.startsWith('eq_') ? '🤝 Equipo ' + ch.slice(3) : ch;
+const monWhen = t => { const d = new Date(t), hoy = new Date(); return d.toDateString() === hoy.toDateString() ? hhmm(t) : d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' }) + ' ' + hhmm(t); };
+function monUid() { try { const u = firebase.auth().currentUser; return u ? u.uid : ''; } catch (e) { return ''; } }
+async function tMonitor() {
+  const box = $('#tBody'); if (!box) return;
+  if (!Live.on) { box.innerHTML = '<div class="say">El monitor de chat necesita Firebase Realtime Database. Activa Realtime Database y agrega su <b>databaseURL</b> a la configuración del juego.</div>'; return; }
+  if (!$('#monFeed')) {
+    box.innerHTML = `<div class="panel" style="padding:12px;display:grid;gap:10px;margin-bottom:12px">
+      <div class="row" style="align-items:end">
+        <div><label for="monCanal">Canal</label><select id="monCanal"><option value="">Todos los canales</option><option value="sec">Secciones</option><option value="gr">Grados</option><option value="col">Colegio</option><option value="eq">Equipos</option></select></div>
+        <div><label for="monG">Grado</label><select id="monG"><option value="">Todos</option>${[1, 2, 3, 4, 5].map(g => `<option value="${g}">${g}°</option>`).join('')}</select></div>
+        <div><label for="monS">Sección</label><select id="monS"><option value="">Todas</option>${['A', 'B', 'C', 'D', 'E'].map(s => `<option>${s}</option>`).join('')}</select></div>
+        <div><label for="monDias">Periodo</label><select id="monDias"><option value="1">Hoy</option><option value="3">Últimos 3 días</option><option value="7">Últimos 7 días</option></select></div>
+        <div style="flex:2 1 200px"><label for="monQ">Buscar estudiante o palabra</label><input id="monQ" placeholder="Ej. Quispe o «tarea»"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="monRep" style="width:auto"> Solo reportados</label><button class="btn sm alt" data-m="monPausa" id="monPausaBtn">⏸ Pausar</button><button class="btn sm" data-m="monRef">↻ Actualizar</button><button class="btn sm alt" data-m="monLimpiar">Quitar filtros</button><span class="mute" id="monEstado"></span></div></div>
+      <div id="monTop"></div><div id="monFeed" class="list"><p class="mute">Cargando mensajes…</p></div>`;
+    $('#monCanal').value = MON.canal; $('#monG').value = MON.g; $('#monS').value = MON.s; $('#monDias').value = String(MON.dias); $('#monQ').value = MON.q; $('#monRep').checked = MON.rep;
+    const upd = () => { MON.canal = $('#monCanal').value; MON.g = $('#monG').value; MON.s = $('#monS').value; MON.dias = +$('#monDias').value; MON.q = $('#monQ').value; MON.rep = $('#monRep').checked; monDraw(); };
+    ['#monCanal', '#monG', '#monS', '#monDias', '#monRep'].forEach(id => $(id).addEventListener('change', upd));
+    $('#monQ').addEventListener('input', upd);
+  }
+  await monLoad();
+  clearTimeout(T.monT);
+  T.monT = setTimeout(function loop() { if (T.tab !== 'monitor' || !$('#monFeed')) return; if (!MON.pausa) monLoad(); T.monT = setTimeout(loop, 8000); }, 8000);
+}
+async function monLoad() {
+  try {
+    const [chat, alerts, reports, mutes] = await Promise.all([Live.get('chat'), Live.get('alerts').catch(() => null), Live.get('reports').catch(() => null), Live.get('mutes').catch(() => null)]);
+    MON.data = { chat: chat || {}, alerts: alerts || {}, reports: reports || {}, mutes: mutes || {} }; MON.err = ''; MON.at = Date.now();
+  } catch (e) { console.warn(e); MON.err = String((e && (e.code || e.message)) || e); }
+  monDraw();
+}
+function monDraw() {
+  const feed = $('#monFeed'), top = $('#monTop'); if (!feed) return;
+  if (MON.err) {
+    const uid = monUid(), perm = /permission/i.test(MON.err);
+    top.innerHTML = ''; feed.innerHTML = `<div class="fb bad"><h3>No se pudo leer el chat</h3>${perm ? `<div>Tu cuenta no tiene permiso de lectura en <b>Realtime Database</b>. Los docentes reciben ese permiso al ser creados (<code>staff/UID = true</code>), pero tu cuenta aún no lo tiene.</div><ol style="margin:8px 0 0;padding-left:20px;font-weight:700;display:grid;gap:4px"><li>Abre la consola de Firebase → <b>Realtime Database</b> → pestaña <b>Datos</b>.</li><li>Junto a la raíz, pulsa <b>+</b> y crea <code>staff</code> (si no existe).</li><li>Dentro de <code>staff</code> agrega la clave <code>${esc(uid || 'TU_UID')}</code> con el valor <code>true</code>.</li><li>Vuelve aquí y pulsa <b>↻ Actualizar</b>.</li></ol>${uid ? `<div style="margin-top:8px">Tu UID: <code style="user-select:all">${esc(uid)}</code> <button class="btn sm alt" data-m="monCopy" data-v="${esc(uid)}">Copiar</button></div>` : ''}` : `<div class="mute">Detalle: ${esc(MON.err)}</div>`}</div>`;
+    return;
+  }
+  const D = MON.data || { chat: {}, alerts: {}, reports: {}, mutes: {} }, now = Date.now(), desde = now - MON.dias * 86400000, q = norm(MON.q || '');
+  const repIdx = {}; Object.entries(D.reports).forEach(([id, r]) => { if (r && r.ch && r.mid) (repIdx[r.ch + '/' + r.mid] = repIdx[r.ch + '/' + r.mid] || []).push(Object.assign({ id }, r)); });
+  let all = [];
+  Object.entries(D.chat).forEach(([ch, msgs]) => Object.entries(msgs || {}).forEach(([k, m]) => { if (m && typeof m === 'object' && m.x != null) all.push(Object.assign({ ch, k }, m)); }));
+  all = all.filter(m => aulaOk(m.g, m.s));
+  const hoy = all.filter(m => (m.t || 0) >= now - 86400000), canalesHoy = new Set(hoy.map(m => m.ch)).size, autoresHoy = new Set(hoy.map(m => m.i)).size;
+  let list = all.filter(m => (m.t || 0) >= desde
+    && (!MON.canal || (MON.canal === 'col' ? m.ch === 'col' : m.ch.startsWith(MON.canal + '_')))
+    && (!MON.g || String(m.g) === MON.g) && (!MON.s || m.s === MON.s)
+    && (!MON.rep || (m.rp || 0) > 0 || repIdx[m.ch + '/' + m.k])
+    && (!q || norm((m.n || '') + ' ' + (m.x || '')).includes(q)));
+  list.sort((a, b) => (b.t || 0) - (a.t || 0));
+  const total = list.length; list = list.slice(0, 250);
+  const al = Object.entries(D.alerts).filter(([, a]) => a && aulaOk(a.g, a.s)).sort((a, b) => (b[1].tipo === 'riesgo') - (a[1].tipo === 'riesgo') || b[1].t - a[1].t);
+  const nRep = Object.keys(repIdx).filter(k => { const [ch, mid] = k.split('/'); const m = (D.chat[ch] || {})[mid]; return m && aulaOk(m.g, m.s); }).length;
+  const muted = Object.values(D.mutes).filter(u => u > now).length;
+  top.innerHTML = `<div class="kpis" style="margin-bottom:10px"><div class="kpi"><b>${hoy.length}</b>mensajes hoy</div><div class="kpi"><b>${autoresHoy}</b>estudiantes escribieron hoy</div><div class="kpi"><b>${canalesHoy}</b>canales activos hoy</div><div class="kpi" style="${al.length ? 'background:#ffe9e9' : ''}"><b>${al.length}</b>alertas del filtro</div><div class="kpi" style="${nRep ? 'background:#fff3c4' : ''}"><b>${nRep}</b>mensajes reportados</div><div class="kpi"><b>${muted}</b>silenciados ahora</div></div>`
+    + (al.length ? `<div class="panel" style="padding:12px;display:grid;gap:8px;margin-bottom:12px;background:#fff7f7"><b>🚨 Alertas: mensajes que el filtro bloqueó antes de enviarse</b>${al.slice(0, 6).map(([id, a]) => `<div class="rcard" style="${a.tipo === 'riesgo' ? 'background:#ffe1e1;border-color:#e5484d' : ''}"><div><p>${esc(a.n)} <span class="mute">(${a.g}° ${esc(a.s)}) · ${monWhen(a.t)}</span></p><span class="tag">${esc(TIPO_ALERTA[a.tipo] || a.tipo)}</span><div class="mute" style="margin-top:4px">“${esc(a.x)}”</div>${a.tipo === 'riesgo' ? '<div style="margin-top:4px;font-weight:800;color:#b91c1c">Conversa hoy con este estudiante y avisa al tutor o al psicólogo del colegio.</div>' : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-m="monVer" data-q="${esc(a.n)}">Ver sus mensajes</button><button class="btn sm" data-m="monMute" data-id="${esc(a.i)}" data-n="${esc(a.n)}">🔇 Silenciar</button><button class="btn sm alt" data-m="monDelAlert" data-id="${esc(id)}">Descartar</button></div></div>`).join('')}${al.length > 6 ? `<span class="mute">…y ${al.length - 6} alertas más.</span>` : ''}</div>` : '');
+  const est = $('#monEstado'); if (est) est.textContent = (MON.pausa ? '⏸ En pausa' : '🟢 En vivo · se actualiza cada 8 s') + (MON.at ? ' · última lectura ' + hhmm(MON.at) : '') + ' · ' + total + ' mensaje(s) con estos filtros' + (total > 250 ? ' (se muestran los 250 más recientes)' : '');
+  feed.innerHTML = list.map(m => {
+    const rp = repIdx[m.ch + '/' + m.k] || [], nrp = Math.max(m.rp || 0, rp.length), c = m.c || '#3b82f6', mut = (D.mutes[m.i] || 0) > now;
+    return `<div class="rcard" style="${nrp ? 'background:#fff3c4' : ''}"><div style="display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start"><span class="face" style="width:34px;height:34px;font-size:14px;background:${esc(c)};color:${c === '#f8fafc' ? '#1b2440' : '#fff'}">${esc(String(m.n || '?').charAt(0))}</span><div style="min-width:0"><p><button class="linkbtn" style="color:var(--ink);text-shadow:none;padding:0;font-size:15px" data-m="monVer" data-q="${esc(m.n)}" title="Ver solo sus mensajes">${esc(m.n)}</button> <span class="mute">${m.g}° ${esc(m.s)} · ${monWhen(m.t)}</span>${mut ? ' <span class="tag">🔇 silenciado</span>' : ''}</p><div style="font-weight:700;word-break:break-word">${esc(m.x)}</div><button class="tag" style="cursor:pointer" data-m="monCh" data-ch="${esc(m.ch)}" title="Ver la conversación de este canal">${esc(monChName(m.ch))}</button>${nrp ? `<span class="tag" style="background:#ffd6d6">⚑ ${nrp} reporte(s)${rp[0] ? ' · por ' + esc(rp[0].b) : ''}</span>` : ''}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm coral" data-m="monDel" data-ch="${esc(m.ch)}" data-mid="${esc(m.k)}" title="Borrar mensaje">🗑</button><button class="btn sm alt" data-m="monMute" data-id="${esc(m.i)}" data-n="${esc(m.n)}" title="Silenciar su chat">🔇</button><button class="btn sm alt" data-m="tconKick" data-id="${esc(m.i)}" data-n="${esc(m.n)}" title="Sacar del juego">🚪</button>${rp.length ? `<button class="btn sm alt" data-m="monOk" data-ids="${esc(rp.map(r => r.id).join(','))}" title="Descartar reportes">✔</button>` : ''}</div></div>`;
+  }).join('') || `<p class="mute">${all.length ? 'No hay mensajes con estos filtros.' : 'Todavía no hay mensajes en el chat' + (TP.aulas ? ' de tus aulas' : '') + '.'}</p>`;
+}
+function monCanalDe(ch) {
+  MON.q = ''; MON.rep = false; MON.dias = Math.max(MON.dias, 3);
+  if (ch === 'col') { MON.canal = 'col'; MON.g = ''; MON.s = ''; }
+  else if (ch.startsWith('sec_')) { MON.canal = 'sec'; MON.g = ch.charAt(4); MON.s = ch.slice(5); }
+  else if (ch.startsWith('gr_')) { MON.canal = 'gr'; MON.g = ch.slice(3); MON.s = ''; }
+  else { MON.canal = 'eq'; MON.g = ''; MON.s = ''; MON.q = ''; }
+  const set = (id, v) => { const el = $(id); if (el) { if (el.type === 'checkbox') el.checked = v; else el.value = v; } };
+  set('#monCanal', MON.canal); set('#monG', MON.g); set('#monS', MON.s); set('#monQ', MON.q); set('#monRep', MON.rep); set('#monDias', String(MON.dias));
+  monDraw();
+}
+$('#modalCard').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b || !b.dataset.m.startsWith('mon')) return;
+  const d = b.dataset;
+  switch (d.m) {
+    case 'monRef': monLoad(); break;
+    case 'monPausa': MON.pausa = !MON.pausa; b.textContent = MON.pausa ? '▶ Reanudar' : '⏸ Pausar'; if (!MON.pausa) monLoad(); else monDraw(); break;
+    case 'monLimpiar': Object.assign(MON, { canal: '', g: '', s: '', q: '', rep: false, dias: 1 }); $('#monFeed') && ($('#tBody').innerHTML = ''); tMonitor(); break;
+    case 'monVer': MON.q = d.q || ''; MON.dias = 7; if ($('#monQ')) $('#monQ').value = MON.q; if ($('#monDias')) $('#monDias').value = '7'; monDraw(); $('#monFeed').scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
+    case 'monCh': monCanalDe(d.ch); break;
+    case 'monDel': if (confirm('¿Borrar este mensaje para todos?')) Live.remove('chat/' + d.ch + '/' + d.mid).then(() => { toast('Mensaje borrado.'); monLoad(); }).catch(() => toast('No se pudo borrar. Revisa los permisos.')); break;
+    case 'monMute': { const m = parseInt(prompt('¿Cuántos minutos silenciar el chat de ' + d.n + '?', '30'), 10); if (m > 0) Live.set('mutes/' + d.id, Date.now() + m * 60000).then(() => { toast(d.n + ' fue silenciado ' + m + ' min.'); monLoad(); }).catch(() => toast('No se pudo silenciar.')); break; }
+    case 'monOk': Promise.all(String(d.ids).split(',').filter(Boolean).map(id => Live.remove('reports/' + id))).then(() => { toast('Reportes descartados.'); monLoad(); }); break;
+    case 'monDelAlert': Live.remove('alerts/' + d.id).then(monLoad); break;
+    case 'monCopy': try { navigator.clipboard.writeText(d.v); toast('UID copiado.'); } catch (e2) { toast('Selecciona el UID y cópialo.'); } break;
+  }
+});
 
 /* =====================================================================
    BATALLAS ENTRE EQUIPOS
@@ -5993,13 +6108,14 @@ const DISC_SAL = [
   { id: 's12', t: 'orden', q: 'Ordena estas medidas de la menos severa a la más severa.', steps: ['Amonestación verbal', 'Suspensión temporal', 'Matrícula condicional', 'Separación definitiva'], ex: 'Amonestación → suspensión → matrícula condicional → separación definitiva.' },
   { id: 's13', t: 'abierta', q: 'Para terminar: escribe un compromiso personal para mejorar la convivencia y la disciplina en tu aula.', model: 'Por ejemplo: «Me comprometo a llegar puntual, guardar mi celular en clase y tratar con respeto a mis compañeros».' }
 ];
-const dsPoints = list => list.reduce((a, it) => a + (it.t === 'caso' ? it.subs.length : it.t === 'abierta' ? 0 : 1), 0);
+const dsPoints = list => list.reduce((a, it) => a + (it.t === 'caso' ? it.subs.filter(x => x.t !== 'abierta').length : it.t === 'abierta' || it.t === 'tabla' ? 0 : 1), 0);
 
 /* ---------- estado y utilidades ---------- */
-function dsMe() { const me = S.me; me.ses = me.ses || {}; const d = me.ses.disc = me.ses.disc || {}; d.teoMax = d.teoMax || 0; d.ret = d.ret || {}; return d; }
+let DSX = null;   // sesión abierta ahora (ver SESIONES)
+function dsMe() { const me = S.me; me.ses = me.ses || {}; const d = me.ses[DSX.id] = me.ses[DSX.id] || {}; d.teoMax = d.teoMax || 0; d.ret = d.ret || {}; d.ans = d.ans || {}; return d; }
 const dsNivel = n => n >= 18 ? 'AD' : n >= 14 ? 'A' : n >= 11 ? 'B' : 'C';
 const dsNivelTxt = { AD: 'Logro destacado', A: 'Logro esperado', B: 'En proceso', C: 'En inicio' };
-const dsColor = () => (areaById('tut') || {}).color || '#d946ef';
+const dsColor = () => (areaById(DSX.area) || {}).color || '#d946ef';
 function dsSel(k) { const s = S.ds || (S.ds = {}); s.sel = s.sel || {}; return s.sel[k] = s.sel[k] || { cl: {}, ord: [] }; }
 const dsShuf = (k, n) => { const s = S.ds; s.shuf = s.shuf || {}; if (!s.shuf[k]) s.shuf[k] = shuffle([...Array(n).keys()]); return s.shuf[k]; };
 
@@ -6010,7 +6126,8 @@ function dsItemHtml(it, k, n) {
   let body = '';
   if (it.t === 'mcq') body = `<div class="opts">${it.ops.map((o, i) => `<button class="opt ${sel.pick === String(i) ? 'sel' : ''}" data-ds="pick" data-k="${k}" data-v="${i}">${'abcd'[i]}) ${esc(o)}</button>`).join('')}</div>`;
   else if (it.t === 'vf') body = `<div class="opts">${[['true', '✔ Verdadero'], ['false', '✘ Falso']].map(([v, t]) => `<button class="opt ${sel.pick === v ? 'sel' : ''}" data-ds="pick" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
-  else if (it.t === 'txt' || it.t === 'abierta') body = `<textarea class="dsin" data-k="${k}" maxlength="240" rows="3" placeholder="Escribe aquí tu respuesta…">${esc(sel.txt || '')}</textarea>`;
+  else if (it.t === 'txt' || it.t === 'abierta') body = `<textarea class="dsin" data-k="${k}" maxlength="${it.max || 240}" rows="${it.rows || 3}" placeholder="${esc(it.ph || 'Escribe aquí tu respuesta…')}">${esc(sel.txt || '')}</textarea>`;
+  else if (it.t === 'tabla') { sel.tab = sel.tab || {}; body = `<div class="dstab">${it.filas.map(([lab, req], r) => `<div class="dstabr"><b>${esc(lab)}${req ? '' : ' <span class="mute">(opcional)</span>'}</b><input class="dstin" data-k="${k}" data-r="${r}" maxlength="140" autocomplete="off" placeholder="${esc(it.ph && it.ph[r] || '¿Qué ideas desarrollarás?')}" value="${esc(sel.tab[r] || '')}"></div>`).join('')}</div>`; }
   else if (it.t === 'fill') {
     const p = it.parts.map(x => typeof x === 'number' ? `<input class="dsfill" data-k="${k}" data-b="${x}" autocomplete="off" aria-label="Espacio ${x + 1}" value="${esc((sel.fill || {})[x] || '')}">` : esc(x)).join('');
     body = `<p class="dsfillp">${p}</p><div class="dsbank"><span class="mute">Banco de palabras:</span> ${it.bank.map(w => `<button class="chip" data-ds="bank" data-k="${k}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
@@ -6029,7 +6146,8 @@ function dsAnswered(it, k) {
   const s = dsSel(k);
   if (it.t === 'mcq' || it.t === 'vf') return s.pick != null;
   if (it.t === 'txt') return norm(s.txt || '').length >= 1;
-  if (it.t === 'abierta') return norm(s.txt || '').length >= 5;
+  if (it.t === 'abierta') return norm(s.txt || '').length >= (it.min || 5);
+  if (it.t === 'tabla') return it.filas.every(([, req], r) => !req || norm((s.tab || {})[r] || '').length >= 2);
   if (it.t === 'fill') return it.ans.every((_, j) => norm((s.fill || {})[j] || '').length > 0);
   if (it.t === 'clasif') return it.items.every((_, r) => s.cl[r] != null);
   if (it.t === 'orden') return s.ord.length === it.steps.length;
@@ -6043,6 +6161,7 @@ function dsGrade(it, k) {
   if (it.t === 'vf') return { s: (s.pick === 'true') === it.c ? 1 : 0, a: s.pick === 'true' ? 'Verdadero' : 'Falso' };
   if (it.t === 'txt') { const t = norm(s.txt || ''), m = it.groups.filter(g => g.some(w => t.includes(norm(w)))).length; return { s: Math.min(1, m / it.need), a: s.txt || '' }; }
   if (it.t === 'abierta') return { s: null, a: s.txt || '' };
+  if (it.t === 'tabla') return { s: null, a: it.filas.map(([lab], r) => (s.tab || {})[r] ? lab + ': ' + s.tab[r] : '').filter(Boolean).join(' | ') };
   if (it.t === 'fill') { const f = s.fill || {}, oks = it.ans.map((al, j) => al.some(w => norm(w) === norm(f[j] || ''))); return { s: oks.filter(Boolean).length / it.ans.length, a: it.ans.map((_, j) => f[j] || '').join(' · '), oks }; }
   if (it.t === 'clasif') { const oks = it.items.map(([, c], r) => s.cl[r] === c); return { s: oks.filter(Boolean).length / it.items.length, a: it.items.map(([tx], r) => it.cats[s.cl[r]]).join(' · '), oks }; }
   if (it.t === 'orden') { const oks = s.ord.map((v, i) => v === i); return { s: oks.filter(Boolean).length / it.steps.length, a: s.ord.map(i => it.steps[i]).join(' → ') }; }
@@ -6062,74 +6181,78 @@ function dsShow(it, k, g) {
   if (it.t === 'clasif') root.querySelectorAll('.dsclr').forEach((row, r) => { row.querySelectorAll('.chip').forEach(c => { const ci = +c.dataset.v; c.classList.remove('on'); if (ci === it.items[r][1]) c.classList.add('okc'); else if (ci === sel.cl[r]) c.classList.add('badc'); }); });
   if (it.t === 'orden') root.querySelectorAll('.opt').forEach(b => { const v = +b.dataset.v, pos = sel.ord.indexOf(v); b.classList.remove('sel'); b.classList.add(pos === v ? 'ok' : 'bad'); });
   const fb = root.querySelector(`.dsfb[data-fbk="${k}"]`);
-  if (it.t === 'abierta') { fb.innerHTML = `<div class="fb ok"><h3>✍️ Respuesta registrada</h3><div>${esc(it.model)}</div></div>`; return; }
+  if (it.t === 'abierta' || it.t === 'tabla') { fb.innerHTML = `<div class="fb ok"><h3>✍️ Respuesta registrada</h3><div>${esc(it.model || '')}</div></div>`; return; }
   const ok = g.s >= 0.999, mid = !ok && g.s >= 0.5;
   fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><h3>${ok ? '¡Correcto! ✅' : mid ? 'Casi lo logras 🟡' : 'Revisa la respuesta 👇'}</h3>${ok && it.t !== 'txt' ? '' : `<div>${it.t === 'txt' ? 'Respuesta esperada' : 'La respuesta correcta es'}: ${dsRightHtml(it)}</div>`}${it.ex ? `<div style="margin-top:6px">${esc(it.ex)}</div>` : ''}</div>`;
 }
 
 /* ---------- pantalla principal de la sesión ---------- */
-function openDisc() {
-  if (!S.me) return; if (!areaOpen('tut')) { toast('🔒 Tutoría está cerrada por ahora.'); return; }
-  const d = dsMe(), nR = DISC_RETOS.length, hechos = DISC_RETOS.filter(r => d.ret[r.id] != null).length, sal = d.sal;
-  const salOpen = d.teo && hechos >= 10;
+function openDisc(id) {
+  if (id && SESIONES[id]) DSX = SESIONES[id]; if (!S.me || !DSX) return;
+  const ar = areaById(DSX.area) || { nombre: DSX.area };
+  if (!areaOpen(DSX.area)) { toast('🔒 ' + ar.nombre + ' está cerrada por ahora.'); return; }
+  if (!dsGradoOk(DSX)) { toast('Esta sesión es para ' + DSX.grados.join('°, ') + '° de secundaria.'); return; }
+  const d = dsMe(), nR = DSX.ret.length, hechos = DSX.ret.filter(r => d.ret[r.id] != null).length, sal = d.sal;
+  const salOpen = d.teo && hechos >= DSX.minRet;
   const step = (n, e, t, txt, st, btn) => `<div class="dsstep ${st}"><div class="dsstep-n">${st === 'done' ? '✔' : n}</div><div style="min-width:0"><h3>${e} ${t}</h3><div class="mute">${txt}</div></div><div>${btn}</div></div>`;
   S.ds = null;
-  openModal(`${mhead('⚖️', 'Sesión de tutoría · Disciplina')}<div class="mbody">
-    ${DS_G.balanza()}
-    <div class="say"><b>Disciplina y convivencia escolar: conozco las nuevas normas y asumo mis responsabilidades.</b><br>Hoy vas a conocer los nuevos lineamientos de disciplina escolar: qué se espera de ti, qué faltas existen, qué medidas se aplican y cuáles son tus derechos. Al final rendirás una prueba de salida.</div>
-    ${step(1, '📖', 'Teoría', `${DISC_TEO.length} páginas con gráficos${d.teo ? ' · completada' : d.teoMax ? ' · vas en la página ' + (d.teoMax + 1) : ''}`, d.teo ? 'done' : '', `<button class="btn ${d.teo ? 'alt' : 'mint'}" data-ds="teo">${d.teo ? 'Repasar' : d.teoMax ? 'Continuar' : 'Empezar'}</button>`)}
-    ${step(2, '🧩', 'Retos y casos', `${hechos}/${nR} resueltos · marcar, responder, completar, clasificar, ordenar y casos`, hechos >= nR ? 'done' : '', `<button class="btn ${hechos >= nR ? 'alt' : 'mint'}" data-ds="ret">${hechos >= nR ? 'Repasar' : hechos ? 'Continuar' : 'Empezar'}</button>`)}
-    ${step(3, '📝', 'Prueba de salida', sal ? `Nota <b>${sal.nota}/20</b> · ${sal.nivel} (${dsNivelTxt[sal.nivel]})` : salOpen ? (d.salTmp ? 'La empezaste: continúa donde te quedaste' : `${DISC_SAL.length} preguntas · una sola vez`) : 'Se abre al completar la teoría y al menos 10 retos', sal ? 'done' : salOpen ? '' : 'lock', sal ? `<button class="btn alt" data-ds="salver">Ver revisión</button>` : `<button class="btn sun" data-ds="salgo" ${salOpen ? '' : 'disabled'}>${salOpen ? (d.salTmp ? 'Continuar' : 'Rendir') : '🔒'}</button>`)}
-    <p class="mute" style="margin:0">Fuente: Lineamientos para la gestión de la disciplina escolar en la Educación Básica (D. S. N.° 021-2026-MINEDU). Si tienes dudas sobre un caso real, conversa con tu tutora o tutor.</p>
+  openModal(`${mhead(DSX.e, DSX.hub)}<div class="mbody">
+    ${DSX.hero()}
+    <div class="say"><b>${esc(DSX.titulo)}</b><br>${DSX.intro}</div>
+    ${step(1, '📖', 'Teoría', `${DSX.teo.length} páginas con gráficos${d.teo ? ' · completada' : d.teoMax ? ' · vas en la página ' + (d.teoMax + 1) : ''}`, d.teo ? 'done' : '', `<button class="btn ${d.teo ? 'alt' : 'mint'}" data-ds="teo">${d.teo ? 'Repasar' : d.teoMax ? 'Continuar' : 'Empezar'}</button>`)}
+    ${step(2, '🧩', DSX.retNombre, `${hechos}/${nR} resueltos · ${DSX.retTxt}`, hechos >= nR ? 'done' : '', `<button class="btn ${hechos >= nR ? 'alt' : 'mint'}" data-ds="ret">${hechos >= nR ? 'Repasar' : hechos ? 'Continuar' : 'Empezar'}</button>`)}
+    ${step(3, '📝', 'Prueba de salida', sal ? `Nota <b>${sal.nota}/20</b> · ${sal.nivel} (${dsNivelTxt[sal.nivel]})` : salOpen ? (d.salTmp ? 'La empezaste: continúa donde te quedaste' : `${DSX.sal.length} preguntas · una sola vez`) : 'Se abre al completar la teoría y al menos ' + DSX.minRet + ' actividades', sal ? 'done' : salOpen ? '' : 'lock', sal ? `<button class="btn alt" data-ds="salver">Ver revisión</button>` : `<button class="btn sun" data-ds="salgo" ${salOpen ? '' : 'disabled'}>${salOpen ? (d.salTmp ? 'Continuar' : 'Rendir') : '🔒'}</button>`)}
+    <p class="mute" style="margin:0">${DSX.fuente}</p>
   </div>`, { color: dsColor() });
 }
 
 /* ---------- teoría ---------- */
 function dsTeo(i) {
-  const d = dsMe(), n = DISC_TEO.length; i = clamp(i, 0, n - 1); const p = DISC_TEO[i];
+  const d = dsMe(), n = DSX.teo.length; i = clamp(i, 0, n - 1); const p = DSX.teo[i];
   if (i > d.teoMax) { d.teoMax = i; persist(); }
   S.ds = { mode: 'teo', i };
-  const dots = DISC_TEO.map((_, j) => `<i class="${j === i ? 'cur' : j <= d.teoMax ? 'ok' : ''}"></i>`).join('');
+  const dots = DSX.teo.map((_, j) => `<i class="${j === i ? 'cur' : j <= d.teoMax ? 'ok' : ''}"></i>`).join('');
   openModal(`${mhead(p.e, 'Teoría · ' + p.t)}<div class="mbody"><div class="qhead"><span class="mute">Página ${i + 1} de ${n}</span><div class="dots">${dots}</div><button class="btn sm alt" data-ds="speak" title="Escuchar esta página">🔊 Escuchar</button></div><div class="dsteo">${p.h()}</div>
     <div class="row"><button class="btn alt" data-ds="${i ? 'teoP' : 'hub'}">${i ? '← Anterior' : '← Volver'}</button>${i < n - 1 ? '<button class="btn mint" data-ds="teoN">Siguiente →</button>' : '<button class="btn mint" data-ds="teoFin">✅ Terminé la teoría</button>'}</div></div>`, { color: dsColor() });
 }
 function dsTeoFin() {
-  const d = dsMe(), me = S.me, first = !d.teo; d.teo = 1; d.teoMax = DISC_TEO.length - 1; me.lessons[DISC_KEY] = 1;
+  const d = dsMe(), me = S.me, first = !d.teo; d.teo = 1; d.teoMax = DSX.teo.length - 1; me.lessons[DSX.key] = 1;
   if (first) { me.xp += 15; me.coins += 5; markDay(me); }
   persist(true); updateHUD(); S.dirty = true;
   toast(first ? '📖 ¡Teoría completada! +15 XP' : '📖 Teoría repasada');
-  dsRet(Math.max(0, DISC_RETOS.findIndex(r => d.ret[r.id] == null)));
+  dsRet(Math.max(0, DSX.ret.findIndex(r => d.ret[r.id] == null)));
 }
 
 /* ---------- retos ---------- */
 function dsRet(i) {
-  const n = DISC_RETOS.length; if (i >= n) { dsRetFin(); return; } if (i < 0) i = 0;
-  const it = DISC_RETOS[i], d = dsMe(), done = DISC_RETOS.filter(r => d.ret[r.id] != null).length;
+  const n = DSX.ret.length; if (i >= n) { dsRetFin(); return; } if (i < 0) i = 0;
+  const it = DSX.ret[i], d = dsMe(), done = DSX.ret.filter(r => d.ret[r.id] != null).length;
   S.ds = { mode: 'ret', i, sel: {}, graded: false };
-  const tipo = { mcq: 'Opción múltiple', vf: 'Verdadero o falso', txt: 'Respuesta corta', fill: 'Completa', clasif: 'Clasifica', orden: 'Ordena', caso: 'Análisis de caso' }[it.t];
-  openModal(`${mhead('🧩', 'Retos y casos')}<div class="mbody"><div class="qhead"><span class="mute">Reto ${i + 1} de ${n} · <b>${tipo}</b></span><span class="mute">${done}/${n} resueltos</span></div><div class="bar" style="--c:${dsColor()}"><i style="width:${Math.round(i / n * 100)}%"></i></div>${dsItemHtml(it, 'q', 0)}
+  const tipo = it.tag || { mcq: 'Opción múltiple', vf: 'Verdadero o falso', txt: 'Respuesta corta', abierta: 'Respuesta libre', tabla: 'Completa la tabla', fill: 'Completa', clasif: 'Clasifica', orden: 'Ordena', caso: 'Análisis de caso' }[it.t];
+  openModal(`${mhead('🧩', DSX.retNombre)}<div class="mbody"><div class="qhead"><span class="mute">Actividad ${i + 1} de ${n} · <b>${tipo}</b></span><span class="mute">${done}/${n} resueltos</span></div><div class="bar" style="--c:${dsColor()}"><i style="width:${Math.round(i / n * 100)}%"></i></div>${dsItemHtml(it, 'q', 0)}
     <div class="row" id="dsAct"><button class="btn alt" data-ds="hub" style="flex:0 0 auto">☰ Menú</button><button class="btn mint" data-ds="check">Comprobar</button></div></div>`, { color: dsColor() });
 }
 function dsCheck() {
   const s = S.ds; if (!s || s.mode !== 'ret' || s.graded) return;
-  const it = DISC_RETOS[s.i]; if (!dsAnswered(it, 'q')) { toast('Responde todo antes de comprobar.'); return; }
+  const it = DSX.ret[s.i]; if (!dsAnswered(it, 'q')) { toast(it.t === 'abierta' ? 'Escribe una respuesta más completa (al menos ' + (it.min || 5) + ' letras).' : it.t === 'tabla' ? 'Completa las partes obligatorias de la tabla.' : 'Responde todo antes de comprobar.'); return; }
   s.graded = true; const g = dsGrade(it, 'q'), d = dsMe(), me = S.me, sc = g.s == null ? 1 : g.s, prev = d.ret[it.id];
-  let gain = 0; if (prev == null) { gain = Math.round(2 + 6 * sc); me.res.tut = (me.res.tut || 0) + (sc >= 0.999 ? 2 : 1); }
+  let gain = 0; if (prev == null) { gain = Math.round(2 + 6 * sc); me.res[DSX.area] = (me.res[DSX.area] || 0) + (sc >= 0.999 ? 2 : 1); }
+  if (it.t === 'abierta' || it.t === 'tabla' || it.t === 'caso') d.ans[it.id] = String(g.a || '').slice(0, 400);
   d.ret[it.id] = Math.round(Math.max(prev || 0, sc) * 100) / 100; me.xp += gain; me.coins += Math.ceil(gain / 2);
-  mgStat({ area: 'tut', tema: DISC_TEMA, competencia: 'tut2' }, sc >= 0.999); beep(sc >= 0.6); updateHUD();
+  if (g.s != null) mgStat({ area: DSX.area, tema: DSX.tema, competencia: DSX.comp }, sc >= 0.999); beep(sc >= 0.6); updateHUD();
   dsShow(it, 'q', g);
-  const last = s.i + 1 >= DISC_RETOS.length;
+  const last = s.i + 1 >= DSX.ret.length;
   $('#dsAct').innerHTML = `<button class="btn alt" data-ds="hub" style="flex:0 0 auto">☰ Menú</button><button class="btn alt" data-ds="retAgain" style="flex:0 0 auto">↺ Intentar de nuevo</button><button class="btn mint" data-ds="retN">${last ? 'Ver resultado' : 'Siguiente reto →'}</button>`;
-  if (gain) toast('+' + gain + ' XP · +' + (sc >= 0.999 ? 2 : 1) + ' ' + RES.tut[0]);
+  if (gain) toast('+' + gain + ' XP · +' + (sc >= 0.999 ? 2 : 1) + ' ' + RES[DSX.area][0]);
   const fbs = $('#modalCard').querySelectorAll('.dsfb'); if (fbs.length) fbs[fbs.length - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function dsRetFin() {
-  const d = dsMe(), vals = DISC_RETOS.map(r => d.ret[r.id]).filter(v => v != null), pts = vals.reduce((a, v) => a + v, 0), pct = vals.length ? Math.round(pts / DISC_RETOS.length * 100) : 0;
-  const first = !d.retFin; if (first && vals.length >= DISC_RETOS.length) { d.retFin = 1; S.me.xp += 20; S.me.coins += 10; giveFichas(3); }
+  const d = dsMe(), vals = DSX.ret.map(r => d.ret[r.id]).filter(v => v != null), pts = vals.reduce((a, v) => a + v, 0), pct = vals.length ? Math.round(pts / DSX.ret.length * 100) : 0;
+  const first = !d.retFin; if (first && vals.length >= DSX.ret.length) { d.retFin = 1; S.me.xp += 20; S.me.coins += 10; giveFichas(3); }
   persist(true); updateHUD(); S.dirty = true;
-  const pend = DISC_RETOS.length - vals.length;
-  openModal(`${mhead('🧩', 'Retos y casos · resultado')}<div class="mbody"><div class="big">${pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '💪'}</div><h2 style="text-align:center;font-size:26px">${pct >= 80 ? '¡Dominas las normas!' : pct >= 60 ? '¡Vas muy bien!' : 'Repasa la teoría y vuelve a intentarlo'}</h2>
-    <div class="kpis"><div class="kpi"><b>${vals.length}/${DISC_RETOS.length}</b>retos resueltos</div><div class="kpi"><b>${pct}%</b>de logro</div></div>
+  const pend = DSX.ret.length - vals.length;
+  openModal(`${mhead('🧩', DSX.retNombre + ' · resultado')}<div class="mbody"><div class="big">${pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '💪'}</div><h2 style="text-align:center;font-size:26px">${pct >= 80 ? DSX.msgFin : pct >= 60 ? '¡Vas muy bien!' : 'Repasa la teoría y vuelve a intentarlo'}</h2>
+    <div class="kpis"><div class="kpi"><b>${vals.length}/${DSX.ret.length}</b>retos resueltos</div><div class="kpi"><b>${pct}%</b>de logro</div></div>
     ${first && d.retFin ? '<div class="say">✨ Terminaste todos los retos: +20 XP y +10 monedas.</div>' : ''}${pend ? `<div class="say">Te faltan ${pend} reto(s). Puedes volver a ellos desde el menú.</div>` : ''}
     <div class="row"><button class="btn alt" data-ds="teo">📖 Repasar teoría</button><button class="btn sun" data-ds="hub">Ir al menú y a la prueba de salida</button></div></div>`, { color: dsColor() });
 }
@@ -6137,49 +6260,49 @@ function dsRetFin() {
 /* ---------- prueba de salida ---------- */
 function dsSalIntro() {
   const d = dsMe(); if (d.sal) { dsSalVer(); return; }
-  if (!(d.teo && DISC_RETOS.filter(r => d.ret[r.id] != null).length >= 10)) { toast('Completa la teoría y al menos 10 retos.'); return; }
+  if (!(d.teo && DSX.ret.filter(r => d.ret[r.id] != null).length >= DSX.minRet)) { toast('Completa la teoría y al menos ' + DSX.minRet + ' actividades.'); return; }
   if (d.salTmp) { dsSal(d.salTmp.i); return; }
-  openModal(`${mhead('📝', 'Prueba de salida')}<div class="mbody"><div class="big">📝</div><div class="say"><b>Antes de empezar:</b><ul class="dsul"><li>Son <b>${DISC_SAL.length} preguntas</b>: marcar, completar, clasificar, ordenar, responder y un caso.</li><li>No verás si acertaste hasta el final. Lee con calma.</li><li>Solo se rinde <b>una vez</b>. Si cierras la ventana, continúas donde te quedaste.</li><li>Al final verás tu nota (de 0 a 20) y la revisión de cada pregunta.</li></ul></div>
+  openModal(`${mhead('📝', 'Prueba de salida')}<div class="mbody"><div class="big">📝</div><div class="say"><b>Antes de empezar:</b><ul class="dsul"><li>Son <b>${DSX.sal.length} preguntas</b>: marcar, completar, clasificar, ordenar, responder y un caso.</li><li>No verás si acertaste hasta el final. Lee con calma.</li><li>Solo se rinde <b>una vez</b>. Si cierras la ventana, continúas donde te quedaste.</li><li>Al final verás tu nota (de 0 a 20) y la revisión de cada pregunta.</li></ul></div>
     <div class="row"><button class="btn alt" data-ds="hub">Todavía no</button><button class="btn sun" data-ds="salStart">¡Empezar!</button></div></div>`, { color: dsColor() });
 }
 function dsSal(i) {
-  const d = dsMe(); d.salTmp = d.salTmp || { i: 0, res: [] }; if (i >= DISC_SAL.length) { dsSalFin(); return; }
-  d.salTmp.i = i; const it = DISC_SAL[i], n = DISC_SAL.length;
+  const d = dsMe(); d.salTmp = d.salTmp || { i: 0, res: [] }; if (i >= DSX.sal.length) { dsSalFin(); return; }
+  d.salTmp.i = i; const it = DSX.sal[i], n = DSX.sal.length;
   S.ds = { mode: 'sal', i, sel: {} };
   openModal(`${mhead('📝', 'Prueba de salida')}<div class="mbody"><div class="qhead"><span class="mute">Pregunta ${i + 1} de ${n}</span><span class="mute">sin pistas · ¡tú puedes!</span></div><div class="bar" style="--c:var(--sun)"><i style="width:${Math.round(i / n * 100)}%"></i></div>${dsItemHtml(it, 'q', 0)}
     <div class="row"><button class="btn sun" data-ds="salN">${i + 1 >= n ? 'Terminar y ver mi nota' : 'Siguiente →'}</button></div></div>`, { color: '#ffe08a' });
 }
 function dsSalNext() {
-  const s = S.ds; if (!s || s.mode !== 'sal') return; const it = DISC_SAL[s.i];
-  if (!dsAnswered(it, 'q')) { toast(it.t === 'abierta' ? 'Escribe tu compromiso (al menos unas palabras).' : 'Responde todo antes de continuar.'); return; }
+  const s = S.ds; if (!s || s.mode !== 'sal') return; const it = DSX.sal[s.i];
+  if (!dsAnswered(it, 'q')) { toast(it.t === 'abierta' ? 'Escribe una respuesta más completa (al menos ' + (it.min || 5) + ' letras).' : 'Responde todo antes de continuar.'); return; }
   const g = dsGrade(it, 'q'), d = dsMe(), pts = it.t === 'caso' ? g.pts : g.s == null ? null : g.s;
   d.salTmp.res[s.i] = { id: it.id, p: pts == null ? null : Math.round(pts * 100) / 100, a: String(g.a || '').slice(0, 160) };
   persist(); dsSal(s.i + 1);
 }
 function dsSalFin() {
-  const d = dsMe(), me = S.me, res = (d.salTmp && d.salTmp.res) || [], tot = dsPoints(DISC_SAL);
+  const d = dsMe(), me = S.me, res = (d.salTmp && d.salTmp.res) || [], tot = dsPoints(DSX.sal);
   const c = Math.round(res.reduce((a, r) => a + (r && r.p ? r.p : 0), 0) * 100) / 100, nota = Math.round(c / tot * 20), nivel = dsNivel(nota);
-  const comp = (res.find(r => r && r.id === 's13') || {}).a || '';
+  const comp = (res.find(r => r && r.id === DSX.compId) || {}).a || '';
   d.sal = { c, t: tot, nota, nivel, at: Date.now(), comp: comp.slice(0, 160), res }; delete d.salTmp;
-  me.xp += 10 + nota * 2; me.coins += nota; me.res.tut = (me.res.tut || 0) + 5; giveFichas(5);
-  if (nota >= 14 && !me.badges.includes(DISC_KEY)) me.badges.push(DISC_KEY);
-  res.forEach(r => { if (r && r.p != null) compStat(me, { competencia: 'tut2' }, r.p >= 0.999); });
+  me.xp += 10 + nota * 2; me.coins += nota; me.res[DSX.area] = (me.res[DSX.area] || 0) + 5; giveFichas(5);
+  if (nota >= 14 && !me.badges.includes(DSX.key)) me.badges.push(DSX.key);
+  res.forEach(r => { if (r && r.p != null) compStat(me, { competencia: DSX.comp }, r.p >= 0.999); });
   persist(true); updateHUD(); S.dirty = true; beep(nota >= 11);
   dsSalVer(true);
 }
 function dsSalVer(fresh) {
   const d = dsMe(), sal = d.sal; if (!sal) { openDisc(); return; }
   const em = { AD: '🏆', A: '🎉', B: '👍', C: '💪' }[sal.nivel];
-  const msg = { AD: '¡Excelente! Conoces muy bien las normas y tus derechos.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la teoría para afianzar.', C: 'Aún estás empezando. Repasa la teoría y conversa con tu tutora o tutor.' }[sal.nivel];
-  const rev = DISC_SAL.map((it, i) => {
+  const msg = DSX.msgNivel[sal.nivel];
+  const rev = DSX.sal.map((it, i) => {
     const r = sal.res[i] || {}, max = it.t === 'caso' ? it.subs.length : 1;
-    if (it.t === 'abierta') return `<div class="rcard" style="grid-template-columns:1fr"><div><p>${i + 1}. ${esc(it.q)}</p><div class="mute">✍️ Tu compromiso: «${esc(r.a || '')}»</div></div></div>`;
+    if (it.t === 'abierta') return `<div class="rcard" style="grid-template-columns:1fr"><div><p>${i + 1}. ${esc(it.q)}</p><div class="mute">✍️ Tu respuesta: «${esc(r.a || '')}»</div></div></div>`;
     const ok = (r.p || 0) >= max - 0.001, part = (r.p || 0) > 0;
     const right = it.t === 'caso' ? it.subs.map(x => `• ${esc(x.q)} → ${dsRightHtml(x)}`).join('<br>') : dsRightHtml(it);
     return `<div class="rcard" style="grid-template-columns:1fr auto"><div><p>${i + 1}. ${esc(it.t === 'caso' ? it.title : it.q)}</p><div class="mute">Tu respuesta: ${esc(r.a || '—')}</div><div class="mute" style="margin-top:4px">Correcta: ${right}</div>${it.ex ? `<div class="mute" style="margin-top:4px">💡 ${esc(it.ex)}</div>` : ''}</div><b style="font-size:22px">${ok ? '✅' : part ? '🟡' : '❌'}</b></div>`;
   }).join('');
   openModal(`${mhead('📝', 'Prueba de salida · resultado')}<div class="mbody"><div class="big">${em}</div><h2 style="text-align:center;font-size:30px">${sal.nota}/20 · ${sal.nivel}</h2><p class="mute" style="text-align:center;margin:0">${dsNivelTxt[sal.nivel]} · ${sal.c} de ${sal.t} puntos</p>
-    <div class="say" style="text-align:center">${msg}${fresh ? `<br><b>+${10 + sal.nota * 2} XP · +${sal.nota} 🪙 · +5 ${RES.tut[0]}</b>${sal.nota >= 14 ? ' · 🏅 insignia «' + esc(DISC_TEMA) + '»' : ''}` : ''}</div>
+    <div class="say" style="text-align:center">${msg}${fresh ? `<br><b>+${10 + sal.nota * 2} XP · +${sal.nota} 🪙 · +5 ${RES[DSX.area][0]}</b>${sal.nota >= 14 ? ' · 🏅 insignia «' + esc(DSX.tema) + '»' : ''}` : ''}</div>
     <h3 style="font-size:21px">Revisión pregunta por pregunta</h3><div class="list">${rev}</div>
     <div class="row"><button class="btn alt" data-ds="teo">📖 Repasar teoría</button><button class="btn mint" data-ds="hub">Volver al menú</button></div></div>`, { color: dsColor() });
 }
@@ -6189,13 +6312,14 @@ $('#modalCard').addEventListener('click', e => {
   const b = e.target.closest('[data-ds]'); if (!b || b.disabled) return;
   const d = b.dataset, s = S.ds;
   switch (d.ds) {
-    case 'hub': openDisc(); break;
+    case 'hub': openDisc(d.ses || null); break;
     case 'teo': { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
     case 'teoN': dsTeo(s.i + 1); break;
     case 'teoP': dsTeo(s.i - 1); break;
     case 'teoFin': dsTeoFin(); break;
+    case 'tab': break;
     case 'speak': { const t = $('#modalCard .dsteo'); if (t) accSpeak(t.innerText.replace(/\s+/g, ' '), 'es-PE'); break; }
-    case 'ret': { const dm = dsMe(), k = DISC_RETOS.findIndex(r => dm.ret[r.id] == null); dsRet(k < 0 ? 0 : k); break; }
+    case 'ret': { const dm = dsMe(), k = DSX.ret.findIndex(r => dm.ret[r.id] == null); dsRet(k < 0 ? 0 : k); break; }
     case 'check': dsCheck(); break;
     case 'retN': dsRet(s.i + 1); break;
     case 'retAgain': dsRet(s.i); break;
@@ -6223,25 +6347,672 @@ $('#modalCard').addEventListener('click', e => {
 $('#modalCard').addEventListener('input', e => {
   const t = e.target; if (!t.dataset || !t.dataset.k) return;
   if (t.classList.contains('dsin')) dsSel(t.dataset.k).txt = t.value;
+  if (t.classList.contains('dstin')) { const sel = dsSel(t.dataset.k); sel.tab = sel.tab || {}; sel.tab[+t.dataset.r] = t.value; }
   if (t.classList.contains('dsfill')) { const sel = dsSel(t.dataset.k); sel.fill = sel.fill || {}; sel.fill[+t.dataset.b] = t.value; }
 });
 $('#modalCard').addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('dsfill')) S.dsFocus = e.target; });
 
-/* ---------- panel docente: resultados de la sesión ---------- */
-function discTeacherBlock(list) {
-  const con = list.filter(s => s.ses && s.ses.disc);
-  const tot = dsPoints(DISC_SAL), nR = DISC_RETOS.length;
-  const rows = con.map(s => { const d = s.ses.disc, sal = d.sal, nret = Object.keys(d.ret || {}).length; return `<tr><td>${esc(s.apellidos)}, ${esc(s.nombres)}</td><td>${s.grado}° ${esc(s.seccion)}</td><td>${d.teo ? '✅' : (d.teoMax ? 'pág. ' + (d.teoMax + 1) : '—')}</td><td>${nret}/${nR}</td><td>${sal ? `<b>${sal.nota}</b>/20 · ${sal.nivel}` : d.salTmp ? 'en curso' : '—'}</td><td style="min-width:180px">${sal && sal.comp ? esc(sal.comp) : ''}</td></tr>`; }).join('');
-  const sals = con.map(s => s.ses.disc.sal).filter(Boolean);
-  const prom = sals.length ? Math.round(sals.reduce((a, x) => a + x.nota, 0) / sals.length * 10) / 10 : null;
-  const niv = ['AD', 'A', 'B', 'C'].map(n => `${n}: <b>${sals.filter(x => x.nivel === n).length}</b>`).join(' · ');
-  const items = DISC_SAL.filter(it => it.t !== 'abierta').map(it => { const i = DISC_SAL.indexOf(it), max = it.t === 'caso' ? it.subs.length : 1, vs = sals.map(x => (x.res[i] || {}).p).filter(v => v != null); return [it, vs.length ? Math.round(vs.reduce((a, v) => a + v / max, 0) / vs.length * 100) : null]; }).filter(x => x[1] != null).sort((a, b) => a[1] - b[1]).slice(0, 5);
-  return `<div class="panel" style="padding:14px;display:grid;gap:8px;margin-bottom:14px"><h3 style="font-size:20px">⚖️ Sesión de tutoría · Disciplina y convivencia escolar</h3>
-    ${con.length ? `<div class="kpis"><div class="kpi"><b>${con.length}</b>iniciaron la sesión</div><div class="kpi"><b>${sals.length}</b>rindieron la prueba de salida</div><div class="kpi"><b>${prom == null ? '—' : prom}</b>nota promedio (0-20)</div></div><p class="mute" style="margin:0">Niveles: ${niv} · La prueba vale ${tot} puntos y se convierte a nota de 0 a 20 (AD 18-20 · A 14-17 · B 11-13 · C 0-10).</p>
-    ${items.length ? `<div><b>Preguntas con más dificultad:</b><ul style="margin:4px 0 0;padding-left:20px;font-weight:700">${items.map(([it, p]) => `<li>${esc(it.t === 'caso' ? it.title : it.q)} — ${p}% de logro</li>`).join('')}</ul></div>` : ''}
-    <div class="tbl"><table><thead><tr><th>Estudiante</th><th>Aula</th><th>Teoría</th><th>Retos</th><th>Prueba de salida</th><th>Compromiso</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mute" style="margin:0">Aún ningún estudiante del grupo mostrado abrió la sesión. Está en Tutoría (Casa de la Amistad): puesto 📖 Aprende del tema o en el mapa del docente guía.</p>'}</div>`;
+/* ---------- panel docente: resultados de las sesiones ---------- */
+function discTeacherBlock(list) { return Object.values(SESIONES).map(X => sesTeacherBlock(list, X)).join(''); }
+function sesTeacherBlock(list, X) {
+  const prev = DSX; DSX = X;
+  try {
+    const con = list.filter(s => s.ses && s.ses[X.id]);
+    if (!con.length && X.grados && !list.some(s => X.grados.includes(+s.grado))) return '';
+    const tot = dsPoints(X.sal), nR = X.ret.length, abiertas = X.ret.filter(r => r.t === 'abierta' || r.t === 'tabla');
+    const planOf = d => abiertas.map(r => d.ans && d.ans[r.id] ? `<div style="margin-bottom:4px"><b>${esc(r.tag ? r.tag + ' · ' : '')}${esc(r.q)}</b><br>${esc(d.ans[r.id])}</div>` : '').join('');
+    const rows = con.map(s => { const d = s.ses[X.id], sal = d.sal, nret = Object.keys(d.ret || {}).length, plan = planOf(d); return `<tr><td>${esc(s.apellidos)}, ${esc(s.nombres)}</td><td>${s.grado}° ${esc(s.seccion)}</td><td>${d.teo ? '✅' : (d.teoMax ? 'pág. ' + (d.teoMax + 1) : '—')}</td><td>${nret}/${nR}</td><td>${sal ? `<b>${sal.nota}</b>/20 · ${sal.nivel}` : d.salTmp ? 'en curso' : '—'}</td><td style="min-width:200px">${sal && sal.comp ? esc(sal.comp) : ''}${plan ? `<details><summary style="cursor:pointer;font-weight:800">Ver respuestas</summary><div style="font-size:13px;margin-top:6px">${plan}</div></details>` : ''}</td></tr>`; }).join('');
+    const sals = con.map(s => s.ses[X.id].sal).filter(Boolean);
+    const prom = sals.length ? Math.round(sals.reduce((a, x) => a + x.nota, 0) / sals.length * 10) / 10 : null;
+    const niv = ['AD', 'A', 'B', 'C'].map(n => `${n}: <b>${sals.filter(x => x.nivel === n).length}</b>`).join(' · ');
+    const items = X.sal.filter(it => it.t !== 'abierta').map(it => { const i = X.sal.indexOf(it), max = it.t === 'caso' ? it.subs.length : 1, vs = sals.map(x => (x.res[i] || {}).p).filter(v => v != null); return [it, vs.length ? Math.round(vs.reduce((a, v) => a + v / max, 0) / vs.length * 100) : null]; }).filter(x => x[1] != null).sort((a, b) => a[1] - b[1]).slice(0, 5);
+    return `<div class="panel" style="padding:14px;display:grid;gap:8px;margin-bottom:14px"><h3 style="font-size:20px">${X.e} ${esc(X.hub)} · ${esc(X.tema)}${X.grados ? ' <span class="mute">(' + X.grados.join('°, ') + '°)</span>' : ''}</h3>
+      ${con.length ? `<div class="kpis"><div class="kpi"><b>${con.length}</b>iniciaron la sesión</div><div class="kpi"><b>${sals.length}</b>rindieron la prueba de salida</div><div class="kpi"><b>${prom == null ? '—' : prom}</b>nota promedio (0-20)</div></div><p class="mute" style="margin:0">Niveles: ${niv} · La prueba vale ${tot} puntos y se convierte a nota de 0 a 20 (AD 18-20 · A 14-17 · B 11-13 · C 0-10).</p>
+      ${items.length ? `<div><b>Preguntas con más dificultad:</b><ul style="margin:4px 0 0;padding-left:20px;font-weight:700">${items.map(([it, p]) => `<li>${esc(it.t === 'caso' ? it.title : it.q)} — ${p}% de logro</li>`).join('')}</ul></div>` : ''}
+      <div class="tbl"><table><thead><tr><th>Estudiante</th><th>Aula</th><th>Teoría</th><th>Actividades</th><th>Prueba de salida</th><th>${esc(X.compCol)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="mute" style="margin:0">Aún ningún estudiante del grupo mostrado abrió la sesión. ${X.donde}</p>`}</div>`;
+  } finally { DSX = prev; }
 }
-const discMapCard = () => `<div class="tema" style="background:#fff3c4"><div><h3>⚖️ Sesión: ${esc(DISC_TEMA)}</h3><span class="mute">Teoría con gráficos, retos, casos y prueba de salida</span></div><div style="text-align:right"><button class="btn sm sun" data-ds="hub">Abrir sesión</button></div></div>`;
+const discMapCard = id => { const X = SESIONES[id]; if (!X || !S.me || !dsGradoOk(X)) return ''; const d = (S.me.ses || {})[X.id], sal = d && d.sal; return `<div class="tema" style="background:#fff3c4"><div><h3>${X.e} Sesión: ${esc(X.tema)}</h3><span class="mute">${sal ? 'Prueba de salida: ' + sal.nota + '/20 (' + sal.nivel + ')' : 'Teoría con gráficos, actividades, casos y prueba de salida'}</span></div><div style="text-align:right"><button class="btn sm sun" data-ds="hub" data-ses="${X.id}">Abrir sesión</button></div></div>`; };
+const dsGradoOk = X => !X.grados || (S.me && X.grados.includes(+S.me.grado));
+
+/* =====================================================================
+   SESIÓN DE ARTE Y CULTURA · 5.° de secundaria
+   «Planificamos la composición de nuestra canción» (ficha de trabajo)
+   ===================================================================== */
+const CAN_TEMA = 'Planificamos la composición de nuestra canción';
+const CAN_SEED = [];
+(() => {
+  const add = (id, tipo, enun, ops, corr, expl, dif) => { const o = Q('art', [5], CAN_TEMA, tipo, enun, ops, corr, expl, dif || 1); o.id = id; o.bimestre = 4; o.competencia = 'art2'; CAN_SEED.push(o); SEED.push(o); };
+  add('can01', 'mcq', 'Planificar la composición de una canción consiste en…', ['organizar previamente nuestras ideas antes de escribir la letra y crear la melodía', 'copiar la letra de una canción famosa', 'improvisar sin pensar en el mensaje', 'elegir solo los instrumentos'], 0, 'Planificar es organizar las ideas antes de escribir: tema, mensaje, público, emociones y recursos musicales.');
+  add('can02', 'mcq', '¿Cuál es el primer paso para planificar una canción?', ['Elegir el ritmo', 'Seleccionar el tema', 'Escribir el coro', 'Ensayar'], 1, 'Primero elegimos el asunto o situación sobre la que queremos componer.');
+  add('can03', 'mcq', 'Reconocer a quiénes estará dirigida la composición (estudiantes, docentes, familias…) es el paso de…', ['identificación del mensaje', 'identificación del público', 'elección del género', 'proyección de la estructura'], 1, 'Identificar el público ayuda a elegir las palabras y el ritmo adecuados.');
+  add('can04', 'mcq', '¿Qué parte de la canción contiene el mensaje central, se repite varias veces y es fácil de recordar?', ['La introducción', 'La estrofa', 'El coro o estribillo', 'El final'], 2, 'El coro es la parte más importante y pegadiza.');
+  add('can05', 'mcq', 'La parte inicial que presenta la melodía o los instrumentos y prepara al oyente es…', ['la introducción', 'el puente musical', 'el precoro', 'la coda'], 0, 'La introducción abre la canción antes de la letra.');
+  add('can06', 'mcq', 'La parte breve que conecta la estrofa con el coro y genera expectativa es…', ['el final', 'el precoro', 'la introducción', 'el título'], 1, 'El precoro prepara la llegada del coro.');
+  add('can07', 'mcq', 'La sección que introduce un cambio en la melodía, el ritmo o la letra antes de regresar al coro es…', ['la estrofa', 'el puente musical', 'el coro', 'la introducción'], 1, 'El puente le da variedad a la canción.');
+  add('can08', 'vf', 'Las estrofas desarrollan la historia o el tema, y su letra puede cambiar en cada una.', null, true, 'Cada estrofa presenta ideas distintas del mismo tema.');
+  add('can09', 'vf', 'El precoro y el puente musical son partes opcionales de una canción.', null, true, 'Muchas canciones los usan, pero no son obligatorios.');
+  add('can10', 'vf', 'El coro cambia de letra cada vez que se repite.', null, false, 'Falso: el coro suele repetirse igual; por eso es fácil de recordar.');
+  add('can11', 'vf', 'Una buena planificación ayuda a que la canción tenga coherencia, creatividad y un mensaje claro.', null, true, 'Planificar evita que la canción mezcle ideas sin sentido.');
+  add('can12', 'mcq', 'El huayno es…', ['un género tradicional andino del Perú', 'un ritmo de origen japonés', 'un instrumento de cuerda', 'una parte de la canción'], 0, 'El huayno es uno de los géneros más representativos de los Andes peruanos.', 2);
+  add('can13', 'mcq', 'El final o coda de una canción puede…', ['repetir el coro, bajar la intensidad o terminar con una melodía instrumental', 'presentar por primera vez el tema', 'reemplazar a las estrofas', 'ser siempre un silencio'], 0, 'La coda cierra la canción de distintas formas.', 2);
+  add('can14', 'mcq', 'Lucía escribió la letra sin decidir antes el tema ni el mensaje, y su canción mezcla ideas que no se relacionan. ¿Qué le faltó?', ['Más instrumentos', 'Planificar: elegir el tema y el mensaje antes de escribir', 'Cantar más fuerte', 'Un título más largo'], 1, 'Sin planificar, la canción pierde coherencia.', 2);
+  add('can15', 'vf', 'Las canciones con mensajes que promueven la violencia o la discriminación pueden influir en las actitudes de quienes las escuchan.', null, true, 'La música transmite valores: por eso debemos elegir con responsabilidad el mensaje.', 2);
+  add('can16', 'num', '¿Cuántos pasos tiene la planificación de una canción según la ficha?', null, 6, 'Tema, mensaje, público, género o ritmo, organización de ideas y proyección de la estructura.', 2);
+})();
+
+/* ---------- gráficos ---------- */
+const CAN_G = {
+  hero: () => svgWrap('0 0 640 230', 'De la idea a la canción', `<rect x="2" y="2" width="636" height="226" rx="18" fill="#fdf2f8"/>
+    ${[['💡', 'Idea', '#fff3c4'], ['💬', 'Mensaje', '#e0ecff'], ['👥', 'Público', '#dff7ee'], ['🥁', 'Ritmo', '#ffe1e1'], ['🧩', 'Estructura', '#efe3ff']].map(([e, t, c], i) => svgBox(14 + i * 108, 62, 96, 86, c, [e, t], { fs: 17, lh: 30 }) + (i < 4 ? svgArrow(112 + i * 108, 105, 120 + i * 108, 105, { w: 3 }) : '')).join('')}
+    ${svgArrow(560, 105, 572, 105, { w: 3 })}<circle cx="602" cy="105" r="30" fill="#ec4899" stroke="${DS_INK}" stroke-width="4"/>${svgT(602, 105, '🎵', { fs: 26 })}
+    ${svgT(320, 30, 'Planificamos la composición de nuestra canción', { fs: 18, fw: 900 })}
+    ${svgT(320, 190, 'Una buena planificación = coherencia + creatividad + mensaje claro', { fs: 14, fw: 800 })}`),
+  pasos: () => { const P = [['1', 'Selección', 'del tema'], ['2', 'Identificación', 'del mensaje'], ['3', 'Identificación', 'del público'], ['4', 'Elección del', 'género o ritmo'], ['5', 'Organización', 'de las ideas'], ['6', 'Proyección de', 'la estructura']];
+    return svgWrap('0 0 640 250', 'Los seis pasos para planificar una canción', P.map(([n, a, b], i) => { const x = 14 + (i % 3) * 210, y = i < 3 ? 14 : 136; return `<rect x="${x}" y="${y}" width="192" height="100" rx="16" fill="${['#fff3c4', '#e0ecff', '#dff7ee', '#ffe1e1', '#efe3ff', '#fde68a'][i]}" stroke="${DS_INK}" stroke-width="3"/><circle cx="${x + 32}" cy="${y + 50}" r="20" fill="#ec4899" stroke="${DS_INK}" stroke-width="3"/>` + svgT(x + 32, y + 51, n, { fs: 20, fw: 900, fill: '#fff' }) + svgT(x + 122, y + 50, [a, b], { fs: 15 }) + (i % 3 < 2 ? svgArrow(x + 194, y + 50, x + 208, y + 50, { w: 3 }) : ''); }).join('') + svgArrow(530, 116, 120, 134, { w: 3, dash: 1 })); },
+  estructura: () => { const S5 = [['Intro', 56, '#c7d2fe'], ['Estrofa 1', 96, '#bbf7d0'], ['Precoro', 64, '#fde68a'], ['CORO', 92, '#f9a8d4'], ['Estrofa 2', 96, '#bbf7d0'], ['CORO', 92, '#f9a8d4'], ['Puente', 60, '#fdba74'], ['Final', 52, '#c7d2fe']]; let x = 10, b = '';
+    S5.forEach(([t, w, c], i) => { b += `<rect x="${x}" y="70" width="${w - 4}" height="70" rx="10" fill="${c}" stroke="${DS_INK}" stroke-width="3"/>` + svgT(x + (w - 4) / 2, 105, t, { fs: t === 'CORO' ? 15 : 13, fw: 900 }); x += w; });
+    b += svgT(320, 30, 'Estructura más común de una canción', { fs: 17, fw: 900 }) + svgT(320, 52, '(el precoro y el puente son opcionales)', { fs: 13, fw: 700, fill: '#5b6686' });
+    b += `<path d="M10 160 h588" stroke="${DS_INK}" stroke-width="3" marker-end="url(#dsArr)"/>` + svgT(14, 180, 'inicio', { anchor: 'start', fs: 12 }) + svgT(596, 180, 'fin', { anchor: 'end', fs: 12 });
+    b += svgT(320, 210, '🎯 El coro se repite: lleva el mensaje central', { fs: 14, fw: 800 });
+    return svgWrap('0 0 640 230', 'Estructura de una canción', b); }
+};
+
+/* ---------- teoría ---------- */
+const CAN_TEO = [
+  { e: '🎯', t: 'Propósito de la sesión', h: () => CAN_G.hero()
+    + dsP('Hoy vas a <b>planificar la composición de tu canción</b>: elegirás un tema, identificarás un mensaje y organizarás tus ideas considerando los elementos y la estructura musical, para expresar pensamientos, sentimientos y reflexiones sobre una situación de tu entorno.')
+    + dsTip('Al final de la sesión tendrás tu <b>plan de canción</b> listo y rendirás una prueba de salida.') },
+  { e: '🧠', t: '¿Qué significa planificar una canción?', h: () =>
+    dsP('Planificar la composición de una canción consiste en <b>organizar previamente nuestras ideas</b> antes de escribir la letra y crear la melodía.')
+    + dsP('Es un <b>proceso creativo</b> que nos permite decidir:')
+    + dsTiles([['💬', '¿Qué quiero comunicar?', 'El mensaje de la canción.'], ['👥', '¿A quién va dirigida?', 'Mi público.'], ['💗', '¿Qué emociones quiero despertar?', 'Alegría, esperanza, reflexión…'], ['🎸', '¿Qué recursos musicales usaré?', 'Ritmo, instrumentos, melodía.']])
+    + dsTip('Una buena planificación permite que la canción tenga <b>coherencia, creatividad y un mensaje claro</b> que genere emociones y reflexión en quienes la escuchan.') },
+  { e: '🪜', t: 'Pasos para planificar nuestra canción', h: () => CAN_G.pasos()
+    + dsUl(['<b>1. Selección del tema:</b> elegimos el asunto o situación: la amistad, el respeto, la solidaridad, la paz, la responsabilidad, la naturaleza o los problemas de nuestra sociedad.', '<b>2. Identificación del mensaje:</b> qué queremos transmitir y qué reflexión deseamos generar en los oyentes.', '<b>3. Identificación del público:</b> a quiénes va dirigida: estudiantes, docentes, familias o público en general.', '<b>4. Elección del género o ritmo:</b> el estilo musical que acompañará la canción.', '<b>5. Organización de las ideas:</b> ordenamos las ideas para las estrofas, el coro y las demás partes.', '<b>6. Proyección de la estructura:</b> decidimos qué partes tendrá: introducción, estrofas, precoro (opcional), coro, puente (opcional) y final.']) },
+  { e: '🥁', t: 'Géneros y ritmos musicales', h: () =>
+    dsP('El género o ritmo le da «personalidad» a tu canción. Elige el que mejor acompañe tu mensaje y llegue a tu público:')
+    + dsTiles([['💃', 'Cumbia', 'Alegre y bailable; muy popular en el Perú.'], ['🎤', 'Pop', 'Melodías sencillas y pegadizas.'], ['🎸', 'Rock', 'Fuerte y enérgico; ideal para mensajes de protesta o cambio.'], ['🏔️', 'Huayno', 'Género tradicional andino del Perú, con charango, quena y arpa.'], ['🎺', 'Salsa', 'Rítmica, con percusión y metales; cuenta historias.'], ['🎧', 'Rap', 'Rimas habladas sobre una base rítmica; muy usado para la crítica social.']])
+    + dsTip('No hay un género «mejor»: lo importante es que el ritmo <b>refuerce las emociones</b> que quieres despertar.') },
+  { e: '🧩', t: '¿Cuál es la estructura de una canción?', h: () => CAN_G.estructura()
+    + `<div class="grid2">${[['1. Introducción', 'Parte inicial. Presenta la melodía o los instrumentos y prepara al oyente para escuchar la letra.'], ['2. Estrofa', 'Desarrolla la historia, el tema o el mensaje. Presenta ideas distintas y su letra cambia en cada estrofa.'], ['3. Precoro', 'Parte breve que conecta la estrofa con el coro. Genera expectativa y prepara la parte principal.'], ['4. Coro o estribillo', 'La parte más importante y pegadiza. Contiene el mensaje central, se repite varias veces y es fácil de recordar.'], ['5. Puente musical', 'Introduce un cambio en la melodía, el ritmo o la letra. Da variedad antes de regresar al coro.'], ['6. Final o coda', 'Cierra la canción: repitiendo el coro, bajando la intensidad o con una melodía instrumental.']].map(([t, d]) => `<div class="dscard" style="background:#fdf2f8"><b>${t}</b><span class="dsp" style="font-size:14px">${d}</span></div>`).join('')}</div>` },
+  { e: '📝', t: 'Ejemplo de planificación', h: () =>
+    dsP('Así planificó su canción un grupo de 5.° grado. Úsalo como modelo, <b>no lo copies</b>: tu canción debe expresar tus propias ideas.')
+    + `<div class="tbl" style="max-height:none"><table><tbody>${[['Tema', 'El respeto entre compañeros'], ['Mensaje', 'Las diferencias nos hacen fuertes; nadie merece burlas'], ['Público', 'Estudiantes del colegio'], ['Género', 'Pop con un toque de cumbia'], ['Emociones', 'Empatía, alegría y esperanza'], ['Título', '«Somos distintos, somos uno»'], ['Estrofa 1', 'Un estudiante nuevo llega y se siente solo'], ['Coro', 'Todos juntos lo incluyen: el respeto nos une'], ['Estrofa 2', 'El aula cambia cuando nos escuchamos'], ['Final', 'Se repite el coro y termina con aplausos']].map(([a, b]) => `<tr><th style="width:110px">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div>`
+    + dsTip('Una canción puede ser un <b>medio para expresar problemas, necesidades y sentimientos</b> de nuestra sociedad. Por eso, elige un mensaje que invite a reflexionar y actuar.') }
+];
+
+/* ---------- actividades (ficha) ---------- */
+const CAN_PARTES = ['Introducción', 'Estrofa', 'Precoro', 'Coro', 'Puente', 'Final'];
+const CAN_GEN = [['cumbia'], ['pop'], ['rock'], ['huayno', 'huaino'], ['salsa'], ['rap', 'hip hop', 'hiphop'], ['balada'], ['reggae', 'regue'], ['festejo'], ['marinera'], ['vals'], ['trap'], ['bachata'], ['merengue'], ['jazz'], ['blues'], ['tondero'], ['landó', 'lando'], ['carnaval'], ['sanjuanero'], ['bolero'], ['metal'], ['folk'], ['electr'], ['tecno', 'techno'], ['k-pop', 'kpop'], ['reggaeton', 'regueton'], ['chicha'], ['saya'], ['morenada']];
+const CAN_RETOS = [
+  { id: 'c1', t: 'mcq', q: 'Planificar la composición de una canción consiste en…', ops: ['improvisar la letra mientras se canta', 'organizar previamente nuestras ideas antes de escribir la letra y crear la melodía', 'copiar una canción conocida y cambiarle el título', 'elegir solo los instrumentos'], c: 1, ex: 'Planificar es decidir antes qué comunicar, a quién, con qué emociones y con qué recursos musicales.' },
+  { id: 'c2', t: 'orden', q: 'Ordena los pasos para planificar una canción (toca en orden).', steps: ['Selección del tema', 'Identificación del mensaje', 'Identificación del público', 'Elección del género o ritmo musical', 'Organización de las ideas', 'Proyección de la estructura'], ex: 'Tema → mensaje → público → género → organización de ideas → estructura.' },
+  { id: 'c3', t: 'clasif', q: 'Relaciona cada descripción con la parte de la canción.', cats: CAN_PARTES, items: [['Presenta la melodía o los instrumentos y prepara al oyente', 0], ['Desarrolla la historia; su letra cambia cada vez', 1], ['Parte breve que conecta la estrofa con el coro', 2], ['Contiene el mensaje central y se repite varias veces', 3], ['Introduce un cambio de melodía o ritmo antes de volver al coro', 4], ['Cierra la canción, a veces bajando la intensidad', 5]], ex: 'Intro → estrofa → precoro → coro → puente → final.' },
+  { id: 'c4', t: 'vf', q: 'El coro es la parte que cambia de letra cada vez que se repite.', c: false, ex: 'Falso: el coro se repite igual. Las estrofas son las que cambian.' },
+  { id: 'c5', t: 'vf', q: 'El precoro y el puente musical son partes opcionales.', c: true, ex: 'Verdadero: muchas canciones los usan, pero no son obligatorios.' },
+  { id: 'c6', t: 'fill', q: 'Completa con las palabras correctas.', parts: ['El ', 0, ' o estribillo es la parte más pegadiza: contiene el mensaje ', 1, '. La ', 2, ' desarrolla la historia y su letra puede cambiar.'], ans: [['coro'], ['central', 'principal'], ['estrofa']], bank: ['coro', 'central', 'estrofa', 'introducción', 'final', 'secundario'], ex: 'Coro = mensaje central · estrofa = desarrollo de la historia.' },
+  { id: 'c7', t: 'txt', q: 'Menciona tres géneros o ritmos musicales que podrías usar en tu canción.', groups: CAN_GEN, need: 3, model: 'Por ejemplo: cumbia, pop, rock, huayno, salsa o rap.', ex: 'El ritmo debe reforzar las emociones que quieres despertar.' },
+  { id: 'c8', t: 'caso', title: 'Caso: la canción de Valeria', emo: '🎤💧🌎', story: 'Valeria quiere componer una canción sobre el cuidado del agua. Piensa en los niños de primaria de su colegio y quiere que, al escucharla, sientan que pueden ayudar a cuidar el planeta.', subs: [
+    { id: 'c8a', t: 'mcq', q: '¿Qué paso de la planificación realiza cuando decide que su canción es para los niños de primaria?', ops: ['Selección del tema', 'Identificación del público', 'Proyección de la estructura', 'Elección del género'], c: 1, ex: 'Reconocer a quién va dirigida la canción es identificar el público.' },
+    { id: 'c8b', t: 'mcq', q: '¿Cuál sería el mensaje más adecuado para su canción?', ops: ['El agua no se acaba nunca', 'Cada gota cuenta: si la cuidamos hoy, tendremos agua mañana', 'Los adultos son los únicos responsables', 'El agua es aburrida'], c: 1, ex: 'Un buen mensaje es claro, positivo e invita a actuar.' },
+    { id: 'c8c', t: 'txt', q: 'Escribe una idea para el coro de la canción de Valeria.', groups: [['agua', 'gota', 'cuid', 'planeta', 'vida', 'rio', 'mar', 'futuro', 'ahorr']], need: 1, model: 'Por ejemplo: «Cuida cada gota, cuida tu planeta, el agua es la vida que el futuro espera».', ex: 'El coro debe repetir el mensaje central con palabras fáciles de recordar.' }] },
+  { id: 'c9', t: 'caso', title: 'Caso: la canción de Luis', emo: '✏️❓🎶', story: 'Luis empezó a escribir su canción sin decidir el tema ni el mensaje. En la primera estrofa habla de fútbol, en el coro de la amistad y en la segunda estrofa del cambio climático.', subs: [
+    { id: 'c9a', t: 'mcq', q: '¿Cuál es el principal problema de su canción?', ops: ['Le falta coherencia porque no planificó el tema ni el mensaje', 'Tiene demasiados instrumentos', 'El título es corto', 'No tiene puente musical'], c: 0, ex: 'Sin planificar, las ideas se mezclan y el mensaje no se entiende.' },
+    { id: 'c9b', t: 'vf', q: 'Si Luis hubiera elegido primero un tema y un mensaje, las estrofas y el coro tendrían más relación entre sí.', c: true, ex: 'Verdadero: la planificación da unidad a la canción.' }] },
+  { id: 'p1', t: 'abierta', tag: 'Mi plan · 1 de 6', q: '¿Qué tema desarrollaré en mi canción?', min: 4, max: 160, rows: 2, ph: 'Ej.: el respeto, la amistad, el cuidado del ambiente…', model: 'Tu tema quedó guardado en tu plan.' },
+  { id: 'p2', t: 'abierta', tag: 'Mi plan · 2 de 6', q: '¿Por qué elegí este tema?', min: 12, model: 'Explicar por qué elegiste el tema le da sentido a tu canción.' },
+  { id: 'p3', t: 'abierta', tag: 'Mi plan · 3 de 6', q: '¿Qué mensaje quiero transmitir mediante mi canción?', min: 12, model: 'El mensaje será el centro de tu coro.' },
+  { id: 'p4', t: 'abierta', tag: 'Mi plan · 4 de 6', q: '¿A quiénes estará dirigida mi canción?', min: 4, max: 160, rows: 2, ph: 'Ej.: estudiantes del colegio, familias, docentes…', model: 'Tu público te ayudará a elegir las palabras y el ritmo.' },
+  { id: 'p5', t: 'abierta', tag: 'Mi plan · 5 de 6', q: '¿Qué género o ritmo musical utilizaré?', min: 3, max: 120, rows: 2, ph: 'Ej.: cumbia, pop, huayno, rap…', model: 'Elige un ritmo que refuerce tu mensaje.' },
+  { id: 'p6', t: 'abierta', tag: 'Mi plan · 6 de 6', q: '¿Qué emociones quiero despertar en las personas que escuchen mi canción?', min: 5, model: 'Las emociones guiarán la melodía y la letra.' },
+  { id: 'p7', t: 'tabla', tag: 'Actividad 2', q: 'Organizamos las ideas y la estructura de nuestra canción: escribe qué ideas desarrollarás en cada parte.', filas: [['Título', 1], ['Introducción', 1], ['Estrofa 1', 1], ['Precoro', 0], ['Coro', 1], ['Estrofa 2', 1], ['Puente musical', 0], ['Final', 1]], ph: ['Ej.: «Somos distintos, somos uno»', 'Ej.: guitarra suave y aplausos', '¿Qué historia o idea abre la canción?', '¿Cómo preparas la llegada del coro?', '¿Cuál es el mensaje central que se repetirá?', '¿Qué nueva idea aparece?', '¿Qué cambio de ritmo o melodía harás?', '¿Cómo cerrarás la canción?'], model: 'Tu estructura quedó guardada. Con ella ya puedes escribir la letra.' },
+  { id: 'a1', t: 'abierta', tag: 'Reflexión · 1 de 5', q: '¿Por qué consideras que una canción puede convertirse en un medio para expresar los problemas, necesidades y sentimientos de nuestra sociedad? Fundamenta tu respuesta.', min: 25, rows: 4, max: 400, model: 'Argumenta con ideas propias y, si puedes, con un ejemplo.' },
+  { id: 'a2', t: 'abierta', tag: 'Reflexión · 2 de 5', q: 'Si tuvieras la oportunidad de crear una canción para generar conciencia en los estudiantes sobre un problema de tu institución educativa, ¿qué problemática abordarías y qué mensaje propondrías para contribuir a solucionarla?', min: 25, rows: 4, max: 400, model: 'Nombra el problema y el mensaje que ayudaría a resolverlo.' },
+  { id: 'a3', t: 'abierta', tag: 'Reflexión · 3 de 5', q: '¿Consideras que todas las canciones transmiten mensajes positivos? ¿Qué consecuencias puede generar en los jóvenes escuchar e interpretar canciones con mensajes que promueven la violencia, la discriminación o la falta de respeto? Explica tu posición.', min: 25, rows: 4, max: 400, model: 'Explica tu postura con argumentos.' },
+  { id: 'a4', t: 'abierta', tag: 'Reflexión · 4 de 5', q: '¿Por qué es importante planificar las ideas y organizar la estructura antes de componer una canción? ¿Qué dificultades podrían presentarse si empezamos a escribir sin tener claro nuestro propósito?', min: 25, rows: 4, max: 400, model: 'Piensa en la coherencia y en la claridad del mensaje.' },
+  { id: 'a5', t: 'abierta', tag: 'Reflexión · 5 de 5', q: 'Si tu canción fuera escuchada por toda la comunidad educativa, ¿qué cambio de actitud o comportamiento te gustaría generar en las personas? ¿Cómo lograrías que tu composición musical no solo entretenga, sino que también invite a reflexionar y actuar?', min: 25, rows: 4, max: 400, model: 'Describe el cambio que buscas y cómo lo lograrás con tu canción.' }
+];
+const CAN_SAL = [
+  { id: 'cs1', t: 'mcq', q: '¿Cuál es el primer paso para planificar la composición de una canción?', ops: ['Elegir el ritmo', 'Seleccionar el tema', 'Escribir el coro', 'Diseñar la carátula'], c: 1, ex: 'Todo empieza eligiendo el asunto o situación de la canción.' },
+  { id: 'cs2', t: 'vf', q: 'Identificar el público significa reconocer a quiénes estará dirigida la composición.', c: true, ex: 'Verdadero: estudiantes, docentes, familias o público en general.' },
+  { id: 'cs3', t: 'clasif', q: 'Relaciona cada descripción con su parte.', cats: CAN_PARTES, items: [['Prepara al oyente antes de la letra', 0], ['Contiene el mensaje central y se repite', 3], ['Conecta la estrofa con el coro', 2], ['Cierra la canción', 5]], ex: 'Introducción · coro · precoro · final.' },
+  { id: 'cs4', t: 'orden', q: 'Ordena esta estructura de canción, del inicio al fin.', steps: ['Introducción', 'Estrofa 1', 'Precoro', 'Coro', 'Estrofa 2', 'Final'], ex: 'Introducción → estrofa 1 → precoro → coro → estrofa 2 → final.' },
+  { id: 'cs5', t: 'fill', q: 'Completa.', parts: ['El ', 0, ' musical introduce un cambio en la melodía, el ritmo o la letra, y el final o ', 1, ' cierra la canción.'], ans: [['puente'], ['coda']], bank: ['puente', 'coda', 'coro', 'precoro', 'estrofa'], ex: 'Puente = cambio · coda = cierre.' },
+  { id: 'cs6', t: 'mcq', q: 'Identificar el mensaje de una canción significa decidir…', ops: ['qué queremos transmitir y qué reflexión queremos generar', 'cuántos instrumentos usaremos', 'cuánto durará la canción', 'quién la cantará'], c: 0, ex: 'El mensaje es lo que queremos comunicar y la reflexión que buscamos.' },
+  { id: 'cs7', t: 'mcq', q: '¿Cuál de estos es un género tradicional andino del Perú?', ops: ['El huayno', 'El rock', 'El pop', 'El rap'], c: 0, ex: 'El huayno nació en los Andes peruanos.' },
+  { id: 'cs8', t: 'txt', q: '¿Qué parte de la canción es la más pegadiza y contiene el mensaje central?', groups: [['coro', 'estribillo']], need: 1, model: 'El coro o estribillo.', ex: 'El coro se repite varias veces y es fácil de recordar.' },
+  { id: 'cs9', t: 'caso', title: 'Caso: la canción del 5.° B', emo: '🗑️🎶🏫', story: 'Los estudiantes de 5.° B notan que muchos compañeros botan basura en el patio. Deciden componer una canción para que toda la escuela cuide los espacios comunes.', subs: [
+    { id: 'cs9a', t: 'mcq', q: '¿Cuál es el tema de su canción?', ops: ['El fútbol en el recreo', 'El cuidado del ambiente escolar', 'Las vacaciones', 'La música andina'], c: 1, ex: 'El problema que quieren abordar es la basura en el patio.' },
+    { id: 'cs9b', t: 'mcq', q: '¿Qué verso sería mejor para su coro?', ops: ['«Mi patio es mi casa, lo cuido de verdad; si todos colaboran, limpio estará»', '«El sol brilla en la playa, me voy a nadar»', '«No me importa nada, que limpie otro»', '«Tengo hambre y quiero comer»'], c: 0, ex: 'El coro repite el mensaje central de forma clara y positiva.' },
+    { id: 'cs9c', t: 'txt', q: '¿A quién estará dirigida su canción?', groups: [['estudiant', 'compan', 'escuela', 'colegio', 'comunidad', 'todos', 'alumn', 'docent', 'profe']], need: 1, model: 'A los estudiantes y a toda la comunidad educativa.', ex: 'Quieren que toda la escuela cambie de actitud.' }] },
+  { id: 'cs10', t: 'vf', q: 'Una canción que promueve la discriminación puede influir negativamente en las actitudes de quienes la escuchan.', c: true, ex: 'Verdadero: la música transmite valores y modela actitudes.' },
+  { id: 'cs11', t: 'mcq', q: '¿Por qué es importante planificar antes de componer?', ops: ['Para que la canción tenga coherencia, creatividad y un mensaje claro', 'Para que sea más larga', 'Para usar más instrumentos', 'No es importante'], c: 0, ex: 'Planificar da unidad y claridad a la canción.' },
+  { id: 'cs12', t: 'txt', q: 'Menciona dos emociones que una canción puede despertar en quien la escucha.', groups: [['alegr', 'feliz', 'felicidad'], ['triste'], ['esperanz'], ['nostalg'], ['amor', 'carino', 'ternura'], ['empat'], ['indign', 'rabia', 'colera', 'enojo'], ['calma', 'paz', 'tranquil'], ['motiv', 'entusias', 'animo', 'energia'], ['orgull'], ['miedo', 'temor'], ['solidar'], ['reflex'], ['emocion'], ['gratitud', 'agradec'], ['valent', 'coraje', 'fuerza'], ['union', 'unidad'], ['compasion'], ['admiracion'], ['sorpres']], need: 2, model: 'Por ejemplo: alegría y esperanza; empatía e indignación ante una injusticia.', ex: 'Las emociones que buscas despertar guían tu letra y tu ritmo.' },
+  { id: 'cs13', t: 'abierta', q: 'Para terminar: escribe el coro de tu canción (de 2 a 4 versos).', min: 15, rows: 4, max: 300, model: 'Tu coro quedó guardado. ¡Ahora a componer la canción completa!' }
+];
+
+/* ---------- registro de sesiones ---------- */
+const SESIONES = {
+  disc: { id: 'disc', area: 'tut', tema: DISC_TEMA, key: DISC_KEY, comp: 'tut2', e: '⚖️', hub: 'Sesión de tutoría · Disciplina', grados: null, nombre: 'sesión de disciplina',
+    titulo: 'Disciplina y convivencia escolar: conozco las nuevas normas y asumo mis responsabilidades.',
+    intro: 'Hoy vas a conocer los nuevos lineamientos de disciplina escolar: qué se espera de ti, qué faltas existen, qué medidas se aplican y cuáles son tus derechos. Al final rendirás una prueba de salida.',
+    fuente: 'Fuente: Lineamientos para la gestión de la disciplina escolar en la Educación Básica (D. S. N.° 021-2026-MINEDU). Si tienes dudas sobre un caso real, conversa con tu tutora o tutor.',
+    hero: () => DS_G.balanza(), teo: DISC_TEO, ret: DISC_RETOS, sal: DISC_SAL, seed: DISC_SEED, minRet: 10, compId: 's13', compCol: 'Compromiso',
+    retNombre: 'Retos y casos', retTxt: 'marcar, responder, completar, clasificar, ordenar y casos', msgFin: '¡Dominas las normas!', donde: 'Está en Tutoría (Casa de la Amistad): puesto 📖 Aprende del tema o en el mapa del docente guía.',
+    msgNivel: { AD: '¡Excelente! Conoces muy bien las normas y tus derechos.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la teoría para afianzar.', C: 'Aún estás empezando. Repasa la teoría y conversa con tu tutora o tutor.' } },
+  cancion: { id: 'cancion', area: 'art', tema: CAN_TEMA, key: 'art|' + CAN_TEMA, comp: 'art2', e: '🎵', hub: 'Arte y Cultura · Nuestra canción', grados: [5], nombre: 'sesión de Arte (canción)',
+    auto: true,   // se abre sola al ingresar (5.° grado) hasta que rinda la prueba de salida
+    titulo: 'Planificamos la composición de nuestra canción',
+    intro: 'Hoy vas a planificar la composición de tu propia canción: elegirás un tema, un mensaje y un público, y organizarás tus ideas en la estructura musical para expresar lo que piensas y sientes sobre tu entorno. Al final rendirás una prueba de salida.',
+    fuente: 'Basado en la ficha de trabajo «Planificamos la composición de nuestra canción» · Arte y Cultura · 5.° de secundaria. Tu plan y tus reflexiones quedan guardados para tu docente.',
+    hero: () => CAN_G.hero(), teo: CAN_TEO, ret: CAN_RETOS, sal: CAN_SAL, seed: CAN_SEED, minRet: 16, compId: 'cs13', compCol: 'Su coro · respuestas',
+    retNombre: 'Actividades y mi plan', retTxt: 'retos, casos, mi plan de canción, estructura y reflexión', msgFin: '¡Tu plan de canción está listo!', donde: 'Se abre sola al ingresar (5.° grado) y está en Arte y Cultura (Taller de Arte): puesto 📖 Aprende del tema o en el mapa del docente guía.',
+    msgNivel: { AD: '¡Excelente! Dominas cómo planificar una canción. ¡A componer!', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la estructura de la canción.', C: 'Aún estás empezando. Repasa la teoría y pide apoyo a tu docente.' } }
+};
+DSX = SESIONES.disc;
+const SES_TEMAS = new Set(Object.values(SESIONES).map(X => X.area + '|' + X.tema));
+const sesDeTema = (a, t) => Object.values(SESIONES).find(X => X.area === a && X.tema === t);
+{
+  const _lc = Store.loadContent.bind(Store);
+  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = CAN_SEED.filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); } return c; };
+}
+/* al ingresar: abrir la sesión del día para su grado */
+enterPlay = (fn => function () {
+  const r = fn.apply(this, arguments);
+  try {
+    const me = S.me, X = Object.values(SESIONES).find(x => x.auto && x.grados && me && x.grados.includes(+me.grado) && areaOpen(x.area) && !((me.ses || {})[x.id] || {}).sal);
+    if (X && S.autoSes !== me.id) { S.autoSes = me.id; setTimeout(() => { if (S.me === me && S.mode === 'play') openDisc(X.id); }, 1700); }
+  } catch (e) { console.warn(e); }
+  return r;
+})(enterPlay);
+
+
+/* =====================================================================
+   BITÁCORA DE ACTIVIDAD (desde que el estudiante ingresa hasta que sale)
+   · Se guarda en el mismo documento del estudiante (campo «bit»), así no
+     necesita reglas nuevas en Firebase. Se conservan los últimos 7 días.
+   · El panel docente la junta con el chat, las alertas del filtro y los
+     reportes de Realtime Database.
+   · Las «posibles faltas» son señales para conversar con el estudiante,
+     no sanciones automáticas.
+   ===================================================================== */
+const BIT_MAX = 300, BIT_DIAS = 7;
+const BIT_EV = {
+  in: ['🟢', 'Ingresó al juego'], nuevo: ['✨', 'Creó su cuenta'], out: ['🔴', 'Salió del juego'],
+  hide: ['🙈', 'Salió de la pestaña o minimizó el juego'], show: ['👀', 'Volvió al juego'],
+  area: ['🚪', 'Entró al mundo'], bim: ['🗺️', 'Viajó al bimestre'], city: ['🏙️', 'Entró a Mi ciudad'],
+  lec: ['📖', 'Abrió la lección'], prac: ['🎯', 'Empezó a practicar'], pracR: ['✅', 'Terminó la práctica'],
+  boss: ['🏆', 'Enfrentó al jefe'], bossR: ['🏆', 'Resultado del jefe'],
+  ev: ['📝', 'Empezó la evaluación'], evR: ['📝', 'Terminó la evaluación'],
+  arena: ['⚔️', 'Entró a la arena'], arenaR: ['⚔️', 'Terminó la arena'], reloj: ['⏱️', 'Terminó el contrarreloj'],
+  mini: ['🎲', 'Jugó un minijuego'], obby: ['🏁', 'Entró al obby'], team: ['👥', 'Entró a su equipo'],
+  duelo: ['🥊', 'Entró a un duelo o batalla'], carrera: ['🏎️', 'Entró a una carrera'], royale: ['⚡', 'Entró a la batalla de preguntas'],
+  dsTeo: ['📖', 'Terminó la teoría de una sesión'], dsSalI: ['📝', 'Empezó una prueba de salida'], dsSal: ['📝', 'Terminó una prueba de salida'], dsOpen: ['🎓', 'Abrió una sesión'],
+  blk: ['⛔', 'Intentó enviar un mensaje no permitido'], riesgo: ['💙', 'Escribió un mensaje de posible riesgo emocional'],
+  automute: ['🔇', 'Quedó silenciado 5 min por mensajes no permitidos'], mute: ['🔇', 'Fue silenciado por un docente'],
+  kick: ['🚪', 'Fue sacado del juego por un docente'], tabEval: ['⚠️', 'Salió de la pestaña durante una evaluación'],
+  chat: ['💬', 'Escribió en el chat'], rep: ['⚑', 'Su mensaje fue reportado'], alerta: ['⛔', 'Alerta del filtro']
+};
+const BIT_FALTA = new Set(['blk', 'automute', 'mute', 'kick', 'tabEval', 'rep', 'alerta']);
+const BIT_ALERTA = new Set(['riesgo']);
+const BIT_TIPO = { insulto: 'insultos o groserías', contacto: 'datos de contacto o redes', amenaza: 'una amenaza', largo: 'mensaje muy largo' };
+let BIT_LAST_SAVE = 0;
+function bitLog(e, d, save) {
+  const me = S.me; if (!me || S.noSave) return;
+  const now = Date.now(), lim = now - BIT_DIAS * 86400000;
+  me.bit = (me.bit || []).filter(x => x[0] >= lim);
+  me.bit.push([now, e, String(d == null ? '' : d).slice(0, 140), S.bitSid || 0]);
+  if (me.bit.length > BIT_MAX) me.bit = me.bit.slice(-BIT_MAX);
+  if (save && now - BIT_LAST_SAVE > 30000) { BIT_LAST_SAVE = now; persist(true); } else persist();
+}
+const bitDev = () => /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'celular o tableta' : 'computadora';
+const bitEnEval = () => (S.ev && 'evaluación de ' + ((areaById(S.ev.areaId) || {}).nombre || '')) || (S.ds && S.ds.mode === 'sal' && 'prueba de salida · ' + DSX.nombre) || (S.session && S.session.mode === 'boss' && 'jefe de ' + S.session.tema) || '';
+/* envolver funciones del juego sin cambiar lo que hacen */
+const bitWrap = (fn, before, after) => function (...a) { try { before && before.apply(this, a); } catch (e) { console.warn(e); } const r = fn.apply(this, a); try { after && after.apply(this, a); } catch (e) { console.warn(e); } return r; };
+const bitArea = id => { const a = areaById(id); return a ? a.emoji + ' ' + a.nombre : id; };
+{
+  const inicio = nuevo => { if (!S.me || S.bitIn === S.me.id) return; S.bitIn = S.me.id; S.me.bitS = (S.me.bitS || 0) + 1; S.bitSid = S.me.bitS; bitLog(nuevo ? 'nuevo' : 'in', bitDev() + ' · ' + S.me.grado + '° ' + S.me.seccion, true); };
+  enterPlay = bitWrap(enterPlay, null, () => inicio(false));
+  enterCreator = bitWrap(enterCreator, first => { if (first) inicio(true); });
+  logout = bitWrap(logout, () => { if (S.me && S.bitIn === S.me.id) { bitLog('out', 'con el botón Salir'); } S.bitIn = null; });
+  enterArea = bitWrap(enterArea, id => { if (areaOpen(id)) bitLog('area', bitArea(id)); });
+  chooseWorld = bitWrap(chooseWorld, b => bitLog('bim', (ROMAN[b] || b) + ' bimestre'));
+  enterCity = bitWrap(enterCity, () => bitLog('city', ''));
+  openLeccion = bitWrap(openLeccion, (a, t) => bitLog('lec', bitArea(a) + ' · ' + t));
+  startPractica = bitWrap(startPractica, (a, t) => bitLog('prac', bitArea(a) + ' · ' + t));
+  finishPractica = bitWrap(finishPractica, () => { const s = S.session; if (s) bitLog('pracR', s.tema + ' · ' + s.firstTry + '/' + s.total + ' a la primera'); });
+  startBoss = bitWrap(startBoss, (a, t) => bitLog('boss', bitArea(a) + ' · ' + t));
+  finishBoss = bitWrap(finishBoss, win => { const s = S.session; if (s) bitLog('bossR', s.tema + ' · ' + (win ? 'ganó' : 'perdió') + ' · ' + s.firstTry + '/' + s.total); });
+  startEval = bitWrap(startEval, a => bitLog('ev', bitArea(a), true));
+  finishEval = bitWrap(finishEval, () => { const e = S.ev; if (e) bitLog('evR', bitArea(e.areaId) + ' · ' + e.fase + ' · ' + e.res.filter(Boolean).length + '/' + e.res.length, true); });
+  startArena = bitWrap(startArena, () => bitLog('arena', ''));
+  finishArena = bitWrap(finishArena, () => { const s = S.session; if (s) bitLog('arenaR', s.score + ' aciertos'); });
+  finishTimed = bitWrap(finishTimed, () => { const s = S.session; if (s) bitLog('reloj', bitArea(s.areaId) + ' · ' + s.score + ' aciertos'); });
+  startMini = bitWrap(startMini, (k, a) => bitLog('mini', k + ' · ' + bitArea(a)));
+  startObby = bitWrap(startObby, a => bitLog('obby', bitArea(a)));
+  teamStart = bitWrap(teamStart, c => bitLog('team', 'código ' + c));
+  btStart = bitWrap(btStart, id => bitLog('duelo', 'sala ' + id));
+  carreraStart = bitWrap(carreraStart, id => bitLog('carrera', 'sala ' + id));
+  royaleStart = bitWrap(royaleStart, id => bitLog('royale', 'sala ' + id));
+  dsTeoFin = bitWrap(dsTeoFin, () => bitLog('dsTeo', DSX.nombre));
+  openDisc = bitWrap(openDisc, id => { const X = SESIONES[id] || DSX; if (X && S.me && S.bitOpen !== X.id) { S.bitOpen = X.id; bitLog('dsOpen', X.nombre); } });
+  dsSal = bitWrap(dsSal, i => { if (i === 0) bitLog('dsSalI', DSX.nombre, true); });
+  dsSalFin = bitWrap(dsSalFin, null, () => { const sal = S.me && S.me.ses && S.me.ses[DSX.id] && S.me.ses[DSX.id].sal; if (sal) bitLog('dsSal', DSX.nombre + ' · nota ' + sal.nota + '/20 (' + sal.nivel + ')', true); });
+  const _cb = chatBlocked;
+  chatBlocked = async function (r, text) {
+    const antes = Chat.muteUntil;
+    if (r && r.tipo && r.tipo !== 'vacio' && r.tipo !== 'largo') { S.bitAuto = true; bitLog(r.tipo === 'riesgo' ? 'riesgo' : 'blk', (r.tipo === 'riesgo' ? '' : (BIT_TIPO[r.tipo] || r.tipo) + ': ') + '«' + String(text).slice(0, 110) + '»', true); }
+    const out = await _cb(r, text);
+    if (Chat.muteUntil > antes && Chat.muteUntil > Date.now()) { BIT_MUTE = Chat.muteUntil; bitLog('automute', 'hasta las ' + hhmm(Chat.muteUntil), true); }
+    S.bitAuto = false; return out;
+  };
+  ctlHandle = bitWrap(ctlHandle, v => { if (S.me && v && v.a === 'kick' && v.until > pnow()) bitLog('kick', 'por ' + Math.max(1, Math.ceil((v.until - pnow()) / 60000)) + ' min', true); });
+}
+let BIT_MUTE = 0, BIT_HIDE = 0;
+setInterval(() => { if (!S.me || typeof Chat === 'undefined') return; const u = Chat.muteUntil || 0; if (u > Date.now() && u !== BIT_MUTE && !S.bitAuto) { BIT_MUTE = u; bitLog('mute', 'hasta las ' + hhmm(u), true); } }, 5000);
+document.addEventListener('visibilitychange', () => {
+  if (!S.me || S.bitIn !== S.me.id) return;
+  if (document.visibilityState === 'hidden') { BIT_HIDE = Date.now(); const ev = bitEnEval(); if (ev) bitLog('tabEval', ev, true); else bitLog('hide', ''); }
+  else if (BIT_HIDE) { const sg = Math.round((Date.now() - BIT_HIDE) / 1000); BIT_HIDE = 0; bitLog('show', 'estuvo fuera ' + (sg >= 60 ? Math.round(sg / 60) + ' min' : sg + ' s')); }
+}, true);
+window.addEventListener('pagehide', () => { if (S.me && S.bitIn === S.me.id) { const me = S.me; me.bit = me.bit || []; me.bit.push([Date.now(), 'out', 'cerró la pestaña o el navegador', S.bitSid || 0]); } }, true);
+
+/* ---------- panel docente: bitácora ---------- */
+const BT = { dias: 1, g: '', s: '', q: '', solo: false, sel: null };
+const bitFecha = t => new Date(t).toLocaleDateString('es-PE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const bitDur = ms => { const m = Math.round(ms / 60000); return m < 1 ? 'menos de 1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+async function bitData(force) {
+  if (force) Store._allc = null;
+  let students = []; try { students = await Store.allStudents(); } catch (e) { console.warn(e); }
+  let chat = {}, alerts = {}, reports = {};
+  if (Live.on) { try { [chat, alerts, reports] = await Promise.all([Live.get('chat'), Live.get('alerts'), Live.get('reports')]); } catch (e) { console.warn('Sin acceso al chat para la bitácora', e); } }
+  BT.data = { students, chat: chat || {}, alerts: alerts || {}, reports: reports || {}, at: Date.now() };
+}
+/* reúne todos los eventos de un estudiante en el periodo */
+function bitEventos(st, desde) {
+  const D = BT.data, out = (st.bit || []).filter(x => x[0] >= desde).map(x => ({ t: x[0], e: x[1], d: x[2], sid: x[3] }));
+  const repBy = {}; Object.values(D.reports || {}).forEach(r => { if (r && r.ch) (repBy[r.ch + '/' + r.mid] = repBy[r.ch + '/' + r.mid] || []).push(r); });
+  Object.entries(D.chat || {}).forEach(([ch, msgs]) => Object.entries(msgs || {}).forEach(([k, m]) => {
+    if (!m || m.i !== st.id || (m.t || 0) < desde) return;
+    out.push({ t: m.t, e: 'chat', d: monChName(ch) + ': «' + m.x + '»' });
+    const rs = repBy[ch + '/' + k] || []; if (rs.length || m.rp) out.push({ t: (rs[0] && rs[0].t) || m.t + 1, e: 'rep', d: '«' + m.x + '» · ' + (rs.length ? 'por ' + rs.map(r => r.b).join(', ') : m.rp + ' reporte(s)') });
+  }));
+  /* alertas del filtro que no quedaron en su bitácora (por ejemplo, versiones antiguas del juego) */
+  const yaBlk = out.filter(x => x.e === 'blk' || x.e === 'riesgo').map(x => x.t);
+  Object.values(D.alerts || {}).forEach(a => { if (a && a.i === st.id && a.t >= desde && a.tipo !== 'ayuda' && !yaBlk.some(t => Math.abs(t - a.t) < 5000)) out.push({ t: a.t, e: a.tipo === 'riesgo' ? 'riesgo' : 'alerta', d: (a.tipo === 'riesgo' ? '' : (BIT_TIPO[a.tipo] || a.tipo) + ': ') + '«' + a.x + '»' }); });
+  return out.sort((a, b) => a.t - b.t);
+}
+function bitResumen(st, ev) {
+  const ses = []; let cur = null;
+  ev.forEach(x => {
+    if (!cur || x.e === 'in' || x.e === 'nuevo' || (x.sid && cur.sid && x.sid !== cur.sid) || x.t - cur.fin > 30 * 60000) { cur = { ini: x.t, fin: x.t, sid: x.sid, ev: [], salio: false }; ses.push(cur); }
+    if (!cur.sid && x.sid) cur.sid = x.sid;
+    cur.ev.push(x); cur.fin = Math.max(cur.fin, x.t); if (x.e === 'out') cur.salio = true;
+  });
+  const faltas = ev.filter(x => BIT_FALTA.has(x.e)), alertas = ev.filter(x => BIT_ALERTA.has(x.e));
+  const tiempo = ses.reduce((a, s) => a + (s.fin - s.ini), 0);
+  return { ses, faltas, alertas, tiempo, ultimo: ev.length ? ev[ev.length - 1].t : 0 };
+}
+async function tBitacora(force) {
+  const box = $('#tBody'); if (!box) return;
+  if (!BT.data || force) { box.innerHTML = '<p class="mute">Cargando la actividad de los estudiantes…</p>'; await bitData(force); if (T.tab !== 'bitacora' || !$('#tBody')) return; }
+  if (BT.sel) { bitDetalle(BT.sel); return; }
+  const desde = Date.now() - BT.dias * 86400000 + (BT.dias === 1 ? 0 : 0), dia0 = BT.dias === 1 ? new Date().setHours(0, 0, 0, 0) : desde, q = norm(BT.q);
+  const rows = BT.data.students.filter(s => aulaOk(s.grado, s.seccion) && (!BT.g || String(s.grado) === BT.g) && (!BT.s || s.seccion === BT.s) && (!q || norm(s.apellidos + ' ' + s.nombres).includes(q)))
+    .map(s => { const ev = bitEventos(s, dia0); return { s, ev, r: bitResumen(s, ev) }; })
+    .filter(x => x.ev.length && (!BT.solo || x.r.faltas.length || x.r.alertas.length))
+    .sort((a, b) => (b.r.alertas.length - a.r.alertas.length) || (b.r.faltas.length - a.r.faltas.length) || (b.r.ultimo - a.r.ultimo));
+  const faltasTodas = rows.flatMap(x => x.r.faltas.map(f => Object.assign({ st: x.s }, f))).sort((a, b) => b.t - a.t).slice(0, 12);
+  const alertasTodas = rows.flatMap(x => x.r.alertas.map(f => Object.assign({ st: x.s }, f))).sort((a, b) => b.t - a.t);
+  const tFaltas = rows.reduce((a, x) => a + x.r.faltas.length, 0);
+  const evRow = f => `<div class="rcard" style="grid-template-columns:1fr auto;background:${BIT_ALERTA.has(f.e) ? '#ffe1e1' : '#fff3c4'}"><div><p>${BIT_EV[f.e][0]} ${esc(f.st.apellidos)}, ${esc(f.st.nombres)} <span class="mute">${f.st.grado}° ${esc(f.st.seccion)} · ${bitFecha(f.t)} ${hhmm(f.t)}</span></p><div class="mute">${esc(BIT_EV[f.e][1])}${f.d ? ' · ' + esc(f.d) : ''}</div></div><button class="btn sm" data-m="bitVer" data-id="${esc(f.st.id)}">Ver bitácora</button></div>`;
+  box.innerHTML = `<div class="panel" style="padding:12px;display:grid;gap:10px;margin-bottom:12px"><div class="row" style="align-items:end">
+      <div><label for="btD">Periodo</label><select id="btD"><option value="1">Hoy</option><option value="2">Ayer y hoy</option><option value="7">Últimos 7 días</option></select></div>
+      <div><label for="btG">Grado</label><select id="btG"><option value="">Todos</option>${gradosPerm().map(g => `<option value="${g}">${g}°</option>`).join('')}</select></div>
+      <div><label for="btS">Sección</label><select id="btS"><option value="">Todas</option>${seccsPerm().map(s => `<option>${s}</option>`).join('')}</select></div>
+      <div style="flex:2 1 200px"><label for="btQ">Buscar estudiante</label><input id="btQ" placeholder="Apellidos o nombres"></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="btSolo" style="width:auto"> Solo con posibles faltas o alertas</label><button class="btn sm" data-m="bitRef">↻ Actualizar</button><span class="mute">Lectura: ${hhmm(BT.data.at)}. Las acciones en el juego llegan con unos 2 minutos de retraso; el chat y las alertas llegan al instante.</span></div></div>
+    <div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${rows.length}</b>estudiantes con actividad</div><div class="kpi"><b>${rows.reduce((a, x) => a + x.r.ses.length, 0)}</b>ingresos</div><div class="kpi" style="${tFaltas ? 'background:#fff3c4' : ''}"><b>${tFaltas}</b>posibles faltas</div><div class="kpi" style="${alertasTodas.length ? 'background:#ffe1e1' : ''}"><b>${alertasTodas.length}</b>alertas de bienestar</div></div>
+    ${alertasTodas.length ? `<div class="panel" style="padding:12px;display:grid;gap:8px;margin-bottom:12px;background:#fff7f7"><b>💙 Alertas de bienestar: conversa hoy con estos estudiantes y avisa al tutor o al psicólogo</b>${alertasTodas.map(evRow).join('')}</div>` : ''}
+    ${faltasTodas.length ? `<div class="panel" style="padding:12px;display:grid;gap:8px;margin-bottom:12px"><b>⚠️ Posibles faltas recientes</b><span class="mute">Son señales para conversar con el estudiante y escuchar su versión antes de decidir cualquier medida.</span>${faltasTodas.map(evRow).join('')}</div>` : ''}
+    <div class="tbl" style="max-height:none"><table><thead><tr><th>Estudiante</th><th>Aula</th><th>Ingresos</th><th>Tiempo en el juego</th><th>Última actividad</th><th>Señales</th><th></th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.s.apellidos)}, ${esc(x.s.nombres)}</td><td>${x.s.grado}° ${esc(x.s.seccion)}</td><td>${x.r.ses.length}</td><td>${bitDur(x.r.tiempo)}</td><td>${bitFecha(x.r.ultimo)} ${hhmm(x.r.ultimo)}</td><td>${x.r.alertas.length ? '<span class="tag" style="background:#ffd6d6">💙 ' + x.r.alertas.length + '</span>' : ''}${x.r.faltas.length ? '<span class="tag" style="background:#fff3c4">⚠️ ' + x.r.faltas.length + '</span>' : ''}${!x.r.alertas.length && !x.r.faltas.length ? '<span class="mute">—</span>' : ''}</td><td><button class="btn sm" data-m="bitVer" data-id="${esc(x.s.id)}">Ver bitácora</button></td></tr>`).join('') || '<tr><td colspan="7" class="mute">No hay actividad con estos filtros.</td></tr>'}</tbody></table></div>`;
+  $('#btD').value = String(BT.dias); $('#btG').value = BT.g; $('#btS').value = BT.s; $('#btQ').value = BT.q; $('#btSolo').checked = BT.solo;
+  const upd = () => { BT.dias = +$('#btD').value; BT.g = $('#btG').value; BT.s = $('#btS').value; BT.q = $('#btQ').value; BT.solo = $('#btSolo').checked; const p = $('#btQ').selectionStart; tBitacora(); const i = $('#btQ'); if (i && document.activeElement !== i && BT.q) { i.focus(); try { i.setSelectionRange(p, p); } catch (e) {} } };
+  ['#btD', '#btG', '#btS', '#btSolo'].forEach(id => $(id).addEventListener('change', upd));
+  $('#btQ').addEventListener('input', () => { clearTimeout(BT.qT); BT.qT = setTimeout(upd, 350); });
+}
+function bitTimelineHtml(st, r, print) {
+  return r.ses.slice().reverse().map((s, i) => {
+    const ev = s.ev.map(x => { const f = BIT_FALTA.has(x.e), a = BIT_ALERTA.has(x.e), L = BIT_EV[x.e] || ['•', x.e];
+      return print ? `<tr><td>${hhmm(x.t)}</td><td>${f ? '⚠️ ' : a ? '💙 ' : ''}${esc(L[1])}</td><td>${esc(x.d || '')}</td></tr>`
+        : `<div class="btev ${f ? 'f' : a ? 'a' : ''}"><span class="btt">${hhmm(x.t)}</span><span class="bte">${L[0]}</span><div><b>${esc(L[1])}</b>${x.d ? `<div class="mute">${esc(x.d)}</div>` : ''}</div></div>`; }).join('');
+    const head = `${bitFecha(s.ini)} · ${hhmm(s.ini)} → ${s.salio ? hhmm(s.fin) : hhmm(s.fin) + ' (última acción registrada)'} · ${bitDur(s.fin - s.ini)}`;
+    return print ? `<h2>Ingreso ${r.ses.length - i}: ${esc(head)}</h2><table><thead><tr><th>Hora</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>${ev}</tbody></table>`
+      : `<div class="panel" style="padding:10px 12px;display:grid;gap:6px"><b>🕒 Ingreso ${r.ses.length - i} · ${esc(head)}</b><div class="btline">${ev}</div></div>`;
+  }).join('');
+}
+function bitDetalle(id) {
+  const st = (BT.data.students || []).find(s => s.id === id); if (!st) { BT.sel = null; tBitacora(); return; }
+  const desde = BT.dias === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - BT.dias * 86400000, ev = bitEventos(st, desde), r = bitResumen(st, ev);
+  $('#tBody').innerHTML = `<div class="row" style="align-items:center;margin-bottom:10px"><div style="flex:0 0 auto"><button class="btn sm alt" data-m="bitBack">← Todos los estudiantes</button></div><h3 style="font-size:22px;flex:3 1 260px">${esc(st.apellidos)}, ${esc(st.nombres)} · ${st.grado}° ${esc(st.seccion)}</h3><div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sm" data-m="bitRef">↻ Actualizar</button><button class="btn sm mint" data-m="bitPrint" data-id="${esc(st.id)}">📄 Imprimir / PDF</button></div></div>
+    <div class="kpis" style="margin-bottom:10px"><div class="kpi"><b>${r.ses.length}</b>ingresos</div><div class="kpi"><b>${bitDur(r.tiempo)}</b>en el juego</div><div class="kpi" style="${r.faltas.length ? 'background:#fff3c4' : ''}"><b>${r.faltas.length}</b>posibles faltas</div><div class="kpi" style="${r.alertas.length ? 'background:#ffe1e1' : ''}"><b>${r.alertas.length}</b>alertas de bienestar</div></div>
+    <div class="say" style="margin-bottom:10px">Periodo: ${BT.dias === 1 ? 'hoy' : 'últimos ' + BT.dias + ' días'}. Los ingresos más recientes están arriba y, dentro de cada uno, las acciones van en orden. Las filas <span class="tag" style="background:#fff3c4">amarillas</span> son posibles faltas y las <span class="tag" style="background:#ffd6d6">rojas</span>, alertas de bienestar. Antes de decidir una medida, escucha la versión del estudiante.</div>
+    <div style="display:grid;gap:10px">${bitTimelineHtml(st, r, false) || '<p class="mute">Sin actividad en este periodo.</p>'}</div>`;
+}
+function bitPrint(id) {
+  const st = (BT.data.students || []).find(s => s.id === id); if (!st) return;
+  const desde = BT.dias === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - BT.dias * 86400000, ev = bitEventos(st, desde), r = bitResumen(st, ev);
+  $('#printArea').innerHTML = `<h1>Bitácora de actividad en MundoSaber</h1><p>${esc(CONFIG.colegio)}<br><b>Estudiante:</b> ${esc(st.apellidos)}, ${esc(st.nombres)} · <b>Aula:</b> ${st.grado}° ${esc(st.seccion)}<br><b>Periodo:</b> ${BT.dias === 1 ? 'hoy' : 'últimos ' + BT.dias + ' días'} · <b>Impreso:</b> ${new Date().toLocaleString('es-PE')}<br><b>Ingresos:</b> ${r.ses.length} · <b>Tiempo:</b> ${bitDur(r.tiempo)} · <b>Posibles faltas:</b> ${r.faltas.length} · <b>Alertas de bienestar:</b> ${r.alertas.length}</p>${bitTimelineHtml(st, r, true)}<p style="margin-top:14px;font-size:11px">Registro generado automáticamente por el juego. Las posibles faltas son indicios que deben conversarse con el estudiante, quien tiene derecho a dar su versión antes de que se decida una medida.</p>`;
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done); setTimeout(() => window.print(), 100);
+}
+$('#modalCard').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b || !b.dataset.m.startsWith('bit')) return;
+  const d = b.dataset;
+  if (d.m === 'bitRef') tBitacora(true);
+  else if (d.m === 'bitVer') { BT.sel = d.id; tBitacora(); $('#modalCard').scrollTop = 0; }
+  else if (d.m === 'bitBack') { BT.sel = null; tBitacora(); }
+  else if (d.m === 'bitPrint') bitPrint(d.id);
+});
+
+/* =====================================================================
+   MASCOTAS
+   · Se compran con monedas, se alimentan, se juega con ellas y se bañan.
+   · Crecen (bebé → joven → adulta) con los cuidados y cuando el estudiante
+     acierta retos con su mascota de compañera.
+   · El hambre y la felicidad bajan con el tiempo real. Nunca mueren: si
+     nadie las cuida, se ponen tristes y dejan de crecer.
+   · La mascota elegida acompaña al estudiante por el mundo.
+   ===================================================================== */
+const PETS = [
+  { id: 'cuy', n: 'Cuy', e: '🐹', c: 40, d: 'Pequeño, curioso y muy peruano.' },
+  { id: 'perro', n: 'Perrito', e: '🐶', c: 60, d: 'Fiel y juguetón.' },
+  { id: 'gato', n: 'Gatito', e: '🐱', c: 60, d: 'Tranquilo y cariñoso.' },
+  { id: 'conejo', n: 'Conejo', e: '🐰', c: 70, d: 'Salta de alegría cuando aprendes.' },
+  { id: 'tortuga', n: 'Tortuga', e: '🐢', c: 80, d: 'Lenta pero constante, como un buen estudiante.' },
+  { id: 'loro', n: 'Loro', e: '🦜', c: 100, d: 'Repite todo lo que aprendes.' },
+  { id: 'llama', n: 'Llama', e: '🦙', c: 120, d: 'Orgullo andino.' },
+  { id: 'panda', n: 'Panda', e: '🐼', c: 150, d: 'Le encanta comer.' },
+  { id: 'zorro', n: 'Zorro', e: '🦊', c: 150, d: 'Astuto y veloz.' },
+  { id: 'pinguino', n: 'Pingüino', e: '🐧', c: 180, d: 'Viene de las costas del sur.' },
+  { id: 'unicornio', n: 'Unicornio', e: '🦄', c: 250, d: 'Mágico y poco común.' },
+  { id: 'dragon', n: 'Dragón', e: '🐉', c: 300, d: 'La mascota más difícil de conseguir.' }
+];
+const PET_BY = Object.fromEntries(PETS.map(p => [p.id, p]));
+const PET_FOOD = [
+  { id: 'snack', n: 'Galletita', e: '🍪', c: 3, lle: 20, fel: 0 },
+  { id: 'fruta', n: 'Fruta', e: '🍎', c: 6, lle: 35, fel: 5 },
+  { id: 'banquete', n: 'Banquete', e: '🍲', c: 15, lle: 80, fel: 15 }
+];
+const PET_STAGE = [[0, 'Bebé', 0.8], [60, 'Joven', 1.15], [200, 'Adulta', 1.5]];
+const PET_MAX = 6, PET_ANS_DIA = 40;
+const petStage = p => { let s = PET_STAGE[0]; PET_STAGE.forEach(x => { if (p.xp >= x[0]) s = x; }); return s; };
+const petNext = p => (PET_STAGE.find(x => x[0] > p.xp) || null);
+const petNivel = p => 1 + Math.floor(p.xp / 50);
+function petData() { const me = S.me; me.pets = me.pets || { list: [], act: -1 }; return me.pets; }
+function petNow(p) {   // aplica el paso del tiempo: baja la llenura y la felicidad
+  const now = Date.now(), h = Math.max(0, (now - (p.t || now)) / 3600000);
+  if (h > 0) { p.lle = Math.max(0, (p.lle ?? 80) - 6 * h); p.fel = Math.max(0, (p.fel ?? 80) - 4 * h - (p.lle < 25 ? 3 * h : 0)); p.t = now; }
+  return p;
+}
+const petAct = () => { if (!S.me) return null; const d = petData(); return d.list[d.act] ? petNow(d.list[d.act]) : null; };
+function petMood(p) {
+  if (p.lle < 25) return ['😢', 'Tiene mucha hambre'];
+  if (p.fel < 25) return ['😔', 'Está triste y aburrida'];
+  if (p.lle < 50) return ['😐', 'Le gustaría comer algo'];
+  if (p.fel < 50) return ['🙂', 'Quiere jugar contigo'];
+  return ['😄', '¡Está muy feliz!'];
+}
+const petHappy = p => p.lle >= 50 && p.fel >= 50;
+function petGainXp(p, n, why) {
+  const st0 = petStage(p)[1]; p.xp = (p.xp || 0) + n; const st1 = petStage(p)[1];
+  if (st1 !== st0) { toast('🎉 ¡' + p.nombre + ' creció! Ahora es ' + st1.toLowerCase() + '.'); petSpriteSync(true); if (typeof bitLog === 'function') bitLog('petGrow', p.nombre + ' ahora es ' + st1.toLowerCase()); }
+}
+/* ---------- la mascota acompaña al jugador ---------- */
+let petSpr = null, petSprKey = '';
+function petSpriteSync(force) {
+  const p = (S.me && S.mode !== 'menu') ? petAct() : null, key = p ? p.tipo + '|' + petStage(p)[1] + '|' + (p.paseo === false ? 0 : 1) : '';
+  if (key === petSprKey && !force) return; petSprKey = key;
+  if (petSpr) { scene.remove(petSpr); try { petSpr.material.map.dispose(); petSpr.material.dispose(); } catch (e) {} petSpr = null; }
+  if (!p || p.paseo === false) return;
+  petSpr = emojiSprite(PET_BY[p.tipo].e); const sc = petStage(p)[2] * 1.1; petSpr.scale.set(sc, sc, 1); petSpr.userData.sc = sc; scene.add(petSpr);
+  if (player) petSpr.position.set(player.position.x + 1.5, sc / 2, player.position.z + 1.5);
+}
+(function petLoop() {
+  requestAnimationFrame(petLoop);
+  if (!petSpr || !player) return;
+  petSpr.visible = S.mode === 'play';
+  if (!petSpr.visible) return;
+  const t = performance.now() / 1000, yaw = player.rotation.y, side = 1.3, back = -1.6;
+  const tx = player.position.x + Math.sin(yaw) * back + Math.cos(yaw) * side, tz = player.position.z + Math.cos(yaw) * back - Math.sin(yaw) * side;
+  petSpr.position.x += (tx - petSpr.position.x) * 0.08; petSpr.position.z += (tz - petSpr.position.z) * 0.08;
+  petSpr.position.y = player.position.y + petSpr.userData.sc / 2 + 0.1 + Math.abs(Math.sin(t * 5)) * 0.18;
+})();
+setInterval(() => { try { petSpriteSync(false); } catch (e) {} }, 1500);
+
+/* ---------- ventana de mascotas ---------- */
+function openPets(tab) {
+  if (!S.me) return; const d = petData(), me = S.me; d.list.forEach(petNow);
+  const p = d.list[d.act];
+  if (tab === 'tienda' || !p) { petShop(); return; }
+  const pet = PET_BY[p.tipo], st = petStage(p), nx = petNext(p), mood = petMood(p), hoy = todayKey();
+  const bar = (v, c) => `<div class="bar" style="--c:${c}"><i style="width:${Math.round(v)}%"></i></div>`;
+  const regalo = petHappy(p) && p.reg !== hoy;
+  const playCd = Math.max(0, Math.ceil(((p.jug || 0) + 15 * 60000 - Date.now()) / 60000));
+  openModal(`${mhead('🐾', 'Mis mascotas')}<div class="mbody">
+    <div class="petcard"><div class="petbig" style="font-size:${Math.round(60 * st[2])}px">${pet.e}</div><div style="min-width:0;display:grid;gap:6px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="font-size:26px">${esc(p.nombre)}</h3><span class="tag">${esc(pet.n)} · ${st[1]} · Nv ${petNivel(p)}</span><button class="btn sm alt" data-pt="ren">✏️ Nombre</button></div>
+      <div class="say" style="padding:6px 10px">${mood[0]} ${mood[1]}</div>
+      <div><b>🍖 Llenura</b> <span class="mute">${Math.round(p.lle)}%</span>${bar(p.lle, '#f59e0b')}</div>
+      <div><b>💛 Felicidad</b> <span class="mute">${Math.round(p.fel)}%</span>${bar(p.fel, '#ec4899')}</div>
+      <div><b>⭐ Crecimiento</b> <span class="mute">${nx ? (p.xp) + ' / ' + nx[0] + ' para ser ' + nx[1].toLowerCase() : p.xp + ' puntos · ¡ya es adulta!'}</span>${bar(nx ? p.xp / nx[0] * 100 : 100, '#22c55e')}</div>
+    </div></div>
+    <div><h3 style="font-size:20px;margin-bottom:6px">Darle de comer <span class="mute">· tienes 🪙 ${me.coins}</span></h3><div class="petacts">${PET_FOOD.map(f => `<button class="item" data-pt="feed" data-v="${f.id}" ${me.coins < f.c || p.lle >= 98 ? 'disabled style="opacity:.5"' : ''}><span class="em">${f.e}</span>${f.n}<span class="mute">🪙 ${f.c} · +${f.lle} llenura${f.fel ? ' · +' + f.fel + ' 💛' : ''}</span></button>`).join('')}</div></div>
+    <div><h3 style="font-size:20px;margin-bottom:6px">Cuidarla</h3><div class="petacts">
+      <button class="item" data-pt="play" ${playCd || p.lle < 10 ? 'disabled style="opacity:.5"' : ''}><span class="em">⚽</span>Jugar<span class="mute">${playCd ? 'en ' + playCd + ' min' : p.lle < 10 ? 'tiene hambre' : 'gratis · +20 💛'}</span></button>
+      <button class="item" data-pt="bath" ${me.coins < 2 ? 'disabled style="opacity:.5"' : ''}><span class="em">🛁</span>Bañar<span class="mute">🪙 2 · +12 💛</span></button>
+      <button class="item" data-pt="walk"><span class="em">${p.paseo === false ? '🏠' : '🚶'}</span>${p.paseo === false ? 'Sacar a pasear' : 'Dejar en casa'}<span class="mute">${p.paseo === false ? 'te acompañará' : 'te acompaña ahora'}</span></button>
+      ${regalo ? '<button class="item" data-pt="gift" style="background:var(--sun)"><span class="em">🎁</span>Regalo del día<span class="mute">por tenerla feliz</span></button>' : ''}
+    </div></div>
+    <div class="say">💡 Tu mascota crece cuando la cuidas y también <b>cuando aciertas retos</b> mientras te acompaña. Si está feliz, cada día te da un regalo.</div>
+    ${d.list.length > 1 ? `<div><h3 style="font-size:20px;margin-bottom:6px">Tus mascotas</h3><div class="petacts">${d.list.map((q, i) => { petNow(q); return `<button class="item ${i === d.act ? 'on' : ''}" data-pt="sel" data-v="${i}"><span class="em">${PET_BY[q.tipo].e}</span>${esc(q.nombre)}<span class="mute">${petStage(q)[1]} · ${petMood(q)[0]}</span></button>`; }).join('')}</div></div>` : ''}
+    <div class="row"><button class="btn" data-pt="shop">🛒 Tienda de mascotas</button><button class="btn mint" data-m="close">Seguir jugando</button></div></div>`, { color: '#ffd9a8' });
+}
+function petShop() {
+  const d = petData(), me = S.me, own = new Set(d.list.map(p => p.tipo));
+  openModal(`${mhead('🛒', 'Tienda de mascotas')}<div class="mbody">
+    <div class="say">Elige una mascota y cuídala: dale de comer, juega con ella y báñala. Crecerá contigo mientras aprendes. Tienes <b>🪙 ${me.coins}</b> monedas.${d.list.length >= PET_MAX ? ' Ya tienes el máximo de ' + PET_MAX + ' mascotas.' : ''}</div>
+    <div class="petshop">${PETS.map(p => { const has = own.has(p.id), can = !has && me.coins >= p.c && d.list.length < PET_MAX; return `<div class="item ${has ? 'on' : ''}" style="gap:6px"><span class="em" style="font-size:44px">${p.e}</span><b style="font-size:16px">${p.n}</b><span class="mute" style="font-size:12px;line-height:1.2">${p.d}</span>${has ? '<span class="tag">✅ Ya es tuya</span>' : `<button class="btn sm ${can ? 'sun' : 'alt'}" data-pt="buy" data-v="${p.id}" ${can ? '' : 'disabled'}>🪙 ${p.c}</button>`}</div>`; }).join('')}</div>
+    <p class="mute" style="margin:0">Gana monedas resolviendo retos, practicando y venciendo jefes.</p>
+    <div class="row">${d.list.length ? '<button class="btn mint" data-pt="home">🐾 Volver a mis mascotas</button>' : ''}<button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffd9a8' });
+}
+$('#modalCard').addEventListener('click', e => {
+  const b = e.target.closest('[data-pt]'); if (!b || b.disabled || !S.me) return;
+  const d = petData(), me = S.me, v = b.dataset.v, p = d.list[d.act];
+  const save = () => { persist(true); updateHUD(); };
+  switch (b.dataset.pt) {
+    case 'shop': petShop(); break;
+    case 'home': openPets(); break;
+    case 'buy': {
+      const pet = PET_BY[v]; if (!pet || me.coins < pet.c || d.list.length >= PET_MAX || d.list.some(q => q.tipo === v)) return;
+      let nombre = (prompt('¿Cómo se llamará tu ' + pet.n.toLowerCase() + '?', pet.n) || pet.n).trim().slice(0, 16);
+      if (typeof Filtro !== 'undefined' && !Filtro.check(nombre).ok) { toast('Elige un nombre respetuoso.'); nombre = pet.n; }
+      me.coins -= pet.c; d.list.push({ tipo: v, nombre, xp: 0, lle: 80, fel: 80, t: Date.now(), born: Date.now() }); d.act = d.list.length - 1;
+      if (typeof bitLog === 'function') bitLog('petBuy', pet.e + ' ' + pet.n + ' «' + nombre + '» por ' + pet.c + ' monedas');
+      save(); petSpriteSync(true); beep(true); toast('🐾 ¡Bienvenido, ' + nombre + '!'); openPets(); break;
+    }
+    case 'feed': {
+      const f = PET_FOOD.find(x => x.id === v); if (!p || !f || me.coins < f.c) return; petNow(p);
+      const hambre = p.lle < 90; me.coins -= f.c; p.lle = Math.min(100, p.lle + f.lle); p.fel = Math.min(100, p.fel + f.fel);
+      if (hambre) petGainXp(p, 5 + Math.round(f.c / 3));
+      if (typeof bitLog === 'function') bitLog('petFeed', p.nombre + ' · ' + f.e + ' ' + f.n);
+      save(); beep(true); toast(f.e + ' ¡' + p.nombre + ' comió con gusto!'); openPets(); break;
+    }
+    case 'play': { if (!p) return; petNow(p); p.jug = Date.now(); p.fel = Math.min(100, p.fel + 20); p.lle = Math.max(0, p.lle - 8); petGainXp(p, 4); save(); toast('⚽ ¡Jugaste con ' + p.nombre + '!'); openPets(); break; }
+    case 'bath': { if (!p || me.coins < 2) return; petNow(p); me.coins -= 2; p.fel = Math.min(100, p.fel + 12); petGainXp(p, 3); save(); toast('🛁 ' + p.nombre + ' quedó limpiecito.'); openPets(); break; }
+    case 'walk': { if (!p) return; p.paseo = p.paseo === false; save(); petSpriteSync(true); openPets(); break; }
+    case 'gift': { if (!p || !petHappy(p) || p.reg === todayKey()) return; p.reg = todayKey(); me.coins += 5; save(); toast('🎁 ' + p.nombre + ' te regaló 5 monedas.'); openPets(); break; }
+    case 'sel': { d.act = +v; save(); petSpriteSync(true); openPets(); break; }
+    case 'ren': { if (!p) return; const n = (prompt('Nuevo nombre para tu mascota:', p.nombre) || '').trim().slice(0, 16); if (!n) return; if (typeof Filtro !== 'undefined' && !Filtro.check(n).ok) { toast('Elige un nombre respetuoso.'); return; } p.nombre = n; save(); openPets(); break; }
+  }
+});
+/* la mascota gana crecimiento cuando el estudiante acierta un reto */
+answer = (fn => function (val) {
+  const s = S.session, n0 = s ? s.res.length : 0; const r = fn.apply(this, arguments);
+  try { if (s && s.res.length > n0 && s.res[s.res.length - 1]) { const p = petAct(); if (p && p.paseo !== false) { const hoy = todayKey(); if (p.ansD !== hoy) { p.ansD = hoy; p.ansN = 0; } if (p.ansN < PET_ANS_DIA) { p.ansN++; petGainXp(p, 1); } } } } catch (e) { console.warn(e); }
+  return r;
+})(answer);
+/* botón en el HUD */
+{
+  const tools = $('#hudTools'), ref = tools.querySelector('[data-act="ciudad"]'), b = document.createElement('button');
+  b.className = 'btn sm'; b.dataset.act = 'mascota'; b.textContent = '🐾 Mascota'; tools.insertBefore(b, ref);
+  tools.addEventListener('click', e => { const x = e.target.closest('[data-act="mascota"]'); if (x && S.me) openPets(); });
+}
+enterPlay = (fn => function () { const r = fn.apply(this, arguments); try { petSpriteSync(true); } catch (e) {} return r; })(enterPlay);
+logout = (fn => function () { const r = fn.apply(this, arguments); try { petSprKey = 'x'; petSpriteSync(true); } catch (e) {} return r; })(logout);
+Object.assign(BIT_EV, { petBuy: ['🐾', 'Compró una mascota'], petFeed: ['🍎', 'Alimentó a su mascota'], petGrow: ['🎉', 'Su mascota creció'] });
+
+
+/* =====================================================================
+   CALIFICACIONES AD · A · B · C (panel docente)
+   Escala: AD 90-100 % · A 70-89 % · B 55-69 % · C 0-54 % de logro
+   (equivale a 18-20, 14-17, 11-13 y 0-10 en la escala vigesimal).
+   Fuentes: aciertos a la primera en los retos, evaluación de salida o
+   ambas combinadas. Se descarga en Excel (.xlsx) o CSV.
+   ===================================================================== */
+const NT = { g: '', s: '', bim: 0, fuente: 'comb', min: 5 };
+const ntNivel = p => p == null ? '' : p >= 90 ? 'AD' : p >= 70 ? 'A' : p >= 55 ? 'B' : 'C';
+const NT_COL = { AD: '#16a34a', A: '#2563eb', B: '#d97706', C: '#dc2626' };
+const NT_FUENTE = { comb: 'Combinado: 60 % evaluación de salida + 40 % retos (si no rindió la salida, solo retos)', prac: 'Solo retos del juego (aciertos a la primera)', sal: 'Solo evaluación de salida' };
+/* tema → bimestre y tema → competencia, a partir de los retos */
+function ntMapas() {
+  const bim = {}, comp = {}, cnt = {};
+  S.retos.forEach(r => { const k = r.area + '|' + r.tema; if (!(k in bim)) bim[k] = r.bimestre || 1; if (r.competencia) { const c = cnt[k] = cnt[k] || {}; c[r.competencia] = (c[r.competencia] || 0) + 1; } });
+  Object.entries(cnt).forEach(([k, c]) => { comp[k] = Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; });
+  return { bim, comp };
+}
+function ntAlumno(st, M) {
+  const area = {}, comp = {};
+  Object.entries(st.stats || {}).forEach(([k, v]) => {
+    if (!v || !v.t) return; if (NT.bim && (M.bim[k] || 1) !== NT.bim) return;
+    const a = k.split('|')[0], x = area[a] = area[a] || { c: 0, t: 0 }; x.c += v.c; x.t += v.t;
+    const cp = M.comp[k]; if (cp) { const y = comp[cp] = comp[cp] || { c: 0, t: 0 }; y.c += v.c; y.t += v.t; }
+  });
+  const sal = (st.evals || {}).salida || {}, out = { area: {}, comp: {} };
+  AREAS.forEach(a => {
+    const pr = area[a.id] && area[a.id].t >= NT.min ? area[a.id].c / area[a.id].t * 100 : null, sv = sal[a.id] && sal[a.id].t ? sal[a.id].c / sal[a.id].t * 100 : null;
+    let p = null; if (NT.fuente === 'prac') p = pr; else if (NT.fuente === 'sal') p = sv; else p = sv != null && pr != null ? sv * 0.6 + pr * 0.4 : (pr != null ? pr : sv);
+    out.area[a.id] = { p: p == null ? null : Math.round(p), n: area[a.id] ? area[a.id].t : 0, pr: pr == null ? null : Math.round(pr), sv: sv == null ? null : Math.round(sv) };
+  });
+  Object.entries(comp).forEach(([cp, v]) => { out.comp[cp] = { p: v.t >= NT.min ? Math.round(v.c / v.t * 100) : null, n: v.t }; });
+  out.ses = {}; Object.values(SESIONES).forEach(X => { const ds = st.ses && st.ses[X.id] && st.ses[X.id].sal; if (ds) out.ses[X.id] = { nota: ds.nota, nivel: ds.nivel }; });
+  return out;
+}
+async function ntDatos(force) {
+  if (force) Store._allc = null;
+  let all = []; try { all = await Store.allStudents(); } catch (e) { console.warn(e); }
+  const M = ntMapas();
+  const list = all.filter(s => aulaOk(s.grado, s.seccion) && (!NT.g || String(s.grado) === NT.g) && (!NT.s || s.seccion === NT.s))
+    .sort((a, b) => (a.grado - b.grado) || String(a.seccion).localeCompare(b.seccion) || a.apellidos.localeCompare(b.apellidos) || a.nombres.localeCompare(b.nombres));
+  const rows = list.map(s => ({ s, r: ntAlumno(s, M) }));
+  const areas = AREAS.filter(a => areaOpen(a.id) && rows.some(x => x.r.area[a.id].p != null || x.r.area[a.id].n));
+  const comps = []; AREAS.forEach(a => (COMPETENCIAS[a.id] || []).forEach(([id, n]) => { if (rows.some(x => x.r.comp[id])) comps.push({ id, n, a }); }));
+  const ses = Object.values(SESIONES).filter(X => rows.some(x => x.r.ses[X.id]) || (X.grados ? rows.some(x => X.grados.includes(+x.s.grado)) : rows.length));
+  return { rows, areas: areas.length ? areas : AREAS_ON(), comps, ses };
+}
+async function tNotas(force) {
+  const box = $('#tBody'); if (!box) return; box.innerHTML = '<p class="mute">Calculando calificaciones…</p>';
+  const D = await ntDatos(force); if (T.tab !== 'notas' || !$('#tBody')) return; NT.last = D;
+  const cell = v => v && v.p != null ? `<span class="ntb" style="background:${NT_COL[ntNivel(v.p)]}" title="${v.p} % de logro${v.n ? ' · ' + v.n + ' respuestas' : ''}">${ntNivel(v.p)}</span>` : '<span class="mute" title="Sin evidencia suficiente">—</span>';
+  const cuenta = {}; ['AD', 'A', 'B', 'C'].forEach(n => { cuenta[n] = 0; }); D.rows.forEach(x => D.areas.forEach(a => { const l = ntNivel(x.r.area[a.id].p); if (l) cuenta[l]++; }));
+  box.innerHTML = `<div class="panel" style="padding:12px;display:grid;gap:10px;margin-bottom:12px"><div class="row" style="align-items:end">
+      <div><label for="ntG">Grado</label><select id="ntG"><option value="">Todos</option>${gradosPerm().map(g => `<option value="${g}">${g}°</option>`).join('')}</select></div>
+      <div><label for="ntS">Sección</label><select id="ntS"><option value="">Todas</option>${seccsPerm().map(s => `<option>${s}</option>`).join('')}</select></div>
+      <div><label for="ntB">Bimestre</label><select id="ntB"><option value="0">Todo el año</option>${[1, 2, 3, 4].map(b => `<option value="${b}">${ROMAN[b]} bimestre</option>`).join('')}</select></div>
+      <div style="flex:2 1 240px"><label for="ntF">Calcular con</label><select id="ntF">${Object.entries(NT_FUENTE).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
+      <div><label for="ntM">Mínimo de respuestas</label><select id="ntM">${[3, 5, 8, 10, 15].map(n => `<option value="${n}">${n}</option>`).join('')}</select></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm mint" data-m="ntXlsx">⬇️ Descargar Excel (.xlsx)</button><button class="btn sm" data-m="ntCsv">⬇️ Descargar CSV</button><button class="btn sm alt" data-m="ntRef">↻ Actualizar</button></div>
+      <p class="mute" style="margin:0">Escala: <b style="color:${NT_COL.AD}">AD</b> 90-100 % · <b style="color:${NT_COL.A}">A</b> 70-89 % · <b style="color:${NT_COL.B}">B</b> 55-69 % · <b style="color:${NT_COL.C}">C</b> 0-54 % de logro (equivale a 18-20, 14-17, 11-13 y 0-10). «—» = sin evidencia suficiente. ${NT.bim && NT.fuente !== 'prac' ? 'La evaluación de salida es de todo el año (no se separa por bimestre).' : ''} Úsalas como evidencia de apoyo: la calificación oficial la decides tú.</p></div>
+    <div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${D.rows.length}</b>estudiantes</div>${['AD', 'A', 'B', 'C'].map(n => `<div class="kpi"><b style="color:${NT_COL[n]}">${cuenta[n]}</b>calificaciones ${n}</div>`).join('')}</div>
+    <div class="tbl" style="max-height:60vh"><table><thead><tr><th>N.°</th><th>Estudiante</th><th>Aula</th>${D.areas.map(a => `<th title="${esc(a.nombre)}" style="text-align:center">${a.emoji}<br><span style="font-size:11px">${esc(a.nombre.length > 12 ? a.nombre.slice(0, 11) + '.' : a.nombre)}</span></th>`).join('')}${D.ses.map(X => `<th style="text-align:center">${X.e}<br><span style="font-size:11px">Sesión: ${esc(X.nombre.replace(/^sesión de /, ''))}</span></th>`).join('')}</tr></thead>
+    <tbody>${D.rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.s.apellidos)}, ${esc(x.s.nombres)}</td><td>${x.s.grado}° ${esc(x.s.seccion)}</td>${D.areas.map(a => `<td style="text-align:center">${cell(x.r.area[a.id])}</td>`).join('')}${D.ses.map(X => { const v = x.r.ses[X.id]; return `<td style="text-align:center">${v ? `<span class="ntb" style="background:${NT_COL[v.nivel]}" title="Nota ${v.nota}/20">${v.nivel}</span>` : '<span class="mute">—</span>'}</td>`; }).join('')}</tr>`).join('') || `<tr><td colspan="${D.areas.length + D.ses.length + 3}" class="mute">No hay estudiantes con estos filtros.</td></tr>`}</tbody></table></div>
+    <p class="mute">El Excel trae 4 hojas: calificaciones por área, por competencia, el detalle en porcentajes y los criterios usados.</p>`;
+  $('#ntG').value = NT.g; $('#ntS').value = NT.s; $('#ntB').value = String(NT.bim); $('#ntF').value = NT.fuente; $('#ntM').value = String(NT.min);
+  const upd = () => { NT.g = $('#ntG').value; NT.s = $('#ntS').value; NT.bim = +$('#ntB').value; NT.fuente = $('#ntF').value; NT.min = +$('#ntM').value; tNotas(); };
+  ['#ntG', '#ntS', '#ntB', '#ntF', '#ntM'].forEach(id => $(id).addEventListener('change', upd));
+}
+/* ---------- tablas para exportar ---------- */
+function ntTablas(D) {
+  const filtro = `Aula: ${NT.g ? NT.g + '°' : 'todos los grados'} ${NT.s || 'todas las secciones'} · Periodo: ${NT.bim ? ROMAN[NT.bim] + ' bimestre' : 'todo el año'} · Fuente: ${NT_FUENTE[NT.fuente]}`;
+  const base = x => [x.i + 1, x.s.apellidos + ', ' + x.s.nombres, x.s.grado + '°', x.s.seccion];
+  const R = D.rows.map((x, i) => Object.assign({ i }, x));
+  const h1 = ['N.°', 'Apellidos y nombres', 'Grado', 'Sección', ...D.areas.map(a => a.nombre), ...D.ses.map(X => 'Prueba de salida · ' + X.nombre.replace(/^sesión de /, ''))];
+  const t1 = R.map(x => [...base(x), ...D.areas.map(a => ntNivel(x.r.area[a.id].p) || '—'), ...D.ses.map(X => { const v = x.r.ses[X.id]; return v ? v.nivel + ' (' + v.nota + '/20)' : '—'; })]);
+  const h2 = ['N.°', 'Apellidos y nombres', 'Grado', 'Sección', ...D.comps.map(c => c.a.nombre + ': ' + c.n)];
+  const t2 = D.comps.length ? R.map(x => [...base(x), ...D.comps.map(c => ntNivel((x.r.comp[c.id] || {}).p) || '—')]) : [['Aún no hay retos con competencia asignada para estos estudiantes. Asígnalas en Panel docente → Retos por tema (campo «Competencia del CNEB»).']];
+  const h3 = ['N.°', 'Apellidos y nombres', 'Grado', 'Sección', ...D.areas.flatMap(a => [a.nombre + ' · logro %', a.nombre + ' · retos %', a.nombre + ' · salida %', a.nombre + ' · respuestas'])];
+  const t3 = R.map(x => [...base(x), ...D.areas.flatMap(a => { const v = x.r.area[a.id]; return [v.p ?? '', v.pr ?? '', v.sv ?? '', v.n]; })]);
+  const t4 = [['Criterios de calificación'], [CONFIG.colegio], ['Generado', new Date().toLocaleString('es-PE')], ['Filtros', filtro], ['Mínimo de respuestas para calificar', NT.min], [], ['Nivel', 'Porcentaje de logro', 'Equivalencia vigesimal', 'Descripción'], ['AD', '90 a 100 %', '18 a 20', 'Logro destacado'], ['A', '70 a 89 %', '14 a 17', 'Logro esperado'], ['B', '55 a 69 %', '11 a 13', 'En proceso'], ['C', '0 a 54 %', '0 a 10', 'En inicio'], ['—', '', '', 'Sin evidencia suficiente'], [], ['Notas'], ['Retos: porcentaje de aciertos a la primera en los retos del juego (práctica, jefes y juegos).'], ['Salida: porcentaje de aciertos en la evaluación de salida del área.'], ['Combinado: 60 % salida + 40 % retos; si el estudiante no rindió la salida, se usan solo los retos.'], ['Estas calificaciones son evidencia de apoyo. La calificación oficial la decide el docente.']];
+  return { filtro, sheets: [['Por área', h1, t1], ['Por competencia', h2, t2], ['Detalle %', h3, t3], ['Criterios', null, t4]] };
+}
+function ntCsv() {
+  const D = NT.last; if (!D) return; const T1 = ntTablas(D), [, h, t] = T1.sheets[0];
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', csv = '﻿' + [[T1.filtro], h, ...t].map(r => r.map(q).join(';')).join('\r\n');
+  ntBajar(new Blob([csv], { type: 'text/csv;charset=utf-8' }), ntNombre('csv'));
+}
+const ntNombre = ext => 'calificaciones_' + (NT.g ? NT.g + (NT.s || '') : 'todos') + (NT.bim ? '_bim' + NT.bim : '') + '_' + new Date().toISOString().slice(0, 10) + '.' + ext;
+function ntBajar(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+/* ---------- Excel .xlsx (sin librerías: zip sin compresión) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = n => [n & 255, (n >>> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  files.forEach(([name, txt]) => {
+    const nb = enc.encode(name), data = enc.encode(txt), crc = crc32(data);
+    const loc = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0)]);
+    parts.push(loc, nb, data);
+    cen.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+    off += loc.length + nb.length + data.length;
+  });
+  const csz = cen.reduce((a, x) => a + x.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(csz), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...cen, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+const xCol = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+function xSheet(title, head, rows) {
+  const NIV = { AD: 3, A: 4, B: 5, C: 6 }, out = []; let r = 1;
+  const cell = (c, v, st) => { const ref = xCol(c) + r; if (typeof v === 'number') return `<c r="${ref}"${st ? ` s="${st}"` : ''}><v>${v}</v></c>`; return `<c r="${ref}" t="inlineStr"${st ? ` s="${st}"` : ''}><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`; };
+  if (head) { out.push(`<row r="${r}">${cell(0, title, 1)}</row>`); r++; out.push(`<row r="${r}">${cell(0, NT.lastFiltro || '', 0)}</row>`); r += 2; out.push(`<row r="${r}">${head.map((h, i) => cell(i, h, 2)).join('')}</row>`); r++; }
+  rows.forEach((row, ri) => { out.push(`<row r="${r}">${row.map((v, i) => { const k = String(v).split(' ')[0]; let st = 0; if (head) { if (i >= 4 && NIV[k]) st = NIV[k]; } else if (ri === 0 || ri === 6 || ri === 13) st = 1; else if (i === 0 && NIV[k] && ri >= 7 && ri <= 10) st = NIV[k]; return cell(i, v, st); }).join('')}</row>`); r++; });
+  const ncol = Math.max(head ? head.length : 4, ...rows.map(x => x.length));
+  const cols = [...Array(ncol).keys()].map(i => `<col min="${i + 1}" max="${i + 1}" width="${i === 1 ? 34 : i === 0 ? (head ? 6 : 34) : head ? 16 : 22}" customWidth="1"/>`).join('');
+  const pane = head ? '<sheetViews><sheetView workbookViewId="0"><pane xSplit="2" ySplit="4" topLeftCell="C5" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>' : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}<cols>${cols}</cols><sheetData>${out.join('')}</sheetData></worksheet>`;
+}
+function ntXlsx() {
+  const D = NT.last; if (!D) return; const T1 = ntTablas(D); NT.lastFiltro = T1.filtro;
+  const sh = T1.sheets, titles = ['Calificaciones por área', 'Calificaciones por competencia', 'Detalle en porcentajes', 'Criterios'];
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1B2440"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF16A34A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2563EB"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD97706"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDC2626"/></patternFill></fill></fills>
+<borders count="2"><border/><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" xfId="0" fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="center" horizontal="center"/></xf>${[3, 4, 5, 6].map(f => `<xf numFmtId="0" xfId="0" fontId="3" fillId="${f}" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sh.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sh.map((s, i) => `<sheet name="${xEsc(s[0])}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sh.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sh.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', styles],
+    ...sh.map((s, i) => ['xl/worksheets/sheet' + (i + 1) + '.xml', xSheet(titles[i], s[1], s[2])])
+  ];
+  ntBajar(zipStore(files), ntNombre('xlsx')); toast('📊 Calificaciones descargadas.');
+}
+$('#modalCard').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b || !b.dataset.m.startsWith('nt')) return;
+  if (b.dataset.m === 'ntXlsx') ntXlsx(); else if (b.dataset.m === 'ntCsv') ntCsv(); else if (b.dataset.m === 'ntRef') tNotas(true);
+});
 
 /* =====================================================================
    INICIO
