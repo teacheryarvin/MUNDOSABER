@@ -3434,7 +3434,7 @@ function lcNext() {
 /* ---------- avance, medallas y desbloqueo ---------- */
 function temasDe(areaId) {
   const map = {};
-  S.retos.filter(r => r.area === areaId && (r.bimestre || 1) === S.bim && (r.grados || []).includes(S.me.grado)).forEach(r => { (map[r.tema] = map[r.tema] || []).push(r); });
+  S.retos.filter(r => r.area === areaId && ((r.bimestre || 1) === S.bim || (r.area === 'tut' && r.tema === DISC_TEMA)) && (r.grados || []).includes(S.me.grado)).forEach(r => { (map[r.tema] = map[r.tema] || []).push(r); });
   return map;
 }
 const dominio = (areaId, tema) => { const l = temasDe(areaId)[tema] || []; return l.length ? l.filter(r => S.me.ok[r.id]).length / l.length : 0; };
@@ -5790,7 +5790,7 @@ const DISC_IDS = new Set(DISC_SEED.map(r => r.id));
 /* si la base en línea aún no tiene estos retos (el docente todavía no entró al panel), se agregan en memoria */
 {
   const _lc = Store.loadContent.bind(Store);
-  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos) && !c.retos.some(r => DISC_IDS.has(r.id))) c.retos = c.retos.concat(DISC_SEED); return c; };
+  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = DISC_SEED.filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); } return c; };
 }
 
 /* ---------- gráficos (SVG generado) ---------- */
