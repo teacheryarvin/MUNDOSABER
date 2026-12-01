@@ -208,6 +208,42 @@ body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-h
 .pws{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- sesión de tutoría: disciplina y convivencia ---------- */
+.dsfig svg{display:block;width:100%;height:auto}
+.dsteo{display:grid;gap:12px}
+.dsp{margin:0;font-weight:700;line-height:1.55}
+.dsul{margin:0;padding-left:22px;font-weight:700;line-height:1.5;display:grid;gap:3px}
+.dscard{border:3px solid var(--ink);border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.dstiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.dstile{border:3px solid var(--ink);border-radius:14px;background:var(--soft);padding:10px;display:grid;gap:3px;align-content:start;font-weight:700;font-size:14px;line-height:1.3}
+.dstile .em{font-size:30px;line-height:1}
+.dstile b{font-size:16px}
+.dsgar{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.dsstep{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;background:#fff;box-shadow:0 3px 0 var(--ink)}
+.dsstep h3{font-size:20px}
+.dsstep-n{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:22px;background:var(--sun)}
+.dsstep.done{background:#e3f8ee}.dsstep.done .dsstep-n{background:var(--ok);color:#fff}
+.dsstep.lock{opacity:.75}.dsstep.lock .dsstep-n{background:#e5e7eb}
+.dsq{display:grid;gap:10px}
+.dsn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:var(--sun);font-size:14px;margin-right:8px;vertical-align:middle;padding:0 4px}
+.dsin{min-height:80px}
+.dsfillp{margin:0;font-weight:800;font-size:18px;line-height:2.3}
+.dsfill{display:inline-block;width:auto;min-width:120px;max-width:180px;padding:3px 10px;margin:0 3px;border-width:2.5px;border-radius:10px;font-size:16px}
+.dsfill.okc{background:#c9f2df;border-color:var(--ok)}.dsfill.badc{background:#ffd6d6;border-color:var(--bad)}
+.dsbank{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dscl{display:grid;gap:8px}
+.dsclr{border:3px solid var(--ink);border-radius:14px;padding:8px 10px;background:#fff;display:grid;gap:6px}
+.dsclc{display:flex;flex-wrap:wrap;gap:6px}
+.chip.okc{background:#c9f2df;border-color:var(--ok)}.chip.badc{background:#ffd6d6;border-color:var(--bad);text-decoration:line-through}
+.chip[disabled]{pointer-events:none}
+#modalCard .dsq button[disabled]{color:var(--ink)}
+.dscase{border:3px solid var(--ink);border-radius:16px;background:#fff7e6;padding:12px 14px;display:grid;gap:6px}
+.dscase p{margin:0;font-weight:700;line-height:1.5;font-size:16px}
+.dscase-h{display:flex;gap:10px;align-items:center}
+.dscase-h h3{font-size:22px}
+.dscase-e{font-size:32px;line-height:1;flex:none}
+.dssub{border-left:5px solid var(--c,var(--sun));padding-left:12px}
+@media (max-width:560px){.dsgar{grid-template-columns:1fr}.dsstep{grid-template-columns:40px 1fr}.dsstep>div:last-child{grid-column:1/-1}.dsstep>div:last-child .btn{width:100%}.dsfillp{font-size:16px}}
 </style>
 </head>
 <body>
@@ -343,7 +379,8 @@ const AREAS = [
   { id:'cyt',  nombre:'Ciencia y Tecnología',     lugar:'Observatorio',       emoji:'🔬', color:'#22c55e' },
   { id:'edf',  nombre:'Educación Física',         lugar:'Coliseo',            emoji:'⚽', color:'#f97316' },
   { id:'ept',  nombre:'Educación para el Trabajo',lugar:'Taller de Oficios',  emoji:'🛠️', color:'#64748b' },
-  { id:'rel',  nombre:'Educación Religiosa',      lugar:'Capilla',            emoji:'🕊️', color:'#a78bfa' }
+  { id:'rel',  nombre:'Educación Religiosa',      lugar:'Capilla',            emoji:'🕊️', color:'#a78bfa' },
+  { id:'tut',  nombre:'Tutoría',                  lugar:'Casa de la Amistad', emoji:'💛', color:'#d946ef' }
 ];
 const areaById = id => AREAS.find(a => a.id === id);
 const areaOpen = id => !(((typeof S !== 'undefined' && S.config) || {}).areasOff || []).includes(id);
@@ -359,6 +396,7 @@ const COMPETENCIAS = {
   cyt: [['cyt1', 'Indaga mediante métodos científicos para construir conocimientos'], ['cyt2', 'Explica el mundo físico basándose en conocimientos sobre los seres vivos, materia y energía, biodiversidad, Tierra y universo'], ['cyt3', 'Diseña y construye soluciones tecnológicas para resolver problemas de su entorno']],
   edf: [['edf1', 'Se desenvuelve de manera autónoma a través de su motricidad'], ['edf2', 'Asume una vida saludable'], ['edf3', 'Interactúa a través de sus habilidades sociomotrices']],
   ept: [['ept1', 'Gestiona proyectos de emprendimiento económico o social']],
+  tut: [['tut1', 'Desarrollo personal y emocional'], ['tut2', 'Convivencia y ciudadanía'], ['tut3', 'Aprendizaje y hábitos de estudio'], ['tut4', 'Orientación vocacional y proyecto de vida']],
   rel: [['rel1', 'Construye su identidad como persona humana, amada por Dios, digna, libre y trascendente'], ['rel2', 'Asume la experiencia del encuentro personal y comunitario con Dios en su proyecto de vida']]
 };
 const compName = id => { for (const a in COMPETENCIAS) { const c = COMPETENCIAS[a].find(x => x[0] === id); if (c) return c[1]; } return id; };
@@ -448,7 +486,98 @@ const SEED = [
   // Educación para el Trabajo
   Q('ept',[3,4,5],'Emprendimiento','mcq','Un presupuesto sirve para…',['Planificar ingresos y gastos','Decorar el negocio','Hacer publicidad','Contratar personal'],0,'Permite prever cuánto dinero entra y sale para tomar mejores decisiones.'),
   // Educación Religiosa
-  Q('rel',ALL,'Valores','mcq','Compartir con quien lo necesita es un acto de…',['solidaridad','competencia','indiferencia','orgullo'],0,'La solidaridad es apoyar a otros con generosidad.')
+  Q('rel',ALL,'Valores','mcq','Compartir con quien lo necesita es un acto de…',['solidaridad','competencia','indiferencia','orgullo'],0,'La solidaridad es apoyar a otros con generosidad.'),
+  // Matemática 3.° de secundaria: Sistemas de ecuaciones (ficha de trabajo) y Tutoría
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","Un sistema de ecuaciones lineales con dos incógnitas está formado por…",["una sola ecuación con dos letras", "dos ecuaciones con las mismas dos incógnitas", "dos ecuaciones con incógnitas distintas", "una ecuación con una sola incógnita"],1,"Un sistema reúne dos (o más) ecuaciones que comparten las mismas incógnitas, por ejemplo x e y.",1),
+  Q('mat',[3],"Sistemas de ecuaciones","vf","El par x = 4, y = 6 es solución del sistema: x + y = 10 ; 2x + y = 14.",null,true,"Se reemplaza en ambas: 4 + 6 = 10 y 2(4) + 6 = 14. Cumple las dos, por eso es solución.",1),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","Resuelve el sistema: x + y = 10 ; x − y = 2.",["x = 5 ; y = 5", "x = 6 ; y = 4", "x = 7 ; y = 3", "x = 4 ; y = 6"],1,"Al sumar las ecuaciones desaparece y: 2x = 12, entonces x = 6. Luego y = 10 − 6 = 4.",1),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Resuelve: x + y = 12 ; x − y = 4. ¿Cuánto vale x?",null,8,"Suma las ecuaciones: 2x = 16, entonces x = 8 (y = 4).",1),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Resuelve: x + y = 20 ; 3x + y = 40. ¿Cuánto vale y?",null,10,"Resta la primera a la segunda: 2x = 20, x = 10. Entonces y = 20 − 10 = 10.",2),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","En el sistema x + y = 10 ; 2x + y = 14, ¿qué conviene hacer para eliminar y?",["Sumar las dos ecuaciones", "Restar la primera a la segunda", "Multiplicar la primera por 2", "Dividir todo entre 2"],1,"Como y tiene el mismo coeficiente, al restar (2x + y) − (x + y) = 14 − 10 queda x = 4. Es el método de reducción.",2),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","Si y = 2x y además x + y = 18, ¿cuánto vale x?",["4", "6", "9", "12"],1,"Sustitución: x + 2x = 18, entonces 3x = 18 y x = 6 (y = 12).",2),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","Gráficamente, la solución de un sistema de dos ecuaciones lineales es…",["el punto donde se cortan las dos rectas", "el punto donde una recta corta al eje y", "la pendiente de las rectas", "la distancia entre las rectas"],0,"Cada ecuación es una recta. El punto común a las dos (si existe) cumple ambas ecuaciones a la vez.",2),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","El sistema x + y = 10 ; 2x + 2y = 20 tiene…",["una única solución", "infinitas soluciones", "ninguna solución", "exactamente dos soluciones"],1,"La segunda ecuación es el doble de la primera: son la misma recta. Hay infinitas soluciones (sistema compatible indeterminado).",2),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","El sistema x + y = 10 ; 2x + 2y = 24 tiene…",["una única solución", "infinitas soluciones", "ninguna solución", "exactamente dos soluciones"],2,"La segunda equivale a x + y = 12, que contradice x + y = 10. Son rectas paralelas: sistema incompatible, sin solución.",2),
+  Q('mat',[3],"Sistemas de ecuaciones","vf","Dos rectas paralelas distintas forman un sistema de ecuaciones sin solución.",null,true,"Al ser paralelas nunca se cortan, así que no hay un punto que cumpla ambas ecuaciones.",1),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Una campaña arma canastas A (4 kg de arroz y 2 kg de menestras) y B (2 kg de arroz y 3 kg de menestras). Con 160 kg de arroz y 120 kg de menestras, usando todo, ¿cuántas canastas B se arman?",null,20,"Sistema: 4a + 2b = 160 ; 2a + 3b = 120. Multiplica la segunda por 2: 4a + 6b = 240. Resta la primera: 4b = 80, entonces b = 20.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Con los mismos datos (A: 4 kg de arroz y 2 kg de menestras; B: 2 kg de arroz y 3 kg de menestras; 160 kg de arroz y 120 kg de menestras), ¿cuántas canastas A se arman usando todo?",null,30,"Ya sabes que b = 20. En 4a + 2b = 160: 4a + 40 = 160, entonces a = 30.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","vf","Con 160 kg de arroz y 120 kg de menestras se pueden armar 40 canastas de cada tipo (A: 4 kg y 2 kg; B: 2 kg y 3 kg).",null,false,"Con 40 de cada tipo se necesitarían 4(40) + 2(40) = 240 kg de arroz, pero solo hay 160 kg.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","Si llegan 20 kg más de arroz (180 kg en total) y se quiere usar todo (120 kg de menestras), el sistema da 37,5 canastas A y 15 canastas B. ¿Qué se concluye?",["Se usa todo con canastas completas", "No se puede usar todo con canastas completas, porque A sale 37,5", "Se arman 38 canastas A exactas", "El sistema no tiene solución"],1,"El sistema sí tiene solución matemática, pero no tiene sentido en el contexto: no se puede armar media canasta.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Dos secciones recolectaron 180 kg de residuos. Si A entrega 15 kg a B, ambas tendrían la misma cantidad. ¿Cuántos kg recolectó A?",null,105,"a + b = 180 y a − 15 = b + 15, o sea a − b = 30. Al sumar: 2a = 210, entonces a = 105 (b = 75).",2),
+  Q('mat',[3],"Sistemas de ecuaciones","vf","Si A recolectó 105 kg y B recolectó 75 kg, entonces A recolectó el doble que B.",null,false,"El doble de 75 sería 150, no 105. A recolectó 30 kg más que B, no el doble.",2),
+  Q('mat',[3],"Sistemas de ecuaciones","num","B recolectó 75 kg y A recolectó 105 kg. ¿Cuántos kg adicionales debe recolectar B para llegar al 120 % de lo que A recolectó inicialmente?",null,51,"El 120 % de 105 es 1,2 × 105 = 126. Le faltan 126 − 75 = 51 kg.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Una empresa cobra S/ 180 fijos + S/ 12 por estudiante y otra cobra S/ 300 fijos + S/ 8 por estudiante. ¿Con cuántos estudiantes cuestan lo mismo?",null,30,"Igualamos: 180 + 12x = 300 + 8x. Entonces 4x = 120 y x = 30 estudiantes.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","Empresa A: S/ 180 + S/ 12 por estudiante. Empresa B: S/ 300 + S/ 8 por estudiante. Con 25 estudiantes, ¿cuál conviene?",["A (S/ 480 frente a S/ 500)", "B (S/ 500 frente a S/ 480)", "Cuestan igual", "No se puede saber"],0,"A: 180 + 12(25) = 480. B: 300 + 8(25) = 500. Conviene A.",2),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","Empresa A: S/ 180 + S/ 12 por estudiante. Empresa B: S/ 300 + S/ 8 por estudiante. Con 45 estudiantes, ¿cuál conviene?",["A (S/ 720)", "B (S/ 660)", "Cuestan igual", "No se puede saber"],1,"A: 180 + 12(45) = 720. B: 300 + 8(45) = 660. Después de 30 estudiantes conviene B.",2),
+  Q('mat',[3],"Sistemas de ecuaciones","vf","Con 40 estudiantes, la empresa B (S/ 300 + S/ 8 por estudiante) es más económica que la A (S/ 180 + S/ 12 por estudiante).",null,true,"A: 180 + 480 = 660. B: 300 + 320 = 620. B cuesta S/ 40 menos.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Se cercan 120 m de malla alrededor de un terreno rectangular (perímetro 120 m). Si el largo aumenta 5 m y el ancho disminuye 5 m, el área disminuye 125 m². ¿Cuánto mide el largo original?",null,40,"l + a = 60 y (l + 5)(a − 5) = la − 125, lo que da l − a = 20. Entonces l = 40 y a = 20.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","num","El terreno rectangular del biohuerto mide 40 m de largo y 20 m de ancho. ¿Cuál es su área en m²?",null,800,"Área = largo × ancho = 40 × 20 = 800 m². (Con 45 × 15 = 675, el área baja 125 m², como dice el problema.)",2),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Se vendieron 240 entradas: adultos a S/ 10 y estudiantes a S/ 6. Se recaudó S/ 1840. ¿Cuántas entradas de adultos se vendieron?",null,100,"a + e = 240 y 10a + 6e = 1840. Sustituye e = 240 − a: 10a + 1440 − 6a = 1840, entonces 4a = 400 y a = 100.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Se vendieron 240 entradas (adultos a S/ 10 y estudiantes a S/ 6) y se recaudó S/ 1840. ¿Cuántas entradas de estudiantes se vendieron?",null,140,"Si hubo 100 de adultos, quedan 240 − 100 = 140 de estudiantes. Comprobación: 1000 + 840 = 1840.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Se recaudaron S/ 1840 pero la meta era S/ 2000. Cada vez que una entrada de estudiante se reemplaza por una de adulto se gana S/ 4 más. ¿Cuántas entradas hay que reemplazar para llegar a la meta?",null,40,"Faltan 2000 − 1840 = S/ 160. Cada cambio suma S/ 4, entonces 160 ÷ 4 = 40 entradas.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","Compra 1: 8 cuadernos y 6 lapiceros = S/ 66. Compra 2: 4 cuadernos y 3 lapiceros = S/ 36. ¿Qué inconsistencia hay?",["La compra 2 es la mitad de la 1, así que debió costar S/ 33", "La compra 2 debió costar S/ 72", "Los lapiceros cuestan más que los cuadernos", "No hay inconsistencia"],0,"Si duplicas la compra 2 obtienes 8 cuadernos y 6 lapiceros, que costaron S/ 66, no S/ 72. Entonces la compra 2 debió costar S/ 33.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","num","Compra 1: 8 cuadernos y 6 lapiceros = S/ 66. La compra 2 tiene la mitad de los artículos (4 cuadernos y 3 lapiceros). ¿Cuánto debió costar la compra 2 para ser coherente?",null,33,"La mitad de S/ 66 es S/ 33.",2),
+  Q('mat',[3],"Sistemas de ecuaciones","vf","Con los datos 8 cuadernos y 6 lapiceros = S/ 66 y 4 cuadernos y 3 lapiceros = S/ 36 se pueden determinar los precios de cada artículo.",null,false,"Los datos se contradicen: el sistema es incompatible (no tiene solución), así que no hay precios que cumplan ambas compras.",3),
+  Q('mat',[3],"Sistemas de ecuaciones","mcq","Equipo A: x + y = 10 ; 2x + y = 14. Equipo B: x + y = 10 ; 2x + 2y = 20. Equipo C: x + y = 10 ; 2x + 2y = 24. ¿Cuál afirmación es correcta?",["Los tres sistemas tienen una única solución", "A tiene una solución, B infinitas y C ninguna", "A tiene infinitas, B una y C ninguna", "Los tres sistemas no tienen solución"],1,"A: x = 4, y = 6 (única). B: la segunda es el doble de la primera (infinitas). C: se contradicen (ninguna). Por eso no siempre existe una única solución.",3),
+  Q('mat',[3],"Porcentajes y mezclas","num","¿Cuánto es el 20 % de 150?",null,30,"20 % = 20/100 = 0,2, y 0,2 × 150 = 30.",1),
+  Q('mat',[3],"Porcentajes y mezclas","num","Un consumo de 24 m³ se reduce en 25 %. ¿Cuánto es el nuevo consumo en m³?",null,18,"El 25 % de 24 es 6, entonces 24 − 6 = 18 m³. (También: 75 % de 24 = 18.)",2),
+  Q('mat',[3],"Porcentajes y mezclas","num","La familia A consume 6 m³ más de agua que la familia B. Juntas consumen 42 m³. ¿Cuántos m³ consume A?",null,24,"a = b + 6 y a + b = 42. Entonces 2b + 6 = 42, b = 18 y a = 24.",2),
+  Q('mat',[3],"Porcentajes y mezclas","mcq","A consume 24 m³ y B consume 18 m³. El mes siguiente A reduce su consumo en 25 % y B en 10 %. ¿Cuánto consumirá B?",["15,8 m³", "16,2 m³", "16,8 m³", "17,2 m³"],1,"Reducir 10 % es quedarse con el 90 %: 0,9 × 18 = 16,2 m³. (A pasará a 0,75 × 24 = 18 m³.)",3),
+  Q('mat',[3],"Porcentajes y mezclas","vf","Si A reduce su consumo en 25 % y B en 10 %, el consumo total se reduce en 35 %.",null,false,"Los porcentajes no se suman porque se aplican a cantidades distintas. El total baja de 42 m³ a 34,2 m³, es decir, ≈ 18,6 %.",3),
+  Q('mat',[3],"Porcentajes y mezclas","mcq","El consumo total baja de 42 m³ a 34,2 m³. ¿En qué porcentaje se redujo?",["35 %", "≈ 18,6 %", "17,5 %", "7,8 %"],1,"Se redujo 42 − 34,2 = 7,8 m³. Entonces 7,8 ÷ 42 ≈ 0,186, es decir, ≈ 18,6 %.",3),
+  Q('mat',[3],"Porcentajes y mezclas","mcq","Si A y B reducen su consumo en el mismo 20 %, ¿en qué porcentaje se reduce el consumo total?",["10 %", "20 %", "40 %", "No se puede saber"],1,"Si cada consumo baja 20 %, la suma también baja 20 %. Con 42 m³: se reducen 8,4 m³.",3),
+  Q('mat',[3],"Porcentajes y mezclas","num","Se necesitan 40 L de bebida con 35 % de jugo puro mezclando A (20 % de jugo) y B (60 % de jugo). ¿Cuántos litros de A se usan?",null,25,"a + b = 40 y 0,2a + 0,6b = 14 (35 % de 40). Con b = 40 − a: 0,2a + 24 − 0,6a = 14, entonces a = 25 (b = 15).",3),
+  Q('mat',[3],"Porcentajes y mezclas","num","Se necesitan 40 L de bebida con 35 % de jugo mezclando A (20 %) y B (60 %). ¿Cuántos litros de B se usan?",null,15,"Si se usan 25 L de A, quedan 40 − 25 = 15 L de B. Comprobación: 5 + 9 = 14 L de jugo = 35 % de 40.",3),
+  Q('mat',[3],"Porcentajes y mezclas","num","Se mezclan 20 L de A (20 % de jugo) con 20 L de B (60 % de jugo). ¿Qué porcentaje de jugo tiene la mezcla?",null,40,"Jugo: 0,2 × 20 + 0,6 × 20 = 4 + 12 = 16 L en 40 L, o sea 16/40 = 40 %.",3),
+  Q('mat',[3],"Porcentajes y mezclas","vf","Mezclando A (20 % de jugo) y B (60 % de jugo) es posible obtener una bebida con 70 % de jugo.",null,false,"Una mezcla siempre queda entre las concentraciones de sus componentes: entre 20 % y 60 %. Nunca llega a 70 %.",3),
+  Q('mat',[3],"Interés simple","num","El interés simple es I = C · r · t. Si C = S/ 1000, r = 5 % anual y t = 2 años, ¿cuánto es el interés en soles?",null,100,"I = 1000 × 0,05 × 2 = S/ 100.",1),
+  Q('mat',[3],"Interés simple","vf","En el interés simple, el interés siempre se calcula sobre el capital inicial.",null,true,"No se «capitaliza»: cada período produce el mismo interés, porque la base siempre es el capital inicial.",1),
+  Q('mat',[3],"Interés simple","num","¿Qué interés en soles produce S/ 8000 al 5 % anual durante 1 año?",null,400,"I = 8000 × 0,05 × 1 = S/ 400.",2),
+  Q('mat',[3],"Interés simple","num","Si todo el capital de S/ 20 000 se coloca al 8 % anual durante 1 año, ¿cuántos soles de interés produce?",null,1600,"I = 20 000 × 0,08 = S/ 1600. Es lo máximo que se puede ganar con tasas de 5 % y 8 %.",2),
+  Q('mat',[3],"Interés simple","num","Una familia invierte S/ 20 000 un año: una parte en la entidad A (5 % anual) y el resto en B (8 % anual), y obtiene S/ 1360 de interés. ¿Cuánto invirtió en A?",null,8000,"a + b = 20 000 y 0,05a + 0,08b = 1360. Con b = 20 000 − a: 1600 − 0,03a = 1360, entonces a = 8000.",3),
+  Q('mat',[3],"Interés simple","num","Una familia invierte S/ 20 000 un año (A al 5 % y B al 8 %) y obtiene S/ 1360 de interés. ¿Cuánto invirtió en B?",null,12000,"Si en A invirtió 8000, en B invirtió 20 000 − 8000 = S/ 12 000. Comprobación: 400 + 960 = 1360.",3),
+  Q('mat',[3],"Interés simple","vf","Invirtiendo cantidades iguales (S/ 10 000 en A al 5 % y S/ 10 000 en B al 8 %) se obtienen S/ 1360 de interés en un año.",null,false,"Se obtienen 500 + 800 = S/ 1300, no S/ 1360.",3),
+  Q('mat',[3],"Interés simple","mcq","Se quiere obtener S/ 1450 de interés en un año con S/ 20 000 repartidos entre A (5 %) y B (8 %). ¿Cómo se distribuye?",["A: S/ 5000 y B: S/ 15 000", "A: S/ 8000 y B: S/ 12 000", "A: S/ 10 000 y B: S/ 10 000", "A: S/ 15 000 y B: S/ 5000"],0,"1600 − 0,03a = 1450 da a = 5000, y b = 15 000. Comprobación: 250 + 1200 = 1450.",3),
+  Q('mat',[3],"Interés simple","vf","Con S/ 20 000 colocados al 5 % y al 8 % anual es posible obtener S/ 1800 de interés en un año.",null,false,"Lo máximo posible es poner todo al 8 %: S/ 1600. S/ 1800 es imposible con esas tasas.",3),
+  Q('tut',ALL,"Emociones y autorregulación","mcq","Un compañero te empujó sin querer y sientes mucha rabia. ¿Qué es lo mejor que puedes hacer primero?",["Empujarlo también", "Respirar hondo, calmarte y luego hablar con él", "Ignorarlo para siempre", "Contarles a todos para que lo molesten"],1,"Calmarte primero te permite pensar. Después puedes conversar con respeto y aclarar lo ocurrido.",1),
+  Q('tut',ALL,"Emociones y autorregulación","vf","Sentir rabia, miedo o tristeza es malo y debemos esconderlo.",null,false,"Todas las emociones son normales y útiles. Lo importante es aprender a reconocerlas y manejarlas sin hacer daño.",1),
+  Q('tut',ALL,"Emociones y autorregulación","mcq","Una forma de respirar para calmarte es…",["contener el aire hasta cansarte", "inhalar lento por la nariz y exhalar lento por la boca", "respirar muy rápido", "taparte la boca"],1,"La respiración lenta y profunda baja los latidos y ayuda al cuerpo a relajarse.",1),
+  Q('tut',ALL,"Emociones y autorregulación","vf","Ponerle nombre a lo que siento («estoy frustrado», «tengo miedo») me ayuda a manejarlo mejor.",null,true,"Identificar la emoción es el primer paso de la autorregulación: lo que se nombra se puede manejar.",1),
+  Q('tut',ALL,"Emociones y autorregulación","mcq","Antes de un examen sientes muchos nervios. ¿Qué estrategia te ayuda más?",["Dormir poco para estudiar más", "Respirar, repasar con calma y dormir bien", "No ir al colegio", "Copiar"],1,"Dormir bien y repasar con calma reduce la ansiedad y mejora el rendimiento.",1),
+  Q('tut',ALL,"Emociones y autorregulación","mcq","Una amiga está triste porque le fue mal en una prueba. Ser empático significa…",["reírte de ella", "ponerte en su lugar y escucharla con respeto", "decirle «no es para tanto» y cambiar de tema", "compararla con otros"],1,"La empatía es comprender lo que siente el otro y acompañarlo sin juzgar.",1),
+  Q('tut',ALL,"Emociones y autorregulación","mcq","¿Cuál es un mensaje asertivo («mensaje yo»)?",["«Eres un desastre»", "«Me siento molesto cuando me interrumpen; ¿podemos turnarnos?»", "«Nadie me entiende»", "«Haz lo que digo»"],1,"El mensaje asertivo expresa lo que siento y lo que necesito, sin agredir ni callar.",2),
+  Q('tut',ALL,"Emociones y autorregulación","mcq","Estás muy enojado en plena clase. Una buena estrategia de autorregulación es…",["gritar para desahogarte", "pedir un momento, respirar y beber agua antes de responder", "romper algo", "ignorar tu enojo para siempre"],1,"Tomarte una pausa evita decisiones impulsivas de las que luego te arrepientas.",2),
+  Q('tut',ALL,"Convivencia y buen trato","mcq","Ves que unos compañeros insultan una y otra vez a otro estudiante. ¿Qué es lo más adecuado?",["Reírte para que no te molesten", "No hacer nada porque no es tu problema", "Apoyar al compañero y avisar a un docente o al tutor", "Grabarlo y subirlo a redes"],2,"Ser espectador callado mantiene el problema. Apoyar y avisar a un adulto responsable ayuda a detenerlo.",1),
+  Q('tut',ALL,"Convivencia y buen trato","vf","El acoso escolar (bullying) es solo una broma si todos se ríen.",null,false,"El bullying es violencia: hace daño a quien lo sufre aunque otros se rían.",1),
+  Q('tut',ALL,"Convivencia y buen trato","mcq","Para que haya bullying debe existir…",["una sola pelea ocasional", "agresión repetida e intencional con desequilibrio de poder", "un desacuerdo de opiniones", "una competencia deportiva"],1,"El bullying es repetido, intencional y hay alguien con más poder (fuerza, popularidad, número) que otro.",2),
+  Q('tut',ALL,"Convivencia y buen trato","mcq","Dos compañeros discuten por un material. ¿Cuál es una forma pacífica de resolver el conflicto?",["Gritar más fuerte", "Dialogar, escuchar y buscar un acuerdo", "Que el más fuerte decida", "Romper el material"],1,"Dialogar y buscar un acuerdo donde ambos ganen es la base de la convivencia.",1),
+  Q('tut',ALL,"Convivencia y buen trato","mcq","En el Perú, ¿dónde se puede reportar un caso de violencia escolar de manera oficial?",["En el portal SíseVe del MINEDU o con el tutor o director", "En ningún lugar", "Solo en el grupo de WhatsApp", "Solo a la policía en la calle"],0,"El portal SíseVe (Sistema Especializado en Reporte de Casos sobre Violencia Escolar) del MINEDU recibe reportes; también puedes acudir al tutor o al director.",2),
+  Q('tut',ALL,"Convivencia y buen trato","vf","Pedir ayuda a un adulto de confianza ante una situación de violencia es de cobardes.",null,false,"Pedir ayuda es de valientes y responsables: protege tu seguridad y la de otros.",1),
+  Q('tut',ALL,"Convivencia y buen trato","mcq","Respetar la diversidad significa…",["aceptar y valorar a quienes son diferentes a mí", "alejarme de quienes piensan distinto", "imitar a todos", "evitar hablar con compañeros nuevos"],0,"Todos somos distintos (lengua, cultura, opiniones) y tenemos los mismos derechos y dignidad.",1),
+  Q('tut',ALL,"Convivencia y buen trato","mcq","Un grupo excluye a una compañera por su forma de hablar. Eso es…",["discriminación", "amistad", "competencia sana", "humor"],0,"Excluir o tratar peor a alguien por su origen, forma de hablar o apariencia es discriminación.",1),
+  Q('tut',ALL,"Convivencia y buen trato","vf","La Línea 100 ofrece orientación gratuita en casos de violencia familiar y sexual.",null,true,"La Línea 100 es un servicio gratuito del Estado para orientar y apoyar frente a la violencia.",2),
+  Q('tut',ALL,"Hábitos de estudio","mcq","¿Cuál es un buen hábito de estudio?",["Estudiar siempre a último minuto", "Tener un horario y un lugar tranquilo para estudiar", "Estudiar con el celular sonando", "Dejar las tareas para el fin de semana"],1,"La constancia, un horario y un lugar sin distracciones mejoran el aprendizaje.",1),
+  Q('tut',ALL,"Hábitos de estudio","mcq","La técnica Pomodoro consiste en…",["estudiar 25 minutos y descansar 5", "estudiar 5 horas seguidas", "descansar 25 minutos y estudiar 5", "estudiar solo de noche"],0,"Trabajar en bloques cortos con pausas ayuda a mantener la atención.",2),
+  Q('tut',ALL,"Hábitos de estudio","vf","Releer muchas veces sin practicar es la mejor forma de aprender.",null,false,"Aprendes más practicando: haciendo ejercicios, explicando con tus palabras y autoevaluándote.",2),
+  Q('tut',ALL,"Hábitos de estudio","mcq","Para recordar mejor lo que estudias conviene…",["hacer resúmenes o mapas con tus palabras y autoevaluarte", "copiar todo el texto", "memorizar sin entender", "subrayar todo"],0,"Organizar y explicar la información con tus palabras fortalece la memoria.",1),
+  Q('tut',ALL,"Hábitos de estudio","vf","Dormir bien ayuda a consolidar lo aprendido.",null,true,"Mientras duermes el cerebro organiza y fija lo que aprendiste durante el día.",1),
+  Q('tut',ALL,"Hábitos de estudio","mcq","Tienes tres tareas: una para mañana, otra para el viernes y otra para el lunes. ¿Cómo las organizas?",["Por fecha de entrega y dificultad", "Empiezo por la más fácil sin mirar fechas", "Solo hago la última", "Las hago todas el domingo"],0,"Priorizar por fecha y dificultad evita acumulación y entregas apuradas.",1),
+  Q('tut',ALL,"Hábitos de estudio","mcq","Un plan de estudio semanal sirve para…",["distribuir el tiempo y no acumular tareas", "estudiar más horas sin descanso", "reemplazar las clases", "evitar preguntar dudas"],0,"Planificar permite repartir el esfuerzo y llegar con calma a los exámenes.",1),
+  Q('tut',ALL,"Hábitos de estudio","mcq","Si no entiendes un tema, lo mejor es…",["preguntar al docente o a un compañero y repasar ejemplos", "abandonar el curso", "copiar la respuesta", "esperar al examen"],0,"Preguntar a tiempo evita que las dudas se acumulen.",1),
+  Q('tut',ALL,"Ciberconvivencia","vf","Es seguro compartir tu contraseña con tu mejor amigo.",null,false,"Tu contraseña es personal. Compartirla pone en riesgo tu cuenta y tu información, aunque confíes en esa persona.",1),
+  Q('tut',ALL,"Ciberconvivencia","mcq","Un desconocido te escribe y te pide fotos personales. ¿Qué haces?",["Se las envías si parece amable", "No respondes, lo bloqueas y avisas a un adulto de confianza", "Respondes con insultos", "Lo compartes en tu estado"],1,"Nunca compartas fotos con desconocidos. Bloquea, guarda la evidencia y cuéntale a un adulto de confianza.",1),
+  Q('tut',ALL,"Ciberconvivencia","mcq","Antes de compartir una noticia impactante en redes conviene…",["verificar la fuente en medios confiables", "compartirla de inmediato", "dar like y seguir", "comentar sin leer"],0,"Verificar evita difundir noticias falsas (desinformación).",1),
+  Q('tut',ALL,"Ciberconvivencia","vf","Lo que publicas en internet puede quedar guardado y ser visto por otros aunque lo borres.",null,true,"Pueden existir capturas y copias. Piensa antes de publicar: tu huella digital permanece.",1),
+  Q('tut',ALL,"Ciberconvivencia","mcq","Un compañero crea memes ofensivos de otro en un grupo. Eso es…",["ciberacoso", "libertad de expresión sin consecuencias", "una broma inocente", "trabajo en equipo"],0,"Usar redes para humillar o burlarse de alguien es ciberacoso y daña a la persona.",1),
+  Q('tut',ALL,"Ciberconvivencia","mcq","Una contraseña segura debe…",["ser corta y fácil, como 1234", "combinar letras, números y símbolos y ser larga", "ser tu fecha de nacimiento", "ser igual en todas tus cuentas"],1,"Cuanto más larga y variada, más difícil de adivinar. Y no repitas la misma en todas las cuentas.",2),
+  Q('tut',ALL,"Ciberconvivencia","mcq","Para cuidar tu privacidad en redes sociales debes…",["configurar tu perfil como privado y aceptar solo a conocidos", "publicar tu dirección y horarios", "aceptar a todos", "mostrar dónde estás en tiempo real"],0,"Limitar quién ve tu información reduce riesgos como el acoso o el engaño.",1),
+  Q('tut',[3,4,5],"Proyecto de vida","mcq","Un proyecto de vida es…",["un plan sobre quién quiero ser y cómo lograrlo, con metas", "una tarea de un solo día", "lo que decide mi familia por mí", "una lista de deseos imposibles"],0,"Es una guía personal con metas a corto, mediano y largo plazo que puedes ir ajustando.",1),
+  Q('tut',[3,4,5],"Proyecto de vida","mcq","Una meta SMART es una meta…",["específica, medible, alcanzable, relevante y con plazo", "muy grande y sin fecha", "solo un deseo", "imposible de medir"],0,"Si tu meta es concreta y tiene plazo, puedes saber si la estás logrando.",2),
+  Q('tut',[3,4,5],"Proyecto de vida","vf","Conocer mis fortalezas e intereses me ayuda a elegir mi carrera u ocupación.",null,true,"Conocerte a ti mismo es el primer paso de la orientación vocacional.",1),
+  Q('tut',[3,4,5],"Proyecto de vida","mcq","Para elegir una carrera conviene…",["informarme sobre opciones, mercado laboral y mis intereses", "elegir lo que eligió mi amigo", "elegir solo por el sueldo", "no decidir nunca"],0,"Una buena decisión combina tus intereses, tus capacidades y la información real de la carrera.",1),
+  Q('tut',[3,4,5],"Proyecto de vida","vf","Si me equivoco de meta, ya no puedo cambiarla.",null,false,"El proyecto de vida se revisa y se ajusta cuando aprendes algo nuevo de ti o cambian las circunstancias.",1),
+  Q('tut',[3,4,5],"Proyecto de vida","mcq","Para quien quiere ser ingeniero, una meta a corto plazo (SMART) sería…",["mejorar mis notas de matemática este bimestre con práctica semanal", "ser ingeniero algún día", "ganar un millón", "no hacer nada"],0,"Es concreta, medible y tiene plazo: sirve como paso hacia la meta grande.",2),
+  Q('tut',[3,4,5],"Proyecto de vida","mcq","La Beca 18 es…",["un programa del Pronabec que financia estudios superiores a jóvenes de alto rendimiento y recursos limitados", "un seguro médico", "un préstamo de un banco privado", "un concurso deportivo"],0,"Informarte sobre becas te ayuda a planificar cómo financiar tus estudios.",2)
 ];
 
 const BIM_OF = {
@@ -456,7 +585,9 @@ const BIM_OF = {
   'mat|Teorema de Pitágoras': 2, 'com|Conectores lógicos': 2, 'ing|Vocabulary: Family': 2, 'ing|Past simple': 2, 'cyt|Estados de la materia': 2, 'soc|Historia del Perú': 2, 'dpcc|Participación ciudadana': 2,
   'com|Sinónimos y antónimos': 3, 'ept|Emprendimiento': 3, 'rel|Valores': 3
 };
-SEED.forEach(r => { r.bimestre = BIM_OF[r.area + '|' + r.tema] || 1; });
+Object.assign(BIM_OF, { 'mat|Sistemas de ecuaciones': 2, 'mat|Porcentajes y mezclas': 2, 'mat|Interés simple': 2, 'tut|Emociones y autorregulación': 1, 'tut|Convivencia y buen trato': 1, 'tut|Hábitos de estudio': 2, 'tut|Ciberconvivencia': 3, 'tut|Proyecto de vida': 4 });
+const COMP_AUTO = { 'mat|Sistemas de ecuaciones': 'mat2', 'mat|Porcentajes y mezclas': 'mat1', 'mat|Interés simple': 'mat1', 'tut|Emociones y autorregulación': 'tut1', 'tut|Convivencia y buen trato': 'tut2', 'tut|Hábitos de estudio': 'tut3', 'tut|Ciberconvivencia': 'tut2', 'tut|Proyecto de vida': 'tut4' };
+SEED.forEach(r => { r.bimestre = BIM_OF[r.area + '|' + r.tema] || 1; if (!r.competencia && COMP_AUTO[r.area + '|' + r.tema]) r.competencia = COMP_AUTO[r.area + '|' + r.tema]; });
 
 /* ---------- almacenamiento (local o Firebase) ---------- */
 const loadScript = src => new Promise((ok, err) => { const s = document.createElement('script'); const t = setTimeout(() => err(new Error('Tiempo agotado: ' + src)), 10000); s.src = src; s.onload = () => { clearTimeout(t); ok(); }; s.onerror = () => { clearTimeout(t); err(new Error('No cargó ' + src)); }; document.head.appendChild(s); });
@@ -536,6 +667,7 @@ const Store = {
       if (add.length || !cfg.seedv) ops.push(col.doc('retos_' + a.id).set(packItems(have.concat(add))));
     });
     if (!existing.lecciones) ops.push(col.doc('lecciones').set(packItems(LESS_SEED)));
+    else { const hv = new Set(existing.lecciones.map(l => l.id)), nl = LESS_SEED.filter(l => !hv.has(l.id) && !(cfg.seedv >= 4)); if (nl.length) ops.push(col.doc('lecciones').set(packItems(existing.lecciones.concat(nl)))); }
     if (!existing.juegos) ops.push(col.doc('juegos').set(packItems(JUEGOS_SEED)));
     await Promise.all(ops);
     const v = cfg.ver || {}, out = Object.assign({}, cfg, { seedv: SEED_VERSION, ver: { retos: (v.retos || 0) + 1, lecciones: (v.lecciones || 0) + 1, juegos: (v.juegos || 0) + 1 } });
@@ -583,7 +715,8 @@ const Store = {
   async getLecciones() {
     if (this.mode === 'online') return (await this.loadContent()).lecciones;
     let list = this._get('ms_lecciones', null);
-    if (!list) { list = LESS_SEED.slice(); this._set('ms_lecciones', list); }
+    if (!list) { list = LESS_SEED.slice(); this._set('ms_lecciones', list); this._set('ms_lseedv', SEED_VERSION); }
+    else if (this._get('ms_lseedv', 0) < SEED_VERSION) { const hv = new Set(list.map(l => l.id)); LESS_SEED.forEach(l => { if (!hv.has(l.id)) list.push(l); }); this._set('ms_lecciones', list); this._set('ms_lseedv', SEED_VERSION); }
     return list;
   },
   async saveLeccion(l) {
@@ -1537,7 +1670,7 @@ BK('com', 1, [3], 'Tildación general', [
   ['«Lápices» lleva tilde porque es esdrújula.', true, 'LÁ-pi-ces: el acento cae en la antepenúltima sílaba. El singular «lápiz» es grave terminada en z.', 3]
 ]);
 
-const SEED_VERSION = 3;
+const SEED_VERSION = 5;   // 5: sesión de Tutoría «Disciplina y convivencia escolar»
 
 /* =====================================================================
    MI CIUDAD · recursos, catálogo de construcciones y escenario
@@ -1547,7 +1680,7 @@ const SEED_VERSION = 3;
    ===================================================================== */
 const RES = {
   mat: ['🧱', 'Ladrillos'], com: ['📜', 'Papiros'], ing: ['⚓', 'Anclas'], art: ['🖌️', 'Pinturas'], dpcc: ['🪧', 'Carteles'],
-  soc: ['🗿', 'Piedras'], cyt: ['💎', 'Cristales'], edf: ['🥅', 'Redes'], ept: ['🔧', 'Herramientas'], rel: ['🕯️', 'Velas']
+  soc: ['🗿', 'Piedras'], cyt: ['💎', 'Cristales'], edf: ['🥅', 'Redes'], ept: ['🔧', 'Herramientas'], rel: ['🕯️', 'Velas'], tut: ['💛', 'Corazones']
 };
 const CITY_CX = 400, CITY_G = 14, CELL = 2;
 const PYR = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4); PYR.rotateY(Math.PI / 4);
@@ -2501,6 +2634,7 @@ async function tProgreso() {
     </div>
     <div class="panel" style="padding:12px;display:grid;gap:8px;margin-bottom:12px"><b>Reiniciar a todo el grupo mostrado (${list.length})</b><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm alt" data-m="trst" data-k="sem">↺ Ranking semanal</button><button class="btn sm alt" data-m="trst" data-k="xp">↺ XP y ranking general</button><button class="btn sm coral" data-m="trst" data-k="all">↺ Todo el progreso</button></div><span class="mute">Usa los filtros de grado y sección para elegir a quiénes. Se pide confirmación. Si alguien está jugando, se le cierra la sesión.</span></div>
     <div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${list.length}</b>estudiantes</div><div class="kpi"><b>${list.length ? Math.round(list.reduce((a, s) => a + precOf(s), 0) / list.length) : 0}%</b>aciertos promedio</div><div class="kpi"><b>${list.reduce((a, s) => a + Object.keys(s.ok || {}).length, 0)}</b>retos dominados</div></div>
+    ${discTeacherBlock(list)}
     <h3 style="font-size:20px;margin-bottom:6px">Evaluación de entrada y de salida</h3>
     ${evRows ? `<div class="tbl" style="margin-bottom:6px"><table><thead><tr><th>Área</th><th>Entrada (estudiantes)</th><th>Salida (estudiantes)</th><th>Mejora (quienes rindieron ambas)</th></tr></thead><tbody>${evRows}</tbody></table></div><p class="mute" style="margin:0 0 14px">Promedio de aciertos. La mejora son puntos porcentuales, calculados solo con estudiantes que rindieron entrada y salida en esa área.</p>` : '<p class="mute">Aún no hay evaluaciones rendidas. Ábrelas en «Datos y respaldo».</p>'}
     <h3 style="font-size:20px;margin-bottom:6px">Logro por competencia (CNEB)</h3>
@@ -3218,6 +3352,14 @@ function genReto(areaId, tema) {
 
 /* ---------- lecciones (puesto «Aprende») ---------- */
 const LESS_SEED = [
+  { id: "l12", area: 'mat', grados: [3], tema: "Sistemas de ecuaciones", contenido: "# ¿Qué es un sistema de ecuaciones?\nEs un conjunto de dos ecuaciones con las **mismas incógnitas** (x e y). Su **solución** es el par de valores que cumple las dos ecuaciones a la vez.\n# Tres métodos para resolverlo\n- **Sustitución:** despejas una letra en una ecuación y la reemplazas en la otra.\n- **Igualación:** despejas la misma letra en las dos ecuaciones y las igualas.\n- **Reducción:** sumas o restas las ecuaciones para eliminar una incógnita.\n# ¿Cuántas soluciones puede tener?\n- **Una sola:** las rectas se cortan en un punto.\n- **Infinitas:** las dos ecuaciones son la misma recta.\n- **Ninguna:** las rectas son paralelas y se contradicen.\n> Para resolver un problema: 1) define las incógnitas, 2) escribe las dos ecuaciones, 3) resuelve, 4) comprueba en el enunciado.", ejemplo: "Se vendieron 10 entradas entre adultos (a, S/ 5) y niños (n, S/ 3) y se recaudó S/ 38.\nEcuaciones: **a + n = 10** y **5a + 3n = 38**.\nDespeja n = 10 − a y reemplaza: 5a + 3(10 − a) = 38, entonces 2a = 8 y a = 4.\nEntonces n = 6. Comprobación: 5(4) + 3(6) = 20 + 18 = 38. ✔" },
+  { id: "l13", area: 'mat', grados: [3], tema: "Porcentajes y mezclas", contenido: "# Porcentaje de una cantidad\nEl **20 %** de 150 es 0,20 × 150 = 30.\n# Aumentos y descuentos\n- Reducir 25 % es quedarse con el **75 %** de la cantidad (× 0,75).\n- Aumentar 10 % es quedarse con el **110 %** (× 1,10).\n> Los porcentajes de cantidades distintas **no se suman**: 25 % de A y 10 % de B no son 35 % del total.\n# Mezclas\nEn una mezcla, la cantidad de sustancia pura es: **litros × porcentaje**. La mezcla final siempre queda **entre** las concentraciones de lo que mezclas.", ejemplo: "Mezclo 10 L al 20 % de jugo con 30 L al 60 % de jugo.\nJugo puro: 0,20 × 10 + 0,60 × 30 = 2 + 18 = 20 L.\nTotal: 40 L. Concentración: 20 ÷ 40 = **50 %**." },
+  { id: "l14", area: 'mat', grados: [3], tema: "Interés simple", contenido: "# Interés simple\nEs la ganancia que produce un **capital** colocado a una **tasa** durante un **tiempo**:\n**I = C · r · t**\n- C: capital inicial\n- r: tasa (5 % = 0,05)\n- t: tiempo en la misma unidad que la tasa (años si la tasa es anual)\n> En el interés simple el interés se calcula siempre sobre el capital inicial; no «se acumula».\n# Capital repartido\nSi repartes un capital entre dos entidades con tasas distintas, planteas un sistema: la suma de los capitales y la suma de los intereses.", ejemplo: "Reparto S/ 1000 entre A (10 %) y B (20 %) y gano S/ 130 en un año.\na + b = 1000 y 0,10a + 0,20b = 130.\nCon a = 1000 − b: 100 + 0,10b = 130, entonces b = 300 y a = 700. ✔" },
+  { id: "l15", area: 'tut', grados: ALL, tema: "Emociones y autorregulación", contenido: "# Las emociones\nAlegría, tristeza, miedo, rabia, sorpresa… **todas son normales**. No hay emociones «malas»: lo que importa es **qué hacemos** con ellas.\n# Cómo autorregularte\n- **Detente:** haz una pausa antes de responder.\n- **Respira:** inhala lento por la nariz y exhala lento por la boca.\n- **Nombra lo que sientes:** «estoy frustrado», «tengo miedo».\n- **Elige:** ¿qué puedo hacer sin dañar a otros ni a mí?\n> Un mensaje asertivo dice lo que sientes y lo que necesitas, sin agredir: «Me siento molesto cuando me interrumpen; ¿podemos turnarnos?»", ejemplo: "Antes de exponer sientes que el corazón late muy rápido.\n1) Reconoces: «estoy nervioso». 2) Respiras lento 4 veces. 3) Te dices: «me preparé y puedo hacerlo». 4) Empiezas con calma." },
+  { id: "l16", area: 'tut', grados: ALL, tema: "Convivencia y buen trato", contenido: "# Convivir con respeto\nLa convivencia escolar se basa en el **buen trato**, el **diálogo** y el respeto a la **diversidad**.\n# Bullying: ¿cómo reconocerlo?\n- Es una agresión **repetida**.\n- Es **intencional**: busca hacer daño.\n- Hay **desequilibrio de poder**.\n> Si eres testigo, no te rías ni lo grabes: **apoya** a la víctima y **avisa** al tutor, al docente o al director. También existe el portal SíseVe del MINEDU. Pedir ayuda es de valientes.\n# Resolver conflictos\nEscucha, expresa lo que sientes, busca un acuerdo donde ambos ganen.", ejemplo: "Dos compañeros discuten por un material.\nCada uno cuenta qué pasó sin interrumpir. Luego proponen: «lo usamos por turnos». Ambos aceptan. Conflicto resuelto sin gritos ni peleas." },
+  { id: "l17", area: 'tut', grados: ALL, tema: "Hábitos de estudio", contenido: "# Estudiar mejor, no más horas\n- **Horario fijo** y un lugar tranquilo, sin celular.\n- **Pomodoro:** 25 minutos de estudio y 5 de descanso.\n- **Practica:** resuelve ejercicios y explica con tus palabras. Releer no basta.\n- **Organiza** las tareas por fecha de entrega y dificultad.\n- **Duerme bien:** el cerebro fija lo aprendido mientras descansas.\n> Si no entiendes algo, pregunta a tiempo. Las dudas acumuladas se vuelven grandes.", ejemplo: "Lunes: tarea de Comunicación (para el miércoles). Martes: práctica de Matemática (examen el viernes). Plan: lunes 30 min de Comunicación, martes y miércoles 25 min de Matemática en dos bloques, jueves repaso y dormir temprano." },
+  { id: "l18", area: 'tut', grados: ALL, tema: "Ciberconvivencia", contenido: "# Redes y tecnología con responsabilidad\n- **Contraseña segura:** larga, con letras, números y símbolos. No la compartas ni la repitas.\n- **Privacidad:** perfil privado y solo acepta a conocidos.\n- **Piensa antes de publicar:** lo que subes puede quedar guardado.\n- **Verifica** las noticias antes de compartirlas.\n> **Ciberacoso:** usar redes para burlarse o humillar a alguien. Si te pasa o lo ves: no respondas, guarda la evidencia, bloquea y cuéntaselo a un adulto de confianza.", ejemplo: "Un desconocido te pide una foto. No respondes, lo bloqueas, haces captura de pantalla y se lo cuentas a tu tutor o a tu familia." },
+  { id: "l19", area: 'tut', grados: [3,4,5], tema: "Proyecto de vida", contenido: "# Mi proyecto de vida\nEs un plan sobre **quién quiero ser** y **cómo lograrlo**. Se revisa y se ajusta con el tiempo.\n# Pasos\n- **Conócete:** intereses, fortalezas y valores.\n- **Infórmate:** carreras, institutos, becas (por ejemplo, Beca 18 del Pronabec) y oportunidades laborales.\n- **Fija metas SMART:** específicas, medibles, alcanzables, relevantes y con plazo.\n- **Actúa:** pasos pequeños cada bimestre.\n> Equivocarte no te impide cambiar de rumbo: aprender de ello también es avanzar.", ejemplo: "Meta grande: estudiar ingeniería. Meta a corto plazo (SMART): este bimestre subir mi nota de Matemática de 12 a 15, practicando 25 minutos cada día." },
   { id: 'l1', area: 'mat', grados: [1, 2, 3], tema: 'Ecuaciones lineales', contenido: 'Una ecuación es una igualdad con un valor desconocido, normalmente x. Resolverla es encontrar el valor de x que hace verdadera la igualdad.\n\nRegla de oro: lo que haces de un lado, lo haces del otro. Si restas 7 a la izquierda, también restas 7 a la derecha.\n\nPasos: 1) deja las x de un lado y los números del otro; 2) suma o resta para dejar solo el término con x; 3) divide entre el número que acompaña a x.\n\nEjemplo: 2x + 5 = 17 → 2x = 17 − 5 → 2x = 12 → x = 12 ÷ 2 = 6.' },
   { id: 'l2', area: 'mat', grados: [2, 3, 4], tema: 'Teorema de Pitágoras', contenido: 'En un triángulo rectángulo (con un ángulo de 90°), los lados que forman el ángulo recto se llaman catetos y el lado opuesto, el más largo, es la hipotenusa.\n\nTeorema: el cuadrado de la hipotenusa es igual a la suma de los cuadrados de los catetos: c² = a² + b².\n\nPara hallar la hipotenusa: c = √(a² + b²). Para hallar un cateto: b = √(c² − a²).\n\nEjemplo: catetos 3 y 4 → c² = 9 + 16 = 25 → c = 5. La terna 3, 4, 5 es famosa.' },
   { id: 'l3', area: 'mat', grados: [1], tema: 'Fracciones', contenido: 'Una fracción a/b indica que un todo se divide en b partes iguales y se toman a. El numerador (a) es lo que tomas; el denominador (b), el total de partes.\n\nFracciones equivalentes: multiplica o divide numerador y denominador por el mismo número. Ejemplo: 2/3 = 4/6.\n\nSuma: si el denominador es igual, se suman los numeradores. Si es distinto, primero busca fracciones equivalentes con el mismo denominador.\n\nFracción de un número: divide el número entre el denominador y multiplica por el numerador. 3/4 de 20 → 20 ÷ 4 = 5 → 5 × 3 = 15.' },
@@ -3254,6 +3396,7 @@ function lessonHtml(l) {
     + (v ? `<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;border:3px solid var(--ink)"><iframe src="https://www.youtube-nocookie.com/embed/${v}" title="Video de la lección" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><p class="mute" style="margin:0">🎬 Si el video no carga, pide a tu docente que lo proyecte.</p>` : '');
 }
 function openLeccion(areaId, tema) {
+  if (areaId === 'tut' && tema === DISC_TEMA) { openDisc(); return; }   // la sesión guiada reemplaza a la lección simple
   const a = areaById(areaId), me = S.me, k = tkey(areaId, tema), l = leccionDe(areaId, tema), bank = temasDe(areaId)[tema] || [];
   let body;
   if (l) body = lessonHtml(l);
@@ -3459,7 +3602,7 @@ function emojiSprite(ch) {
 function buildAreaWorld(areaId) {
   disposeArea();
   const a = areaById(areaId), temas = temasDe(areaId), names = Object.keys(temas);
-  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]));
+  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || (areaId === 'tut' && n === DISC_TEMA));
   const root = new THREE.Group(); root.position.set(AREA_CX, 0, 0); scene.add(root); areaRoot = root;
   const gcol = '#' + new THREE.Color(a.color).lerp(new THREE.Color('#ffffff'), 0.6).lerp(new THREE.Color(WORLDS[S.bim - 1].ground), 0.35).getHexString();
   const ground = new THREE.Mesh(new THREE.CircleGeometry(110, 48), lam(gcol)); ground.rotation.x = -Math.PI / 2; root.add(ground);
@@ -3564,7 +3707,7 @@ function refreshArea() { if (S.world !== 'area' || !player) return; const pos = 
 
 function openMapa(areaId) {
   const a = areaById(areaId), me = S.me, temas = temasDe(areaId), names = Object.keys(temas);
-  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1])), first = me.nombres.split(' ')[0];
+  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || (areaId === 'tut' && n === DISC_TEMA)), first = me.nombres.split(' ')[0];
   const cards = names.map((t, i) => {
     const dom = Math.round(dominio(areaId, t) * 100);
     return `<div class="tema"><div><h3>${un[i] ? '' : '🔒 '}${esc(t)} ${medalOf(areaId, t)}</h3><span class="mute">${temas[t].length} retos · dominio ${dom}%${bossDone(areaId, t) ? ' · jefe vencido' : ''}</span></div><div style="text-align:right"><button class="btn sm" data-m="goto" data-i="${i}" ${un[i] ? '' : 'disabled'}>Ir allá</button></div><div class="bar" style="--c:${a.color}"><i style="width:${dom}%"></i></div></div>`;
@@ -3572,7 +3715,7 @@ function openMapa(areaId) {
   const say = names.length
     ? `¡Hola, ${esc(first)}! Bienvenido al mundo de ${esc(a.nombre)}. Cada espacio tiene tres puestos: 📖 Aprende, 🎯 Practica y 🏆 Jefe. Vence al jefe de un tema para abrir el siguiente espacio. En el centro hay un parque de juegos y por todo el mundo hay orbes 💎 para recoger.`
     : `Hola, ${esc(first)}. Todavía no hay temas de ${esc(a.nombre)} para ${me.grado}° grado. ¡Vuelve pronto!`;
-  openModal(`${mhead(a.emoji, a.lugar + ' · mapa')}<div class="mbody"><div class="say">${say}</div>${cards}</div>`, { color: a.color });
+  openModal(`${mhead(a.emoji, a.lugar + ' · mapa')}<div class="mbody"><div class="say">${say}</div>${areaId === 'tut' ? discMapCard() : ''}${cards}</div>`, { color: a.color });
 }
 
 /* =====================================================================
@@ -5597,6 +5740,508 @@ async function tBatallasInfo(box) {
   const fin = list.filter(b => b.estado === 'fin').length, act = list.filter(b => b.estado === 'jugando').length, esp = list.filter(b => b.estado === 'esperando' || b.estado === 'listo').length;
   box.insertAdjacentHTML('beforeend', `<div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:14px"><h3 style="font-size:20px">Batallas de equipos y duelos</h3><p class="mute" style="margin:0">${act} en juego · ${esp} esperando rival · ${fin} terminadas.</p><div><button class="btn sm coral" data-m="btClean">Borrar batallas terminadas y antiguas</button></div></div>`);
 }
+
+
+/* =====================================================================
+   SESIÓN DE TUTORÍA · IV BIMESTRE
+   «Disciplina y convivencia escolar: conozco las nuevas normas y asumo
+   mis responsabilidades»
+   Basada en los «Lineamientos para la gestión de la disciplina escolar en
+   la Educación Básica» (Decreto Supremo N.° 021-2026-MINEDU, 7/11/2026)
+   y en la ficha de retos de la tutora.
+   · Teoría con gráficos (8 páginas)
+   · Retos y casos: marcar, verdadero o falso, responder, completar,
+     clasificar, ordenar y casos con varias preguntas
+   · Prueba de salida (una sola vez, con nota vigesimal y revisión)
+   · El docente ve los resultados en «Progreso de estudiantes»
+   ===================================================================== */
+const DISC_TEMA = 'Disciplina y convivencia escolar';
+const DISC_KEY = 'tut|' + DISC_TEMA;
+
+/* ---------- retos del juego (Practica y Jefe del tema) ---------- */
+const DISC_SEED = [];
+(() => {
+  const add = (id, tipo, enun, ops, corr, expl, dif) => {
+    const o = Q('tut', ALL, DISC_TEMA, tipo, enun, ops, corr, expl, dif || 1);
+    o.id = id; o.bimestre = 4; o.competencia = 'tut2'; DISC_SEED.push(o); SEED.push(o);
+  };
+  add('dsc01', 'mcq', 'Según los nuevos lineamientos, la disciplina escolar es…', ['solo un castigo para corregir malas conductas', 'un proceso formativo basado en valores y respeto mutuo', 'un reemplazo de los protocolos contra la violencia escolar', 'una lista de prohibiciones solo para estudiantes'], 1, 'La disciplina busca formarte: que aprendas a convivir, asumir las consecuencias de tus actos y reparar el daño.');
+  add('dsc02', 'vf', 'Si llego tarde o con el uniforme incompleto, el colegio puede impedirme el ingreso.', null, false, 'Falso. Nunca se puede impedir tu ingreso al colegio. La falta se corrige con otras medidas, pero estando dentro.');
+  add('dsc03', 'mcq', 'Distraerse en clase o distraer a los compañeros es una falta…', ['leve', 'grave', 'muy grave', 'no es falta'], 0, 'Es una falta leve: la atiende el docente en el aula con una medida correctiva.');
+  add('dsc04', 'mcq', 'Ante una falta leve, ¿quién aplica la medida correctiva?', ['El docente, en el aula', 'El director', 'La UGEL', 'La Policía'], 0, 'Las faltas leves las atiende el docente en el aula. Las graves y muy graves se comunican a la dirección.');
+  add('dsc05', 'vf', 'Antes de que se decida una medida, el estudiante tiene derecho a dar su versión de los hechos.', null, true, 'Verdadero. Siempre deben escucharte antes de decidir.');
+  add('dsc06', 'num', 'Un docente presencia una falta grave. ¿En cuántas horas como máximo debe registrarla y comunicarla a la dirección?', null, 24, 'En un plazo no mayor de 24 horas.', 2);
+  add('dsc07', 'num', '¿Cuántos días hábiles puede durar, como máximo, una suspensión temporal?', null, 3, 'La suspensión temporal dura hasta 3 días hábiles.');
+  add('dsc08', 'num', '¿Con cuántas suspensiones en el año escolar corresponde la matrícula condicional?', null, 2, 'Con dos suspensiones en el año corresponde la matrícula condicional.', 2);
+  add('dsc09', 'num', '¿Con cuántas suspensiones en el año se aplica la separación definitiva (expulsión)?', null, 3, 'Con la tercera suspensión en el año se aplica la separación definitiva.', 2);
+  add('dsc10', 'mcq', '¿Cuál de estas es una medida correctiva (formativa)?', ['Matrícula condicional', 'Reparación del daño', 'Suspensión temporal', 'Separación definitiva'], 1, 'Reparar el daño es una medida correctiva: te ayuda a asumir y corregir lo que hiciste. Las otras son medidas disciplinarias del director.');
+  add('dsc11', 'mcq', 'Tomás llevó un cigarrillo electrónico al colegio y lo consumió en el baño, sin venderlo a nadie. ¿Cómo se clasifica su conducta?', ['Falta leve', 'Falta grave', 'Falta muy grave', 'No es falta'], 1, 'Poseer o consumir sustancias prohibidas es falta grave. Si lo vendiera o promoviera, sería muy grave.', 2);
+  add('dsc12', 'mcq', 'Una estudiante presenta a la dirección una queja formal y de buena fe sobre la calificación de un examen. ¿Cómo se considera?', ['Falta leve', 'Falta grave, por atentar contra la imagen institucional', 'Falta muy grave', 'No es falta'], 3, 'Reclamar con respeto y de buena fe es tu derecho. No es falta.', 2);
+  add('dsc13', 'mcq', 'Joaquín creó un perfil falso en redes sociales haciéndose pasar por su profesora. ¿Cómo se clasifica y quién interviene?', ['Falta leve; interviene el docente', 'Falta grave; interviene el docente', 'Falta muy grave; interviene el director y, si puede ser delito, se comunica a la comisaría o fiscalía', 'No es falta, porque ocurrió fuera del colegio'], 2, 'Suplantar la identidad en redes es falta muy grave, aunque ocurra fuera del colegio, porque daña a la comunidad educativa.', 3);
+  add('dsc14', 'vf', 'Toda falta muy grave termina en expulsión automática, sin valorar la edad, el historial ni el arrepentimiento del estudiante.', null, false, 'Falso. No hay expulsión automática: se valoran la edad, los antecedentes, las circunstancias, el daño y la actitud del estudiante.', 2);
+  add('dsc15', 'mcq', 'Usar el celular en clase sin autorización, para algo ajeno a la clase, es una falta…', ['leve', 'grave', 'muy grave', 'no es falta'], 1, 'El uso no autorizado del celular u otros dispositivos es falta grave. Úsalo solo cuando tu docente lo autorice para aprender.');
+  add('dsc16', 'mcq', 'Si una conducta puede ser un delito (por ejemplo, una extorsión), el colegio debe…', ['comunicarla de inmediato a la Policía o al Ministerio Público', 'resolverla en secreto', 'esperar hasta fin de año', 'publicarla en redes'], 0, 'Las conductas que pueden ser delito se comunican de inmediato a la comisaría o a la fiscalía.', 2);
+  add('dsc17', 'vf', 'Como castigo, un colegio puede dejar a un estudiante sin agua, sin comida o sin ir al baño.', null, false, 'Falso. Nunca se te puede privar de alimentos, agua, servicios higiénicos, descanso o atención de salud.');
+  add('dsc18', 'mcq', 'Si un estudiante es separado definitivamente, ¿qué hace la UGEL?', ['Le asegura una vacante en un colegio público para que siga estudiando', 'Lo deja sin estudiar ese año', 'Le cobra una multa', 'Nada'], 0, 'El director informa a la UGEL para que el estudiante tenga una alternativa de estudios en un colegio público.', 2);
+  add('dsc19', 'vf', 'Reincidir en tres o más faltas leves durante el año se considera falta grave.', null, true, 'Verdadero. La reincidencia en faltas leves se convierte en falta grave.', 2);
+  add('dsc20', 'mcq', 'Rosa tiene diabetes y usa un reloj inteligente conectado a su sensor de glucosa. Para que su uso sea plenamente válido, su familia debe…', ['acreditar ante el colegio su problema de salud', 'no hacer nada: todos pueden usar relojes', 'pedir permiso a sus compañeros', 'pedirle que lo esconda'], 0, 'Un dispositivo por motivos de salud se permite cuando la familia lo acredita ante el colegio con el documento que lo respalde.', 2);
+})();
+const DISC_IDS = new Set(DISC_SEED.map(r => r.id));
+/* si la base en línea aún no tiene estos retos (el docente todavía no entró al panel), se agregan en memoria */
+{
+  const _lc = Store.loadContent.bind(Store);
+  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos) && !c.retos.some(r => DISC_IDS.has(r.id))) c.retos = c.retos.concat(DISC_SEED); return c; };
+}
+
+/* ---------- gráficos (SVG generado) ---------- */
+const DS_INK = '#1b2440';
+const svgT = (x, y, lines, o = {}) => {
+  const fs = o.fs || 15, lh = o.lh || fs * 1.22, fw = o.fw || 800, anchor = o.anchor || 'middle', fill = o.fill || DS_INK;
+  const L = Array.isArray(lines) ? lines : [lines], y0 = y - (L.length - 1) * lh / 2;
+  return `<text x="${x}" y="${y0}" text-anchor="${anchor}" dominant-baseline="middle" font-family="Nunito,Segoe UI,sans-serif" font-weight="${fw}" font-size="${fs}" fill="${fill}">${L.map((t, i) => `<tspan x="${x}" y="${y0 + i * lh}">${esc(t)}</tspan>`).join('')}</text>`;
+};
+const svgBox = (x, y, w, h, fill, lines, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx || 12}" fill="${fill}" stroke="${DS_INK}" stroke-width="${o.sw || 3}"${o.dash ? ' stroke-dasharray="7 5"' : ''}/>` + svgT(x + w / 2, y + h / 2, lines, o);
+const svgArrow = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || DS_INK}" stroke-width="${o.w || 4}" stroke-linecap="round" marker-end="url(#dsArr)"${o.dash ? ' stroke-dasharray="6 5"' : ''}/>`;
+const svgWrap = (vb, label, body) => `<div class="dsfig"><svg viewBox="${vb}" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="dsArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${DS_INK}"/></marker></defs>${body}</svg></div>`;
+
+const DS_G = {
+  balanza: () => svgWrap('0 0 640 250', 'Balanza: mis derechos y mis responsabilidades se equilibran con el respeto mutuo',
+    `<rect x="2" y="2" width="636" height="246" rx="18" fill="#eef4ff"/>
+     <rect x="314" y="62" width="12" height="138" fill="${DS_INK}"/>
+     <polygon points="250,222 390,222 358,190 282,190" fill="#ffc233" stroke="${DS_INK}" stroke-width="4" stroke-linejoin="round"/>
+     <rect x="96" y="50" width="448" height="15" rx="7.5" fill="${DS_INK}"/>
+     <circle cx="320" cy="57" r="15" fill="#ffc233" stroke="${DS_INK}" stroke-width="4"/>
+     <path d="M160 64 L112 132 M160 64 L208 132 M480 64 L432 132 M480 64 L528 132" stroke="${DS_INK}" stroke-width="3" fill="none"/>
+     ${svgBox(66, 128, 188, 74, '#2fbf9b', ['MIS', 'DERECHOS'], { fs: 20, fill: '#fff', rx: 16, sw: 4 })}
+     ${svgBox(386, 128, 188, 74, '#ff6b57', ['MIS', 'RESPONSABILIDADES'], { fs: 17, fill: '#fff', rx: 16, sw: 4 })}
+     ${svgT(320, 237, 'RESPETO MUTUO', { fs: 15, fw: 900 })}
+     ${svgT(320, 24, 'Disciplina escolar = proceso formativo', { fs: 16, fw: 900 })}`),
+
+  queEs: () => svgWrap('0 0 640 260', 'La disciplina escolar une valores, respeto mutuo y autoridad docente para lograr buena convivencia',
+    `${svgBox(14, 20, 170, 58, '#fff3c4', ['Valores'], { fs: 18 })}
+     ${svgBox(14, 101, 170, 58, '#dff7ee', ['Respeto mutuo'], { fs: 18 })}
+     ${svgBox(14, 182, 170, 58, '#e0ecff', ['Autoridad', 'del docente'], { fs: 16 })}
+     ${svgArrow(188, 49, 238, 112)}${svgArrow(188, 130, 238, 130)}${svgArrow(188, 211, 238, 148)}
+     <circle cx="330" cy="130" r="86" fill="#ffc233" stroke="${DS_INK}" stroke-width="4"/>
+     ${svgT(330, 130, ['DISCIPLINA', 'ESCOLAR', '(proceso', 'formativo)'], { fs: 16, fw: 900 })}
+     ${svgArrow(420, 130, 462, 130)}
+     ${svgBox(468, 82, 160, 96, '#2fbf9b', ['Buena', 'convivencia', 'y aprendizaje'], { fs: 17, fill: '#fff' })}
+     ${svgBox(468, 200, 160, 46, '#ffe9e9', ['No es solo castigo'], { fs: 14, dash: 1 })}`),
+
+  semaforo: () => svgWrap('0 0 640 330', 'Semáforo de faltas: leve, grave y muy grave',
+    `<rect x="18" y="12" width="112" height="306" rx="26" fill="${DS_INK}"/>
+     <circle cx="74" cy="66" r="38" fill="#22c55e" stroke="#fff" stroke-width="4"/>
+     <circle cx="74" cy="165" r="38" fill="#fbbf24" stroke="#fff" stroke-width="4"/>
+     <circle cx="74" cy="264" r="38" fill="#ef4444" stroke="#fff" stroke-width="4"/>
+     ${svgT(74, 66, 'LEVE', { fs: 14, fill: '#fff', fw: 900 })}${svgT(74, 165, 'GRAVE', { fs: 14, fw: 900 })}${svgT(74, 264, ['MUY', 'GRAVE'], { fs: 13, fill: '#fff', fw: 900 })}
+     <rect x="146" y="22" width="480" height="88" rx="14" fill="#e3f8ee" stroke="${DS_INK}" stroke-width="3"/>
+     ${svgT(162, 44, 'FALTA LEVE · la atiende el docente en el aula', { anchor: 'start', fs: 15, fw: 900 })}
+     ${svgT(162, 80, ['Distraerse o distraer a los compañeros,', 'no prestar atención en clase.'], { anchor: 'start', fs: 14, fw: 700 })}
+     <rect x="146" y="121" width="480" height="88" rx="14" fill="#fff3c4" stroke="${DS_INK}" stroke-width="3"/>
+     ${svgT(162, 143, 'FALTA GRAVE · se comunica a la dirección', { anchor: 'start', fs: 15, fw: 900 })}
+     ${svgT(162, 179, ['Celular sin permiso, amenazas, humillaciones, empujones,', 'tardanzas reiteradas, sustancias prohibidas.'], { anchor: 'start', fs: 14, fw: 700 })}
+     <rect x="146" y="220" width="480" height="88" rx="14" fill="#ffe1e1" stroke="${DS_INK}" stroke-width="3"/>
+     ${svgT(162, 242, 'FALTA MUY GRAVE · la ve el director', { anchor: 'start', fs: 15, fw: 900 })}
+     ${svgT(162, 278, ['Acoso y ciberacoso, extorsión, cupos, armas, robo,', 'suplantar identidad, difundir imágenes íntimas.'], { anchor: 'start', fs: 14, fw: 700 })}`),
+
+  flujo: () => svgWrap('0 0 640 330', 'Quién actúa y en qué plazo ante cada tipo de falta',
+    `${svgT(12, 18, 'SI ES FALTA LEVE', { anchor: 'start', fs: 14, fw: 900, fill: '#15803d' })}
+     ${svgBox(10, 32, 170, 62, '#e3f8ee', ['Falta leve'], { fs: 16 })}${svgArrow(184, 63, 222, 63)}
+     ${svgBox(228, 32, 180, 62, '#fff', ['El docente la atiende', 'en el aula'], { fs: 14 })}${svgArrow(412, 63, 450, 63)}
+     ${svgBox(456, 32, 174, 62, '#e3f8ee', ['Medida correctiva', '(p. ej., amonestación)'], { fs: 13 })}
+     ${svgT(12, 122, 'SI ES FALTA GRAVE O MUY GRAVE', { anchor: 'start', fs: 14, fw: 900, fill: '#b91c1c' })}
+     ${svgBox(10, 136, 140, 76, '#ffe1e1', ['Falta grave', 'o muy grave'], { fs: 15 })}${svgArrow(154, 174, 172, 174)}
+     ${svgBox(176, 136, 140, 76, '#fff', ['El docente la', 'registra y avisa', 'a la dirección'], { fs: 13 })}${svgArrow(320, 174, 338, 174)}
+     ${svgBox(342, 136, 140, 76, '#fff', ['El director', 'escucha tu', 'versión y decide'], { fs: 13 })}${svgArrow(486, 174, 504, 174)}
+     ${svgBox(508, 136, 122, 76, '#e0ecff', ['Se informa', 'a tu familia'], { fs: 13 })}
+     <rect x="178" y="220" width="136" height="30" rx="15" fill="#ffc233" stroke="${DS_INK}" stroke-width="3"/>${svgT(246, 235, '⏱ máximo 24 horas', { fs: 13, fw: 900 })}
+     ${svgArrow(412, 214, 412, 266, { dash: 1 })}
+     ${svgBox(280, 270, 350, 50, '#fde68a', ['¿Puede ser delito? → Policía o Fiscalía, de inmediato'], { fs: 13, dash: 1 })}`),
+
+  escalera: () => {
+    const st = [['Amonestación', 'verbal', 'o escrita'], ['Reparación', 'del daño'], ['Restricción', 'temporal', '(recreo o', 'actividades)'], ['Separación', 'temporal', 'del aula'], ['Suspensión', 'hasta 3', 'días hábiles'], ['Matrícula', 'condicional'], ['Separación', 'definitiva', '(expulsión)']];
+    let b = '';
+    st.forEach((l, i) => { const h = 70 + i * 26, x = 10 + i * 89, y = 246 - h, c = i < 4 ? '#c9f2df' : i < 6 ? '#ffd6b8' : '#ff9a8b'; b += `<rect x="${x}" y="${y}" width="84" height="${h}" rx="10" fill="${c}" stroke="${DS_INK}" stroke-width="3"/>` + svgT(x + 42, y + 14 + (l.length - 1) * 7, l, { fs: 11, lh: 14 }); });
+    b += `<path d="M12 258 h350" stroke="#15803d" stroke-width="5" stroke-linecap="round"/><path d="M368 258 h262" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/>`;
+    b += svgT(187, 280, 'MEDIDAS CORRECTIVAS (formativas)', { fs: 13, fw: 900, fill: '#15803d' }) + svgT(187, 298, 'aplicadas por el docente o la dirección', { fs: 12, fw: 700 });
+    b += svgT(499, 280, 'MEDIDAS DISCIPLINARIAS', { fs: 13, fw: 900, fill: '#b91c1c' }) + svgT(499, 298, 'las decide el director', { fs: 12, fw: 700 });
+    b += svgT(14, 16, '▲ más severa →', { anchor: 'start', fs: 12, fw: 800, fill: '#5b6686' });
+    return svgWrap('0 0 640 310', 'Escalera de medidas, de la menos severa a la más severa', b);
+  },
+
+  contador: () => svgWrap('0 0 640 200', 'Contador de suspensiones en el año escolar',
+    `<circle cx="70" cy="70" r="46" fill="#fff3c4" stroke="${DS_INK}" stroke-width="4"/>${svgT(70, 62, '1.ª', { fs: 24, fw: 900 })}${svgT(70, 88, 'suspensión', { fs: 12 })}
+     ${svgArrow(122, 70, 170, 70)}
+     <circle cx="226" cy="70" r="46" fill="#ffd6b8" stroke="${DS_INK}" stroke-width="4"/>${svgT(226, 62, '2.ª', { fs: 24, fw: 900 })}${svgT(226, 88, 'suspensión', { fs: 12 })}
+     ${svgArrow(278, 70, 326, 70)}
+     <circle cx="382" cy="70" r="46" fill="#ff9a8b" stroke="${DS_INK}" stroke-width="4"/>${svgT(382, 62, '3.ª', { fs: 24, fw: 900 })}${svgT(382, 88, 'suspensión', { fs: 12 })}
+     ${svgArrow(434, 70, 470, 70, { dash: 1 })}
+     ${svgBox(476, 30, 156, 80, '#e0ecff', ['La UGEL asegura', 'una vacante en un', 'colegio público'], { fs: 13 })}
+     ${svgBox(160, 136, 132, 52, '#ffd6b8', ['Matrícula', 'condicional'], { fs: 14 })}${svgArrow(226, 120, 226, 132)}
+     ${svgBox(316, 136, 132, 52, '#ff9a8b', ['Separación', 'definitiva'], { fs: 14 })}${svgArrow(382, 120, 382, 132)}
+     ${svgT(14, 162, ['Cuentan las', 'del mismo año'], { anchor: 'start', fs: 12, fw: 700, fill: '#5b6686' })}`),
+
+  escudo: () => `<div class="dsfig" style="max-width:150px;margin:auto"><svg viewBox="0 0 200 230" role="img" aria-label="Escudo de garantías" xmlns="http://www.w3.org/2000/svg"><path d="M100 10 L182 42 C182 128 150 186 100 218 C50 186 18 128 18 42 Z" fill="#2fbf9b" stroke="${DS_INK}" stroke-width="6" stroke-linejoin="round"/><path d="M100 34 L160 58 C160 124 136 168 100 192 C64 168 40 124 40 58 Z" fill="#fff" stroke="${DS_INK}" stroke-width="3"/><path d="M66 112 L92 138 L138 86" fill="none" stroke="#22a06b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`,
+
+  criterios: () => svgWrap('0 0 640 270', 'Criterios para decidir una medida justa',
+    `${svgBox(10, 100, 130, 70, '#ffe1e1', ['La falta', 'cometida'], { fs: 16 })}${svgArrow(144, 135, 196, 135)}
+     <path d="M202 18 L438 18 L376 252 L264 252 Z" fill="#eef4ff" stroke="${DS_INK}" stroke-width="4" stroke-linejoin="round"/>
+     ${svgBox(232, 30, 176, 34, '#fff3c4', ['Edad y desarrollo'], { fs: 13, rx: 17 })}
+     ${svgBox(240, 74, 160, 34, '#fff3c4', ['Antecedentes'], { fs: 13, rx: 17 })}
+     ${svgBox(250, 118, 140, 34, '#fff3c4', ['Circunstancias'], { fs: 13, rx: 17 })}
+     ${svgBox(258, 162, 124, 34, '#fff3c4', ['Daño causado'], { fs: 13, rx: 17 })}
+     ${svgBox(270, 206, 100, 38, '#fff3c4', ['Actitud y', 'reparación'], { fs: 11, rx: 17, lh: 12 })}
+     ${svgArrow(444, 135, 496, 135)}
+     ${svgBox(502, 92, 130, 86, '#2fbf9b', ['Medida', 'justa y', 'proporcional'], { fs: 15, fill: '#fff' })}`)
+};
+const dsTiles = arr => `<div class="dstiles">${arr.map(([e, t, d]) => `<div class="dstile"><div class="em">${e}</div><b>${esc(t)}</b>${d ? `<span>${esc(d)}</span>` : ''}</div>`).join('')}</div>`;
+const dsP = t => `<p class="dsp">${t}</p>`;
+const dsUl = items => `<ul class="dsul">${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+const dsTip = t => `<div class="say" style="margin:0">💡 ${t}</div>`;
+
+/* ---------- teoría (8 páginas) ---------- */
+const DISC_TEO = [
+  { e: '📜', t: '¿Qué son las nuevas normas?', h: () =>
+    DS_G.balanza()
+    + dsP('El <b>7 de noviembre de 2026</b> se aprobaron los <b>«Lineamientos para la gestión de la disciplina escolar en la Educación Básica»</b> (Decreto Supremo N.° 021-2026-MINEDU). Rigen en <b>todos los colegios</b>, públicos y privados.')
+    + dsP('Su finalidad es <b>devolver la autoridad del docente</b> en el aula y fortalecer el <b>respeto mutuo</b> entre estudiantes, docentes, directivos y familias.')
+    + DS_G.queEs()
+    + dsP('La <b>disciplina escolar</b> es un <b>proceso formativo</b> basado en valores y respeto mutuo. No se trata solo de castigar: busca que aprendas a asumir las consecuencias de tus actos y a reparar el daño.')
+    + dsTip('Estas normas <b>no reemplazan</b> los protocolos de atención de la violencia escolar (como el reporte en SíseVe): se complementan.') },
+  { e: '🎒', t: 'Lo que se espera de mí', h: () =>
+    dsP('Las normas te piden cumplir responsabilidades que hacen posible una buena convivencia:')
+    + dsTiles([['⏰', 'Puntualidad', 'Llegar a tiempo. Las tardanzas injustificadas reiteradas son falta grave.'], ['👕', 'Uniforme y aseo', 'Usar bien el uniforme y cuidar tu higiene.'], ['📵', 'Celular guardado', 'Solo se usa si el docente lo autoriza para aprender.'], ['🤝', 'Respeto a todos', 'Sin insultos, burlas, amenazas ni empujones.'], ['🏫', 'Cuidar lo de todos', 'Dañar los bienes del colegio es falta grave.'], ['📚', 'Cumplir mis deberes', 'Atender en clase y hacer mis tareas.']])
+    + dsP('La Ley N.° 32385 regula el uso de celulares en los colegios. En los <b>colegios públicos</b>, la norma de presentación personal no permite maquillaje, aretes, piercings, anillos, cadenas, pulseras, tatuajes ni cabello pintado. Los <b>colegios privados</b> fijan estas reglas en su reglamento interno.')
+    + dsTip('Tu familia también tiene responsabilidades: acompañarte y estar informada de lo que pasa en el colegio.') },
+  { e: '🚦', t: 'El semáforo de las faltas', h: () =>
+    DS_G.semaforo()
+    + dsP('Las faltas se clasifican en tres niveles. Algunos ejemplos:')
+    + `<div class="grid2"><div class="dscard" style="background:#fff3c4"><b>🟡 Graves</b>${dsUl(['Agresiones físicas sin lesiones, agresiones psicológicas, amenazas y humillaciones', 'Usar el celular u otros dispositivos sin autorización', 'Tardanzas injustificadas reiteradas', 'Reincidir en <b>tres o más faltas leves</b> en el año', 'Poseer o consumir sustancias prohibidas (por ejemplo, el cigarrillo electrónico)', 'Dañar los bienes del colegio', 'Incitar a otros a retos, apuestas o actividades de riesgo'])}</div>`
+    + `<div class="dscard" style="background:#ffe1e1"><b>🔴 Muy graves</b>${dsUl(['Acoso escolar (bullying) y ciberacoso', 'Violencia o acoso sexual y discriminación', 'Amenazas graves, extorsión y cobro de «cupos»', 'Promover o vender drogas', 'Tener o usar armas o explosivos', 'Robo y falsificación de documentos oficiales', 'Suplantar la identidad de alguien en redes', 'Difundir sin permiso imágenes, audios o datos que vulneren la intimidad'])}</div></div>`
+    + dsTip('Presentar una <b>queja respetuosa y de buena fe</b> NO es falta: tienes derecho a reclamar.') },
+  { e: '👩‍🏫', t: '¿Quién actúa y en qué plazo?', h: () =>
+    DS_G.flujo()
+    + dsUl(['<b>Falta leve:</b> la atiende el <b>docente en el aula</b> con una medida correctiva, como una amonestación verbal.', '<b>Falta grave o muy grave:</b> el docente la <b>registra</b> y la <b>comunica a la dirección</b> en un plazo <b>no mayor de 24 horas</b>.', 'El <b>director</b> conduce el proceso: te escucha, analiza el caso y <b>decide la medida</b>.', 'Tu <b>familia</b> es comunicada formalmente de lo que se decide.', 'Si la conducta <b>puede ser un delito</b>, se comunica <b>de inmediato</b> a la Policía (comisaría) o al Ministerio Público (fiscalía).'])
+    + dsTip('El docente tiene autoridad para orientar y mantener el orden en el aula: respetarla es parte de la convivencia.') },
+  { e: '🪜', t: 'Medidas correctivas y disciplinarias', h: () =>
+    DS_G.escalera()
+    + `<div class="grid2"><div class="dscard" style="background:#e3f8ee"><b>✅ Medidas correctivas (formativas)</b>${dsUl(['Amonestación verbal o escrita', 'Reparación del daño causado', 'Restricción temporal de recreos o actividades extracurriculares', 'Separación temporal del aula, <b>sin salir del colegio</b> y con supervisión'])}</div>`
+    + `<div class="dscard" style="background:#ffe9e9"><b>⚠️ Medidas disciplinarias (las decide el director)</b>${dsUl(['Suspensión temporal: <b>hasta 3 días hábiles</b>', 'Matrícula condicional', 'Separación definitiva (expulsión)'])}</div></div>`
+    + DS_G.contador()
+    + dsP('La <b>separación definitiva</b> procede ante <b>tres suspensiones</b> en el año, una <b>falta muy grave</b> que lo amerite o conductas reiteradas que hagan inviable la permanencia. En ese caso, el director informa a la <b>UGEL</b> para que el estudiante siga estudiando en un colegio público.') },
+  { e: '🛡️', t: 'Mis garantías', h: () =>
+    `<div class="dsgar">${DS_G.escudo()}<div>${dsP('Aunque cometas una falta, <b>tienes derechos</b> que el colegio debe respetar siempre:')}${dsUl(['👂 <b>Ser escuchado:</b> dar tu versión de los hechos antes de que se decida.', '👪 Que tu <b>familia sea informada</b> formalmente.', '🚫 <b>Nunca</b> castigo físico o humillante, insultos, burlas ni trato denigrante.', '🚫 <b>Nunca</b> privarte de alimentos, agua, servicios higiénicos, descanso o atención de salud.', '🚫 <b>Nunca</b> discriminarte.', '🚫 <b>Nunca</b> impedirte el ingreso al colegio por llegar tarde o por el uniforme.', '♿ Recibir los <b>apoyos</b> que necesites si tienes discapacidad o necesidades educativas específicas.'])}</div></div>`
+    + dsTip('Derechos y responsabilidades van juntos: exigir respeto también es respetar.') },
+  { e: '⚖️', t: '¿Cómo se decide la medida?', h: () =>
+    DS_G.criterios()
+    + dsP('El director no aplica las medidas «al azar» ni de forma automática. Antes de decidir, considera:')
+    + dsUl(['Tu <b>edad</b> y desarrollo.', 'Tus <b>antecedentes</b> (si es la primera vez o si reincides).', 'Las <b>circunstancias</b> en que ocurrió.', 'El <b>daño</b> causado a otras personas o a los bienes.', 'Tu <b>actitud</b>: si reconoces lo que hiciste y reparas el daño.'])
+    + dsTip('No existe la expulsión automática: <b>cada caso se analiza</b> y la medida debe ser proporcional a la falta.') },
+  { e: '📌', t: 'Situaciones especiales', h: () =>
+    dsTiles([['📱', 'Celular', 'Usarlo sin autorización y para algo ajeno a la clase es falta grave.'], ['⌚', 'Dispositivo por salud', 'Se permite si tu familia acredita ante el colegio el problema de salud.'], ['📝', 'Reclamos', 'Una queja formal y de buena fe no es falta.'], ['🌐', 'Redes sociales', 'Lo que haces en internet también cuenta si daña a tu comunidad educativa.'], ['🔁', 'Reincidencia', 'Tres o más faltas leves en el año se vuelven falta grave.'], ['🚔', 'Posibles delitos', 'Se comunican de inmediato a la comisaría o a la fiscalía.']])
+    + dsTip('Antes de actuar, pregúntate: <b>¿esto respeta a los demás y a mí mismo?</b> Si la respuesta es no, detente.') }
+];
+
+/* ---------- retos y casos ---------- */
+const CL4 = ['Leve', 'Grave', 'Muy grave', 'No es falta'];
+const DS_GAR = [['castig', 'golpe', 'pegar', 'humill', 'insult', 'burla', 'maltrat', 'denigr', 'violencia'], ['comida', 'aliment', 'agua', 'bano', 'servicio', 'higien', 'descanso', 'salud', 'necesidad'], ['discrimin'], ['ingres', 'entrar', 'puerta', 'afuera', 'fuera del colegio'], ['discapacid', 'apoyo']];
+const DISC_RETOS = [
+  { id: 'r1', t: 'mcq', q: 'Según la idea central de la norma, ¿qué es la disciplina escolar?', ops: ['Solo un castigo para corregir las malas conductas.', 'Un proceso formativo basado en valores y respeto mutuo.', 'Un reemplazo de los protocolos de atención de la violencia.', 'Una lista de prohibiciones que solo deben cumplir los estudiantes.'], c: 1, ex: 'La disciplina escolar es formativa: te ayuda a convivir y a asumir tus responsabilidades. No reemplaza los protocolos contra la violencia.' },
+  { id: 'r2', t: 'vf', q: 'Si llego tarde o con el uniforme incompleto, el colegio puede impedirme el ingreso.', c: false, ex: 'Falso. Nunca se puede impedir tu ingreso. Las tardanzas reiteradas sí son falta, pero se corrigen estando dentro del colegio.' },
+  { id: 'r3', t: 'mcq', q: 'Distraerse en clase o distraer a los compañeros es una falta…', ops: ['Leve', 'Grave', 'Muy grave', 'No es falta'], c: 0, ex: 'Es una falta leve: la atiende el docente en el aula.' },
+  { id: 'r4', t: 'txt', q: '¿Quién aplica las medidas correctivas cuando un estudiante comete una falta leve? Responde en pocas palabras.', groups: [['docente', 'profesor', 'profe', 'maestr', 'tutor']], need: 1, model: 'El docente, en el aula.', ex: 'Las faltas leves las resuelve el docente en el aula.' },
+  { id: 'r5', t: 'vf', q: 'Antes de que se decida una medida, el estudiante tiene derecho a dar su versión de los hechos.', c: true, ex: 'Verdadero. Ser escuchado es una de tus garantías.' },
+  { id: 'r6', t: 'mcq', q: 'Tomás llevó un cigarrillo electrónico al colegio y lo consumió en el baño, sin venderlo a nadie. ¿Cómo se clasifica su conducta?', ops: ['Falta leve', 'Falta grave', 'Falta muy grave', 'No es falta'], c: 1, ex: 'Poseer o consumir sustancias prohibidas es falta grave. Venderlas o promoverlas sería muy grave.' },
+  { id: 'r7', t: 'txt', q: 'Una docente presencia una falta grave en el patio. ¿En qué plazo máximo debe registrarla y comunicarla a la dirección?', groups: [['24', 'veinticuatro', 'un dia', '1 dia']], need: 1, model: 'En un plazo no mayor de 24 horas.', ex: 'El plazo máximo es de 24 horas.' },
+  { id: 'r8', t: 'vf', q: 'Una suspensión temporal puede durar hasta cinco días hábiles.', c: false, ex: 'Falso. La suspensión temporal dura hasta 3 días hábiles.' },
+  { id: 'r9', t: 'mcq', q: '¿Cuál de las siguientes es una medida correctiva (formativa)?', ops: ['Matrícula condicional', 'Reparación del daño', 'Suspensión temporal', 'Separación definitiva'], c: 1, ex: 'Reparar el daño es correctivo. Las demás son medidas disciplinarias que decide el director.' },
+  { id: 'r10', t: 'txt', q: 'Menciona dos garantías del estudiante, es decir, dos cosas que el colegio NUNCA hará al aplicar una medida.', groups: DS_GAR, need: 2, model: 'Dos cualesquiera: no usar castigo físico o humillante; no privarte de alimentos, agua, baño, descanso o salud; no discriminarte; no impedirte el ingreso.', ex: 'Estas garantías protegen tu dignidad incluso cuando cometes una falta.' },
+  { id: 'r11', t: 'mcq', q: 'Una estudiante presenta a la dirección una queja formal, de buena fe, sobre la calificación de un examen. ¿Cómo se considera esta conducta?', ops: ['Falta leve', 'Falta grave, por atentar contra la imagen institucional', 'Falta muy grave', 'No es falta'], c: 3, ex: 'Reclamar con respeto y de buena fe es un derecho. No es falta.' },
+  { id: 'r12', t: 'mcq', q: 'Joaquín creó un perfil falso en redes sociales haciéndose pasar por su profesora de Comunicación. ¿Cómo se clasifica y quién interviene?', ops: ['Falta leve; interviene el docente.', 'Falta grave; interviene el docente.', 'Falta muy grave; interviene el director y, si puede ser delito, se comunica a la comisaría o fiscalía.', 'No es falta, porque ocurrió fuera del colegio.'], c: 2, ex: 'Suplantar la identidad en redes es muy grave aunque ocurra fuera del colegio.' },
+  { id: 'r13', t: 'vf', q: 'Toda falta muy grave termina en expulsión automática, sin valorar la edad, el historial ni el arrepentimiento del estudiante.', c: false, ex: 'Falso. Cada caso se analiza con criterios: edad, antecedentes, circunstancias, daño y actitud.' },
+  { id: 'r14', t: 'txt', q: 'Rosa tiene diabetes y usa un reloj inteligente conectado a un sensor que mide su glucosa, pero su familia no ha presentado ningún documento al colegio. ¿Qué debe hacer su familia para que el uso del reloj sea plenamente válido?', groups: [['acredit', 'document', 'certificad', 'constancia', 'informe', 'receta', 'sustent', 'justific', 'prueba']], need: 1, model: 'Acreditar ante el colegio su problema de salud (presentar el documento que lo respalde).', ex: 'Con el documento que acredite su salud, el uso del dispositivo es válido.' },
+  { id: 'r15', t: 'txt', q: 'Un estudiante acumula dos suspensiones en el año escolar. ¿Qué medida corresponde? Y si llega a una tercera suspensión, ¿qué medida se aplica?', groups: [['condicional'], ['separacion', 'expuls', 'definitiv', 'retir']], need: 2, model: 'Con dos suspensiones: matrícula condicional. Con la tercera: separación definitiva (expulsión).', ex: 'Recuerda el contador: 2 → matrícula condicional; 3 → separación definitiva.' },
+  { id: 'r16', t: 'fill', q: 'Completa la idea central de la norma. Toca una palabra del banco o escríbela.', parts: ['La disciplina escolar es un proceso ', 0, ' basado en ', 1, ' y respeto ', 2, '. Su finalidad es devolver la autoridad del ', 3, ' en el aula.'], ans: [['formativo'], ['valores'], ['mutuo'], ['docente', 'profesor', 'maestro']], bank: ['formativo', 'valores', 'mutuo', 'docente', 'castigo', 'miedo', 'alumno'], ex: 'Disciplina = proceso formativo + valores + respeto mutuo + autoridad docente.' },
+  { id: 'r17', t: 'fill', q: 'Completa con los datos correctos.', parts: ['Las faltas graves y muy graves las resuelve el ', 0, '. La suspensión temporal dura como máximo ', 1, ' días hábiles. Si un estudiante es separado definitivamente, la ', 2, ' le asegura una vacante en un colegio público.'], ans: [['director', 'directora', 'direccion'], ['3', 'tres'], ['ugel']], bank: ['director', 'docente', '3', '5', 'UGEL', 'Policía'], ex: 'Director decide · suspensión hasta 3 días hábiles · la UGEL garantiza que sigas estudiando.' },
+  { id: 'r18', t: 'clasif', q: 'Clasifica cada conducta según el semáforo de faltas.', cats: CL4, items: [['Conversar y distraer a mis compañeros durante la explicación', 0], ['Ver videos en el celular durante la clase sin permiso', 1], ['Humillar a un compañero con apodos delante de todos', 1], ['Difundir sin permiso fotos privadas de una compañera', 2], ['Cobrar «cupos» a estudiantes de primer año', 2], ['Pedir con respeto a la dirección que revisen una nota', 3]], ex: 'Si las humillaciones se repiten y hay abuso de poder, ya es acoso escolar: falta muy grave.' },
+  { id: 'r19', t: 'orden', q: 'Ocurre una falta grave en el aula. Ordena los pasos del procedimiento (toca en orden).', steps: ['El docente observa la falta y la registra.', 'La comunica a la dirección en un plazo no mayor de 24 horas.', 'La dirección escucha la versión del estudiante.', 'El director decide la medida según los criterios.', 'Se comunica formalmente la decisión a la familia.'], ex: 'Primero se registra y comunica, luego se escucha al estudiante, se decide y se informa a la familia.' },
+  { id: 'r20', t: 'caso', title: 'Caso: el grupo del salón', emo: '📱💬😢', story: 'En el grupo de WhatsApp de 4.° grado, algunos compañeros crean stickers para burlarse de Lucía y los comparten todos los días. Uno de ellos publica su número de celular y su dirección. Lucía ya no quiere ir al colegio.', subs: [
+    { id: 'r20a', t: 'mcq', q: '¿Cómo se clasifica esta conducta?', ops: ['Falta leve', 'Falta grave', 'Falta muy grave', 'No es falta, es una broma'], c: 2, ex: 'Es ciberacoso (burlas repetidas que dañan) y difusión de datos personales: falta muy grave.' },
+    { id: 'r20b', t: 'vf', q: 'Como ocurrió en WhatsApp y fuera del horario escolar, el colegio no puede intervenir.', c: false, ex: 'Falso. El ciberacoso entre estudiantes afecta la convivencia escolar y el colegio debe intervenir.' },
+    { id: 'r20c', t: 'txt', q: 'Si fueras compañero de Lucía, ¿qué harías? Escribe al menos una acción.', groups: [['avis', 'cont', 'tutor', 'docente', 'profe', 'director', 'adulto', 'reporta', 'denunc', 'sisev', 'apoy', 'acompan', 'defend', 'no compart', 'captur', 'evidenc', 'guardar', 'bloque', 'hablar']], need: 1, model: 'No compartir ni reír los stickers, apoyar a Lucía, guardar evidencias y avisar al tutor o a la dirección (también se puede reportar en SíseVe).', ex: 'Ser testigo callado mantiene el acoso. Apoyar y avisar a un adulto ayuda a detenerlo.' }] },
+  { id: 'r21', t: 'caso', title: 'Caso: Diego y el celular', emo: '📱🎮🧮', story: 'En plena clase de Matemática, Diego juega en su celular sin permiso. La profesora le pide que lo guarde y Diego responde: «Lo tengo porque mi mamá me escribe».', subs: [
+    { id: 'r21a', t: 'mcq', q: '¿Qué tipo de falta es usar el celular sin autorización y para algo ajeno a la clase?', ops: ['Leve', 'Grave', 'Muy grave', 'No es falta'], c: 1, ex: 'El uso no autorizado de celulares u otros dispositivos es falta grave.' },
+    { id: 'r21b', t: 'mcq', q: '¿Qué corresponde que haga la profesora?', ops: ['Quitarle el celular y romperlo', 'Pedirle que lo guarde, registrar la falta y comunicarla a la dirección en un plazo no mayor de 24 horas', 'Dejarlo fuera del aula, sin supervisión, en el patio', 'Suspenderlo ella misma por tres días'], c: 1, ex: 'La docente registra y comunica a la dirección. Las suspensiones solo las decide el director, y nadie puede dañar tus cosas ni dejarte sin supervisión.' },
+    { id: 'r21c', t: 'txt', q: '¿Qué compromiso podría asumir Diego para reparar su conducta?', groups: [['guard', 'apag', 'no usar', 'no lo use', 'respet', 'disculp', 'perd', 'compromis', 'mochila', 'permiso', 'autoriz', 'atencion', 'atender']], need: 1, model: 'Disculparse con la profesora y mantener el celular apagado y guardado durante las clases, usándolo solo con autorización.', ex: 'Reconocer la falta y reparar el daño es parte de una disciplina formativa.' }] }
+];
+
+/* ---------- prueba de salida ---------- */
+const DISC_SAL = [
+  { id: 's1', t: 'mcq', q: 'La finalidad principal de los nuevos lineamientos de disciplina escolar es…', ops: ['castigar con más dureza a los estudiantes', 'devolver la autoridad del docente y fortalecer el respeto mutuo', 'reemplazar a las familias en la educación', 'eliminar los recreos'], c: 1, ex: 'Buscan restituir la autoridad docente y el respeto mutuo en la comunidad educativa.' },
+  { id: 's2', t: 'vf', q: 'Un docente puede decidir por sí solo la separación definitiva (expulsión) de un estudiante.', c: false, ex: 'Falso. Las medidas disciplinarias las decide el director.' },
+  { id: 's3', t: 'mcq', q: 'Durante una discusión, Rodrigo empujó a un compañero sin causarle lesiones. ¿Cómo se clasifica?', ops: ['Falta leve', 'Falta grave', 'Falta muy grave', 'No es falta'], c: 1, ex: 'Una agresión física sin lesiones es falta grave.' },
+  { id: 's4', t: 'mcq', q: '¿Cuál de estas NO es una medida correctiva?', ops: ['Amonestación verbal', 'Reparación del daño', 'Restricción temporal del recreo', 'Matrícula condicional'], c: 3, ex: 'La matrícula condicional es una medida disciplinaria que decide el director.' },
+  { id: 's5', t: 'clasif', q: 'Clasifica cada conducta.', cats: CL4, items: [['No prestar atención en clase', 0], ['Animar a un compañero a hacer un «reto viral» peligroso', 1], ['Pedirle dinero a un compañero amenazándolo', 2], ['Presentar una queja respetuosa por una injusticia', 3]], ex: 'Leve: no atender · Grave: incitar a retos de riesgo · Muy grave: extorsión · No es falta: reclamar de buena fe.' },
+  { id: 's6', t: 'fill', q: 'Completa tus garantías.', parts: ['Antes de decidir una medida, tienes derecho a dar tu ', 0, ' de los hechos, y tu ', 1, ' debe ser informada formalmente. Nunca te pueden impedir el ', 2, ' al colegio.'], ans: [['version'], ['familia'], ['ingreso', 'acceso', 'paso']], bank: ['versión', 'familia', 'ingreso', 'castigo', 'nota', 'policía'], ex: 'Ser escuchado, familia informada y nunca impedir tu ingreso.' },
+  { id: 's7', t: 'txt', q: '¿Cuál es la duración máxima de una suspensión temporal?', groups: [['3', 'tres']], need: 1, model: 'Hasta 3 días hábiles.', ex: 'La suspensión temporal dura hasta 3 días hábiles.' },
+  { id: 's8', t: 'vf', q: 'Si la conducta de un estudiante puede ser un delito, el colegio debe comunicarlo de inmediato a la Policía o al Ministerio Público.', c: true, ex: 'Verdadero: se comunica de inmediato a la comisaría o a la fiscalía.' },
+  { id: 's9', t: 'caso', title: 'Caso: el video de la profesora', emo: '🎥📲😠', story: 'Valeria grabó a su profesora sin permiso durante la clase, editó el video para burlarse de ella y lo subió a TikTok. El video se compartió entre los estudiantes del colegio.', subs: [
+    { id: 's9a', t: 'mcq', q: '¿Cómo se clasifica la conducta de Valeria?', ops: ['Falta leve', 'Falta grave', 'Falta muy grave', 'No es falta, es libertad de expresión'], c: 2, ex: 'Difundir sin permiso imágenes que vulneran la intimidad y la dignidad de una persona es falta muy grave.' },
+    { id: 's9b', t: 'txt', q: '¿Quién decide la medida que se aplicará a Valeria?', groups: [['director', 'directora', 'direccion']], need: 1, model: 'El director (la dirección del colegio).', ex: 'Las faltas muy graves las resuelve el director, después de escuchar a la estudiante.' }] },
+  { id: 's10', t: 'txt', q: 'Si un estudiante es separado definitivamente, ¿qué institución debe asegurar que siga estudiando en un colegio público?', groups: [['ugel', 'unidad de gestion']], need: 1, model: 'La UGEL (Unidad de Gestión Educativa Local).', ex: 'El director informa a la UGEL para que el estudiante tenga una vacante pública.' },
+  { id: 's11', t: 'mcq', q: 'Para decidir una medida, el director NO toma en cuenta…', ops: ['la edad del estudiante', 'sus antecedentes', 'el daño causado', 'la popularidad del estudiante o de su familia'], c: 3, ex: 'Se consideran edad, antecedentes, circunstancias, daño y actitud. Nunca la popularidad.' },
+  { id: 's12', t: 'orden', q: 'Ordena estas medidas de la menos severa a la más severa.', steps: ['Amonestación verbal', 'Suspensión temporal', 'Matrícula condicional', 'Separación definitiva'], ex: 'Amonestación → suspensión → matrícula condicional → separación definitiva.' },
+  { id: 's13', t: 'abierta', q: 'Para terminar: escribe un compromiso personal para mejorar la convivencia y la disciplina en tu aula.', model: 'Por ejemplo: «Me comprometo a llegar puntual, guardar mi celular en clase y tratar con respeto a mis compañeros».' }
+];
+const dsPoints = list => list.reduce((a, it) => a + (it.t === 'caso' ? it.subs.length : it.t === 'abierta' ? 0 : 1), 0);
+
+/* ---------- estado y utilidades ---------- */
+function dsMe() { const me = S.me; me.ses = me.ses || {}; const d = me.ses.disc = me.ses.disc || {}; d.teoMax = d.teoMax || 0; d.ret = d.ret || {}; return d; }
+const dsNivel = n => n >= 18 ? 'AD' : n >= 14 ? 'A' : n >= 11 ? 'B' : 'C';
+const dsNivelTxt = { AD: 'Logro destacado', A: 'Logro esperado', B: 'En proceso', C: 'En inicio' };
+const dsColor = () => (areaById('tut') || {}).color || '#d946ef';
+function dsSel(k) { const s = S.ds || (S.ds = {}); s.sel = s.sel || {}; return s.sel[k] = s.sel[k] || { cl: {}, ord: [] }; }
+const dsShuf = (k, n) => { const s = S.ds; s.shuf = s.shuf || {}; if (!s.shuf[k]) s.shuf[k] = shuffle([...Array(n).keys()]); return s.shuf[k]; };
+
+/* ---------- dibujar una pregunta ---------- */
+function dsItemHtml(it, k, n) {
+  const sel = dsSel(k), num = n ? `<span class="dsn">${n}</span>` : '';
+  const head = it.t === 'caso' ? '' : `<div class="enun" style="font-size:19px">${num}${esc(it.q)}</div>`;
+  let body = '';
+  if (it.t === 'mcq') body = `<div class="opts">${it.ops.map((o, i) => `<button class="opt ${sel.pick === String(i) ? 'sel' : ''}" data-ds="pick" data-k="${k}" data-v="${i}">${'abcd'[i]}) ${esc(o)}</button>`).join('')}</div>`;
+  else if (it.t === 'vf') body = `<div class="opts">${[['true', '✔ Verdadero'], ['false', '✘ Falso']].map(([v, t]) => `<button class="opt ${sel.pick === v ? 'sel' : ''}" data-ds="pick" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  else if (it.t === 'txt' || it.t === 'abierta') body = `<textarea class="dsin" data-k="${k}" maxlength="240" rows="3" placeholder="Escribe aquí tu respuesta…">${esc(sel.txt || '')}</textarea>`;
+  else if (it.t === 'fill') {
+    const p = it.parts.map(x => typeof x === 'number' ? `<input class="dsfill" data-k="${k}" data-b="${x}" autocomplete="off" aria-label="Espacio ${x + 1}" value="${esc((sel.fill || {})[x] || '')}">` : esc(x)).join('');
+    body = `<p class="dsfillp">${p}</p><div class="dsbank"><span class="mute">Banco de palabras:</span> ${it.bank.map(w => `<button class="chip" data-ds="bank" data-k="${k}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+  } else if (it.t === 'clasif') {
+    body = `<div class="dscl">${it.items.map(([tx], r) => `<div class="dsclr"><b>${esc(tx)}</b><div class="dsclc">${it.cats.map((c, ci) => `<button class="chip ${sel.cl[r] === ci ? 'on' : ''}" data-ds="cl" data-k="${k}" data-r="${r}" data-v="${ci}">${esc(c)}</button>`).join('')}</div></div>`).join('')}</div>`;
+  } else if (it.t === 'orden') {
+    const order = dsShuf(k, it.steps.length);
+    body = `<div class="mute">Toca los pasos en el orden correcto:</div><div class="opts">${order.map(i => { const pos = sel.ord.indexOf(i); return `<button class="opt ${pos >= 0 ? 'sel' : ''}" data-ds="ord" data-k="${k}" data-v="${i}">${pos >= 0 ? `<span class="dsn">${pos + 1}</span>` : '<span class="dsn" style="background:#fff">·</span>'}${esc(it.steps[i])}</button>`; }).join('')}</div><div><button class="btn sm alt" data-ds="ordrst" data-k="${k}">↺ Reiniciar orden</button></div>`;
+  } else if (it.t === 'caso') {
+    body = `<div class="dscase"><div class="dscase-h"><span class="dscase-e">${it.emo}</span><h3>${num}${esc(it.title)}</h3></div><p>${esc(it.story)}</p></div>` + it.subs.map((s, i) => `<div class="dssub">${dsItemHtml(Object.assign({}, s, { q: (i + 1) + '. ' + s.q }), k + '_' + i, 0)}</div>`).join('');
+  }
+  return `<div class="dsq" data-k="${k}">${head}${body}<div class="dsfb" data-fbk="${k}"></div></div>`;
+}
+/* ¿respondió todo? */
+function dsAnswered(it, k) {
+  const s = dsSel(k);
+  if (it.t === 'mcq' || it.t === 'vf') return s.pick != null;
+  if (it.t === 'txt') return norm(s.txt || '').length >= 1;
+  if (it.t === 'abierta') return norm(s.txt || '').length >= 5;
+  if (it.t === 'fill') return it.ans.every((_, j) => norm((s.fill || {})[j] || '').length > 0);
+  if (it.t === 'clasif') return it.items.every((_, r) => s.cl[r] != null);
+  if (it.t === 'orden') return s.ord.length === it.steps.length;
+  if (it.t === 'caso') return it.subs.every((x, i) => dsAnswered(x, k + '_' + i));
+  return true;
+}
+/* calificar: s = 0..1 (null = no se califica) */
+function dsGrade(it, k) {
+  const s = dsSel(k);
+  if (it.t === 'mcq') return { s: +s.pick === it.c ? 1 : 0, a: it.ops[+s.pick] };
+  if (it.t === 'vf') return { s: (s.pick === 'true') === it.c ? 1 : 0, a: s.pick === 'true' ? 'Verdadero' : 'Falso' };
+  if (it.t === 'txt') { const t = norm(s.txt || ''), m = it.groups.filter(g => g.some(w => t.includes(norm(w)))).length; return { s: Math.min(1, m / it.need), a: s.txt || '' }; }
+  if (it.t === 'abierta') return { s: null, a: s.txt || '' };
+  if (it.t === 'fill') { const f = s.fill || {}, oks = it.ans.map((al, j) => al.some(w => norm(w) === norm(f[j] || ''))); return { s: oks.filter(Boolean).length / it.ans.length, a: it.ans.map((_, j) => f[j] || '').join(' · '), oks }; }
+  if (it.t === 'clasif') { const oks = it.items.map(([, c], r) => s.cl[r] === c); return { s: oks.filter(Boolean).length / it.items.length, a: it.items.map(([tx], r) => it.cats[s.cl[r]]).join(' · '), oks }; }
+  if (it.t === 'orden') { const oks = s.ord.map((v, i) => v === i); return { s: oks.filter(Boolean).length / it.steps.length, a: s.ord.map(i => it.steps[i]).join(' → ') }; }
+  if (it.t === 'caso') { const subs = it.subs.map((x, i) => dsGrade(x, k + '_' + i)), g = subs.filter(x => x.s != null); return { s: g.length ? g.reduce((a, x) => a + x.s, 0) / g.length : null, pts: g.reduce((a, x) => a + x.s, 0), subs, a: subs.map(x => x.a).join(' | ') }; }
+  return { s: null, a: '' };
+}
+const dsRight = it => it.t === 'mcq' ? 'abcd'[it.c] + ') ' + it.ops[it.c] : it.t === 'vf' ? (it.c ? 'Verdadero' : 'Falso') : it.t === 'txt' || it.t === 'abierta' ? it.model : it.t === 'fill' ? it.ans.map(a => a[0]).join(' · ') : it.t === 'clasif' ? it.items.map(([tx, c]) => '«' + tx + '» → ' + it.cats[c]).join('<br>') : it.t === 'orden' ? it.steps.map((x, i) => (i + 1) + '. ' + x).join('<br>') : '';
+const dsRightHtml = it => it.t === 'clasif' || it.t === 'orden' ? it.t === 'clasif' ? it.items.map(([tx, c]) => '«' + esc(tx) + '» → <b>' + esc(it.cats[c]) + '</b>').join('<br>') : it.steps.map((x, i) => (i + 1) + '. ' + esc(x)).join('<br>') : '<b>' + esc(dsRight(it)) + '</b>';
+/* mostrar la corrección en pantalla */
+function dsShow(it, k, g) {
+  const root = document.querySelector(`#modalCard .dsq[data-k="${k}"]`); if (!root) return;
+  root.querySelectorAll('button[data-k="' + k + '"], textarea[data-k="' + k + '"], input[data-k="' + k + '"]').forEach(b => { b.disabled = true; });
+  if (it.t === 'caso') { it.subs.forEach((x, i) => dsShow(x, k + '_' + i, g.subs[i])); return; }
+  const sel = dsSel(k);
+  if (it.t === 'mcq' || it.t === 'vf') root.querySelectorAll('.opt').forEach(b => { const v = b.dataset.v, right = it.t === 'mcq' ? +v === it.c : (v === 'true') === it.c; b.classList.remove('sel'); if (right) b.classList.add('ok'); else if (v === sel.pick) b.classList.add('bad'); });
+  if (it.t === 'fill') root.querySelectorAll('.dsfill').forEach(inp => { inp.classList.add(g.oks[+inp.dataset.b] ? 'okc' : 'badc'); });
+  if (it.t === 'clasif') root.querySelectorAll('.dsclr').forEach((row, r) => { row.querySelectorAll('.chip').forEach(c => { const ci = +c.dataset.v; c.classList.remove('on'); if (ci === it.items[r][1]) c.classList.add('okc'); else if (ci === sel.cl[r]) c.classList.add('badc'); }); });
+  if (it.t === 'orden') root.querySelectorAll('.opt').forEach(b => { const v = +b.dataset.v, pos = sel.ord.indexOf(v); b.classList.remove('sel'); b.classList.add(pos === v ? 'ok' : 'bad'); });
+  const fb = root.querySelector(`.dsfb[data-fbk="${k}"]`);
+  if (it.t === 'abierta') { fb.innerHTML = `<div class="fb ok"><h3>✍️ Respuesta registrada</h3><div>${esc(it.model)}</div></div>`; return; }
+  const ok = g.s >= 0.999, mid = !ok && g.s >= 0.5;
+  fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><h3>${ok ? '¡Correcto! ✅' : mid ? 'Casi lo logras 🟡' : 'Revisa la respuesta 👇'}</h3>${ok && it.t !== 'txt' ? '' : `<div>${it.t === 'txt' ? 'Respuesta esperada' : 'La respuesta correcta es'}: ${dsRightHtml(it)}</div>`}${it.ex ? `<div style="margin-top:6px">${esc(it.ex)}</div>` : ''}</div>`;
+}
+
+/* ---------- pantalla principal de la sesión ---------- */
+function openDisc() {
+  if (!S.me) return; if (!areaOpen('tut')) { toast('🔒 Tutoría está cerrada por ahora.'); return; }
+  const d = dsMe(), nR = DISC_RETOS.length, hechos = DISC_RETOS.filter(r => d.ret[r.id] != null).length, sal = d.sal;
+  const salOpen = d.teo && hechos >= 10;
+  const step = (n, e, t, txt, st, btn) => `<div class="dsstep ${st}"><div class="dsstep-n">${st === 'done' ? '✔' : n}</div><div style="min-width:0"><h3>${e} ${t}</h3><div class="mute">${txt}</div></div><div>${btn}</div></div>`;
+  S.ds = null;
+  openModal(`${mhead('⚖️', 'Sesión de tutoría · Disciplina')}<div class="mbody">
+    ${DS_G.balanza()}
+    <div class="say"><b>Disciplina y convivencia escolar: conozco las nuevas normas y asumo mis responsabilidades.</b><br>Hoy vas a conocer los nuevos lineamientos de disciplina escolar: qué se espera de ti, qué faltas existen, qué medidas se aplican y cuáles son tus derechos. Al final rendirás una prueba de salida.</div>
+    ${step(1, '📖', 'Teoría', `${DISC_TEO.length} páginas con gráficos${d.teo ? ' · completada' : d.teoMax ? ' · vas en la página ' + (d.teoMax + 1) : ''}`, d.teo ? 'done' : '', `<button class="btn ${d.teo ? 'alt' : 'mint'}" data-ds="teo">${d.teo ? 'Repasar' : d.teoMax ? 'Continuar' : 'Empezar'}</button>`)}
+    ${step(2, '🧩', 'Retos y casos', `${hechos}/${nR} resueltos · marcar, responder, completar, clasificar, ordenar y casos`, hechos >= nR ? 'done' : '', `<button class="btn ${hechos >= nR ? 'alt' : 'mint'}" data-ds="ret">${hechos >= nR ? 'Repasar' : hechos ? 'Continuar' : 'Empezar'}</button>`)}
+    ${step(3, '📝', 'Prueba de salida', sal ? `Nota <b>${sal.nota}/20</b> · ${sal.nivel} (${dsNivelTxt[sal.nivel]})` : salOpen ? (d.salTmp ? 'La empezaste: continúa donde te quedaste' : `${DISC_SAL.length} preguntas · una sola vez`) : 'Se abre al completar la teoría y al menos 10 retos', sal ? 'done' : salOpen ? '' : 'lock', sal ? `<button class="btn alt" data-ds="salver">Ver revisión</button>` : `<button class="btn sun" data-ds="salgo" ${salOpen ? '' : 'disabled'}>${salOpen ? (d.salTmp ? 'Continuar' : 'Rendir') : '🔒'}</button>`)}
+    <p class="mute" style="margin:0">Fuente: Lineamientos para la gestión de la disciplina escolar en la Educación Básica (D. S. N.° 021-2026-MINEDU). Si tienes dudas sobre un caso real, conversa con tu tutora o tutor.</p>
+  </div>`, { color: dsColor() });
+}
+
+/* ---------- teoría ---------- */
+function dsTeo(i) {
+  const d = dsMe(), n = DISC_TEO.length; i = clamp(i, 0, n - 1); const p = DISC_TEO[i];
+  if (i > d.teoMax) { d.teoMax = i; persist(); }
+  S.ds = { mode: 'teo', i };
+  const dots = DISC_TEO.map((_, j) => `<i class="${j === i ? 'cur' : j <= d.teoMax ? 'ok' : ''}"></i>`).join('');
+  openModal(`${mhead(p.e, 'Teoría · ' + p.t)}<div class="mbody"><div class="qhead"><span class="mute">Página ${i + 1} de ${n}</span><div class="dots">${dots}</div><button class="btn sm alt" data-ds="speak" title="Escuchar esta página">🔊 Escuchar</button></div><div class="dsteo">${p.h()}</div>
+    <div class="row"><button class="btn alt" data-ds="${i ? 'teoP' : 'hub'}">${i ? '← Anterior' : '← Volver'}</button>${i < n - 1 ? '<button class="btn mint" data-ds="teoN">Siguiente →</button>' : '<button class="btn mint" data-ds="teoFin">✅ Terminé la teoría</button>'}</div></div>`, { color: dsColor() });
+}
+function dsTeoFin() {
+  const d = dsMe(), me = S.me, first = !d.teo; d.teo = 1; d.teoMax = DISC_TEO.length - 1; me.lessons[DISC_KEY] = 1;
+  if (first) { me.xp += 15; me.coins += 5; markDay(me); }
+  persist(true); updateHUD(); S.dirty = true;
+  toast(first ? '📖 ¡Teoría completada! +15 XP' : '📖 Teoría repasada');
+  dsRet(Math.max(0, DISC_RETOS.findIndex(r => d.ret[r.id] == null)));
+}
+
+/* ---------- retos ---------- */
+function dsRet(i) {
+  const n = DISC_RETOS.length; if (i >= n) { dsRetFin(); return; } if (i < 0) i = 0;
+  const it = DISC_RETOS[i], d = dsMe(), done = DISC_RETOS.filter(r => d.ret[r.id] != null).length;
+  S.ds = { mode: 'ret', i, sel: {}, graded: false };
+  const tipo = { mcq: 'Opción múltiple', vf: 'Verdadero o falso', txt: 'Respuesta corta', fill: 'Completa', clasif: 'Clasifica', orden: 'Ordena', caso: 'Análisis de caso' }[it.t];
+  openModal(`${mhead('🧩', 'Retos y casos')}<div class="mbody"><div class="qhead"><span class="mute">Reto ${i + 1} de ${n} · <b>${tipo}</b></span><span class="mute">${done}/${n} resueltos</span></div><div class="bar" style="--c:${dsColor()}"><i style="width:${Math.round(i / n * 100)}%"></i></div>${dsItemHtml(it, 'q', 0)}
+    <div class="row" id="dsAct"><button class="btn alt" data-ds="hub" style="flex:0 0 auto">☰ Menú</button><button class="btn mint" data-ds="check">Comprobar</button></div></div>`, { color: dsColor() });
+}
+function dsCheck() {
+  const s = S.ds; if (!s || s.mode !== 'ret' || s.graded) return;
+  const it = DISC_RETOS[s.i]; if (!dsAnswered(it, 'q')) { toast('Responde todo antes de comprobar.'); return; }
+  s.graded = true; const g = dsGrade(it, 'q'), d = dsMe(), me = S.me, sc = g.s == null ? 1 : g.s, prev = d.ret[it.id];
+  let gain = 0; if (prev == null) { gain = Math.round(2 + 6 * sc); me.res.tut = (me.res.tut || 0) + (sc >= 0.999 ? 2 : 1); }
+  d.ret[it.id] = Math.round(Math.max(prev || 0, sc) * 100) / 100; me.xp += gain; me.coins += Math.ceil(gain / 2);
+  mgStat({ area: 'tut', tema: DISC_TEMA, competencia: 'tut2' }, sc >= 0.999); beep(sc >= 0.6); updateHUD();
+  dsShow(it, 'q', g);
+  const last = s.i + 1 >= DISC_RETOS.length;
+  $('#dsAct').innerHTML = `<button class="btn alt" data-ds="hub" style="flex:0 0 auto">☰ Menú</button><button class="btn alt" data-ds="retAgain" style="flex:0 0 auto">↺ Intentar de nuevo</button><button class="btn mint" data-ds="retN">${last ? 'Ver resultado' : 'Siguiente reto →'}</button>`;
+  if (gain) toast('+' + gain + ' XP · +' + (sc >= 0.999 ? 2 : 1) + ' ' + RES.tut[0]);
+  const fbs = $('#modalCard').querySelectorAll('.dsfb'); if (fbs.length) fbs[fbs.length - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function dsRetFin() {
+  const d = dsMe(), vals = DISC_RETOS.map(r => d.ret[r.id]).filter(v => v != null), pts = vals.reduce((a, v) => a + v, 0), pct = vals.length ? Math.round(pts / DISC_RETOS.length * 100) : 0;
+  const first = !d.retFin; if (first && vals.length >= DISC_RETOS.length) { d.retFin = 1; S.me.xp += 20; S.me.coins += 10; giveFichas(3); }
+  persist(true); updateHUD(); S.dirty = true;
+  const pend = DISC_RETOS.length - vals.length;
+  openModal(`${mhead('🧩', 'Retos y casos · resultado')}<div class="mbody"><div class="big">${pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '💪'}</div><h2 style="text-align:center;font-size:26px">${pct >= 80 ? '¡Dominas las normas!' : pct >= 60 ? '¡Vas muy bien!' : 'Repasa la teoría y vuelve a intentarlo'}</h2>
+    <div class="kpis"><div class="kpi"><b>${vals.length}/${DISC_RETOS.length}</b>retos resueltos</div><div class="kpi"><b>${pct}%</b>de logro</div></div>
+    ${first && d.retFin ? '<div class="say">✨ Terminaste todos los retos: +20 XP y +10 monedas.</div>' : ''}${pend ? `<div class="say">Te faltan ${pend} reto(s). Puedes volver a ellos desde el menú.</div>` : ''}
+    <div class="row"><button class="btn alt" data-ds="teo">📖 Repasar teoría</button><button class="btn sun" data-ds="hub">Ir al menú y a la prueba de salida</button></div></div>`, { color: dsColor() });
+}
+
+/* ---------- prueba de salida ---------- */
+function dsSalIntro() {
+  const d = dsMe(); if (d.sal) { dsSalVer(); return; }
+  if (!(d.teo && DISC_RETOS.filter(r => d.ret[r.id] != null).length >= 10)) { toast('Completa la teoría y al menos 10 retos.'); return; }
+  if (d.salTmp) { dsSal(d.salTmp.i); return; }
+  openModal(`${mhead('📝', 'Prueba de salida')}<div class="mbody"><div class="big">📝</div><div class="say"><b>Antes de empezar:</b><ul class="dsul"><li>Son <b>${DISC_SAL.length} preguntas</b>: marcar, completar, clasificar, ordenar, responder y un caso.</li><li>No verás si acertaste hasta el final. Lee con calma.</li><li>Solo se rinde <b>una vez</b>. Si cierras la ventana, continúas donde te quedaste.</li><li>Al final verás tu nota (de 0 a 20) y la revisión de cada pregunta.</li></ul></div>
+    <div class="row"><button class="btn alt" data-ds="hub">Todavía no</button><button class="btn sun" data-ds="salStart">¡Empezar!</button></div></div>`, { color: dsColor() });
+}
+function dsSal(i) {
+  const d = dsMe(); d.salTmp = d.salTmp || { i: 0, res: [] }; if (i >= DISC_SAL.length) { dsSalFin(); return; }
+  d.salTmp.i = i; const it = DISC_SAL[i], n = DISC_SAL.length;
+  S.ds = { mode: 'sal', i, sel: {} };
+  openModal(`${mhead('📝', 'Prueba de salida')}<div class="mbody"><div class="qhead"><span class="mute">Pregunta ${i + 1} de ${n}</span><span class="mute">sin pistas · ¡tú puedes!</span></div><div class="bar" style="--c:var(--sun)"><i style="width:${Math.round(i / n * 100)}%"></i></div>${dsItemHtml(it, 'q', 0)}
+    <div class="row"><button class="btn sun" data-ds="salN">${i + 1 >= n ? 'Terminar y ver mi nota' : 'Siguiente →'}</button></div></div>`, { color: '#ffe08a' });
+}
+function dsSalNext() {
+  const s = S.ds; if (!s || s.mode !== 'sal') return; const it = DISC_SAL[s.i];
+  if (!dsAnswered(it, 'q')) { toast(it.t === 'abierta' ? 'Escribe tu compromiso (al menos unas palabras).' : 'Responde todo antes de continuar.'); return; }
+  const g = dsGrade(it, 'q'), d = dsMe(), pts = it.t === 'caso' ? g.pts : g.s == null ? null : g.s;
+  d.salTmp.res[s.i] = { id: it.id, p: pts == null ? null : Math.round(pts * 100) / 100, a: String(g.a || '').slice(0, 160) };
+  persist(); dsSal(s.i + 1);
+}
+function dsSalFin() {
+  const d = dsMe(), me = S.me, res = (d.salTmp && d.salTmp.res) || [], tot = dsPoints(DISC_SAL);
+  const c = Math.round(res.reduce((a, r) => a + (r && r.p ? r.p : 0), 0) * 100) / 100, nota = Math.round(c / tot * 20), nivel = dsNivel(nota);
+  const comp = (res.find(r => r && r.id === 's13') || {}).a || '';
+  d.sal = { c, t: tot, nota, nivel, at: Date.now(), comp: comp.slice(0, 160), res }; delete d.salTmp;
+  me.xp += 10 + nota * 2; me.coins += nota; me.res.tut = (me.res.tut || 0) + 5; giveFichas(5);
+  if (nota >= 14 && !me.badges.includes(DISC_KEY)) me.badges.push(DISC_KEY);
+  res.forEach(r => { if (r && r.p != null) compStat(me, { competencia: 'tut2' }, r.p >= 0.999); });
+  persist(true); updateHUD(); S.dirty = true; beep(nota >= 11);
+  dsSalVer(true);
+}
+function dsSalVer(fresh) {
+  const d = dsMe(), sal = d.sal; if (!sal) { openDisc(); return; }
+  const em = { AD: '🏆', A: '🎉', B: '👍', C: '💪' }[sal.nivel];
+  const msg = { AD: '¡Excelente! Conoces muy bien las normas y tus derechos.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la teoría para afianzar.', C: 'Aún estás empezando. Repasa la teoría y conversa con tu tutora o tutor.' }[sal.nivel];
+  const rev = DISC_SAL.map((it, i) => {
+    const r = sal.res[i] || {}, max = it.t === 'caso' ? it.subs.length : 1;
+    if (it.t === 'abierta') return `<div class="rcard" style="grid-template-columns:1fr"><div><p>${i + 1}. ${esc(it.q)}</p><div class="mute">✍️ Tu compromiso: «${esc(r.a || '')}»</div></div></div>`;
+    const ok = (r.p || 0) >= max - 0.001, part = (r.p || 0) > 0;
+    const right = it.t === 'caso' ? it.subs.map(x => `• ${esc(x.q)} → ${dsRightHtml(x)}`).join('<br>') : dsRightHtml(it);
+    return `<div class="rcard" style="grid-template-columns:1fr auto"><div><p>${i + 1}. ${esc(it.t === 'caso' ? it.title : it.q)}</p><div class="mute">Tu respuesta: ${esc(r.a || '—')}</div><div class="mute" style="margin-top:4px">Correcta: ${right}</div>${it.ex ? `<div class="mute" style="margin-top:4px">💡 ${esc(it.ex)}</div>` : ''}</div><b style="font-size:22px">${ok ? '✅' : part ? '🟡' : '❌'}</b></div>`;
+  }).join('');
+  openModal(`${mhead('📝', 'Prueba de salida · resultado')}<div class="mbody"><div class="big">${em}</div><h2 style="text-align:center;font-size:30px">${sal.nota}/20 · ${sal.nivel}</h2><p class="mute" style="text-align:center;margin:0">${dsNivelTxt[sal.nivel]} · ${sal.c} de ${sal.t} puntos</p>
+    <div class="say" style="text-align:center">${msg}${fresh ? `<br><b>+${10 + sal.nota * 2} XP · +${sal.nota} 🪙 · +5 ${RES.tut[0]}</b>${sal.nota >= 14 ? ' · 🏅 insignia «' + esc(DISC_TEMA) + '»' : ''}` : ''}</div>
+    <h3 style="font-size:21px">Revisión pregunta por pregunta</h3><div class="list">${rev}</div>
+    <div class="row"><button class="btn alt" data-ds="teo">📖 Repasar teoría</button><button class="btn mint" data-ds="hub">Volver al menú</button></div></div>`, { color: dsColor() });
+}
+
+/* ---------- eventos de la sesión ---------- */
+$('#modalCard').addEventListener('click', e => {
+  const b = e.target.closest('[data-ds]'); if (!b || b.disabled) return;
+  const d = b.dataset, s = S.ds;
+  switch (d.ds) {
+    case 'hub': openDisc(); break;
+    case 'teo': { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
+    case 'teoN': dsTeo(s.i + 1); break;
+    case 'teoP': dsTeo(s.i - 1); break;
+    case 'teoFin': dsTeoFin(); break;
+    case 'speak': { const t = $('#modalCard .dsteo'); if (t) accSpeak(t.innerText.replace(/\s+/g, ' '), 'es-PE'); break; }
+    case 'ret': { const dm = dsMe(), k = DISC_RETOS.findIndex(r => dm.ret[r.id] == null); dsRet(k < 0 ? 0 : k); break; }
+    case 'check': dsCheck(); break;
+    case 'retN': dsRet(s.i + 1); break;
+    case 'retAgain': dsRet(s.i); break;
+    case 'salgo': dsSalIntro(); break;
+    case 'salStart': { const dm = dsMe(); dm.salTmp = { i: 0, res: [] }; persist(true); dsSal(0); break; }
+    case 'salN': dsSalNext(); break;
+    case 'salver': dsSalVer(false); break;
+    case 'pick': { if (s && s.graded) return; const sel = dsSel(d.k); sel.pick = d.v; b.parentElement.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o === b)); break; }
+    case 'cl': { if (s && s.graded) return; const sel = dsSel(d.k); sel.cl[+d.r] = +d.v; b.parentElement.querySelectorAll('.chip').forEach(o => o.classList.toggle('on', o === b)); break; }
+    case 'ord': {
+      if (s && s.graded) return; const sel = dsSel(d.k), v = +d.v, p = sel.ord.indexOf(v);
+      if (p >= 0) sel.ord.splice(p); else sel.ord.push(v);
+      const root = b.closest('.dsq'); root.querySelectorAll('.opt[data-ds="ord"]').forEach(o => { const pos = sel.ord.indexOf(+o.dataset.v); o.classList.toggle('sel', pos >= 0); o.querySelector('.dsn').textContent = pos >= 0 ? pos + 1 : '·'; o.querySelector('.dsn').style.background = pos >= 0 ? '' : '#fff'; });
+      break;
+    }
+    case 'ordrst': { if (s && s.graded) return; dsSel(d.k).ord = []; const root = b.closest('.dsq'); root.querySelectorAll('.opt[data-ds="ord"]').forEach(o => { o.classList.remove('sel'); o.querySelector('.dsn').textContent = '·'; o.querySelector('.dsn').style.background = '#fff'; }); break; }
+    case 'bank': {
+      if (s && s.graded) return; const root = b.closest('.dsq'), ins = [...root.querySelectorAll('.dsfill[data-k="' + d.k + '"]')];
+      const tgt = (S.dsFocus && ins.includes(S.dsFocus) && !S.dsFocus.value) ? S.dsFocus : ins.find(x => !x.value) || S.dsFocus || ins[ins.length - 1];
+      if (tgt) { tgt.value = d.w; tgt.dispatchEvent(new Event('input', { bubbles: true })); const nx = ins.find(x => !x.value); if (nx) { nx.focus(); S.dsFocus = nx; } }
+      break;
+    }
+  }
+});
+$('#modalCard').addEventListener('input', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.k) return;
+  if (t.classList.contains('dsin')) dsSel(t.dataset.k).txt = t.value;
+  if (t.classList.contains('dsfill')) { const sel = dsSel(t.dataset.k); sel.fill = sel.fill || {}; sel.fill[+t.dataset.b] = t.value; }
+});
+$('#modalCard').addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('dsfill')) S.dsFocus = e.target; });
+
+/* ---------- panel docente: resultados de la sesión ---------- */
+function discTeacherBlock(list) {
+  const con = list.filter(s => s.ses && s.ses.disc);
+  const tot = dsPoints(DISC_SAL), nR = DISC_RETOS.length;
+  const rows = con.map(s => { const d = s.ses.disc, sal = d.sal, nret = Object.keys(d.ret || {}).length; return `<tr><td>${esc(s.apellidos)}, ${esc(s.nombres)}</td><td>${s.grado}° ${esc(s.seccion)}</td><td>${d.teo ? '✅' : (d.teoMax ? 'pág. ' + (d.teoMax + 1) : '—')}</td><td>${nret}/${nR}</td><td>${sal ? `<b>${sal.nota}</b>/20 · ${sal.nivel}` : d.salTmp ? 'en curso' : '—'}</td><td style="min-width:180px">${sal && sal.comp ? esc(sal.comp) : ''}</td></tr>`; }).join('');
+  const sals = con.map(s => s.ses.disc.sal).filter(Boolean);
+  const prom = sals.length ? Math.round(sals.reduce((a, x) => a + x.nota, 0) / sals.length * 10) / 10 : null;
+  const niv = ['AD', 'A', 'B', 'C'].map(n => `${n}: <b>${sals.filter(x => x.nivel === n).length}</b>`).join(' · ');
+  const items = DISC_SAL.filter(it => it.t !== 'abierta').map(it => { const i = DISC_SAL.indexOf(it), max = it.t === 'caso' ? it.subs.length : 1, vs = sals.map(x => (x.res[i] || {}).p).filter(v => v != null); return [it, vs.length ? Math.round(vs.reduce((a, v) => a + v / max, 0) / vs.length * 100) : null]; }).filter(x => x[1] != null).sort((a, b) => a[1] - b[1]).slice(0, 5);
+  return `<div class="panel" style="padding:14px;display:grid;gap:8px;margin-bottom:14px"><h3 style="font-size:20px">⚖️ Sesión de tutoría · Disciplina y convivencia escolar</h3>
+    ${con.length ? `<div class="kpis"><div class="kpi"><b>${con.length}</b>iniciaron la sesión</div><div class="kpi"><b>${sals.length}</b>rindieron la prueba de salida</div><div class="kpi"><b>${prom == null ? '—' : prom}</b>nota promedio (0-20)</div></div><p class="mute" style="margin:0">Niveles: ${niv} · La prueba vale ${tot} puntos y se convierte a nota de 0 a 20 (AD 18-20 · A 14-17 · B 11-13 · C 0-10).</p>
+    ${items.length ? `<div><b>Preguntas con más dificultad:</b><ul style="margin:4px 0 0;padding-left:20px;font-weight:700">${items.map(([it, p]) => `<li>${esc(it.t === 'caso' ? it.title : it.q)} — ${p}% de logro</li>`).join('')}</ul></div>` : ''}
+    <div class="tbl"><table><thead><tr><th>Estudiante</th><th>Aula</th><th>Teoría</th><th>Retos</th><th>Prueba de salida</th><th>Compromiso</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mute" style="margin:0">Aún ningún estudiante del grupo mostrado abrió la sesión. Está en Tutoría (Casa de la Amistad): puesto 📖 Aprende del tema o en el mapa del docente guía.</p>'}</div>`;
+}
+const discMapCard = () => `<div class="tema" style="background:#fff3c4"><div><h3>⚖️ Sesión: ${esc(DISC_TEMA)}</h3><span class="mute">Teoría con gráficos, retos, casos y prueba de salida</span></div><div style="text-align:right"><button class="btn sm sun" data-ds="hub">Abrir sesión</button></div></div>`;
 
 /* =====================================================================
    INICIO
