@@ -228,6 +228,15 @@ body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-h
 .dsn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:var(--sun);font-size:14px;margin-right:8px;vertical-align:middle;padding:0 4px}
 .dsin{min-height:80px}
 .dsfillp{margin:0;font-weight:800;font-size:18px;line-height:2.3}
+.dssal{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;border:4px solid var(--ink);border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,#ffe08a,#ffc233);box-shadow:0 4px 0 var(--ink);margin-top:6px}
+.dssal h3{font-size:21px}.dssal-e{font-size:40px;line-height:1;text-align:center}
+.dssal.lock{background:#f1f3f8;box-shadow:none;border-style:dashed;grid-template-columns:54px 1fr}.dssal.done{background:#e3f8ee}
+.dssis{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:24px;margin:2px 0 2px 6px}.dsbr{font-size:58px;line-height:1;font-weight:300}
+.dsxy{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--display);font-size:22px}.dsxy .dsnum{width:110px;font-size:20px;text-align:center;padding:6px}
+.dsnum.okc{background:#c9f2df;border-color:var(--ok)}.dsnum.badc{background:#ffd6d6;border-color:var(--bad)}
+.sispaso{display:grid;grid-template-columns:34px 1fr;gap:6px;align-items:center}.sismath{font-family:var(--display);font-size:18px}
+#btnSalida{background:var(--sun);animation:salPulse 1.4s ease-in-out infinite}@keyframes salPulse{50%{transform:scale(1.06)}}
+@media (max-width:560px){.dssal{grid-template-columns:44px 1fr}.dssal>.btn{grid-column:1/-1}}
 .dstab{display:grid;gap:6px}.dstabr{display:grid;grid-template-columns:170px 1fr;gap:8px;align-items:center;border:3px solid var(--ink);border-radius:12px;padding:6px 8px;background:#fff}.dstin{padding:6px 10px}
 @media (max-width:560px){.dstabr{grid-template-columns:1fr}}
 .dsfill{display:inline-block;width:auto;min-width:120px;max-width:180px;padding:3px 10px;margin:0 3px;border-width:2.5px;border-radius:10px;font-size:16px}
@@ -3617,7 +3626,7 @@ function emojiSprite(ch) {
 function buildAreaWorld(areaId) {
   disposeArea();
   const a = areaById(areaId), temas = temasDe(areaId), names = Object.keys(temas);
-  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || SES_TEMAS.has(areaId + '|' + n));
+  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || SES_OPEN.has(areaId + '|' + n));
   const root = new THREE.Group(); root.position.set(AREA_CX, 0, 0); scene.add(root); areaRoot = root;
   const gcol = '#' + new THREE.Color(a.color).lerp(new THREE.Color('#ffffff'), 0.6).lerp(new THREE.Color(WORLDS[S.bim - 1].ground), 0.35).getHexString();
   const ground = new THREE.Mesh(new THREE.CircleGeometry(110, 48), lam(gcol)); ground.rotation.x = -Math.PI / 2; root.add(ground);
@@ -3722,7 +3731,7 @@ function refreshArea() { if (S.world !== 'area' || !player) return; const pos = 
 
 function openMapa(areaId) {
   const a = areaById(areaId), me = S.me, temas = temasDe(areaId), names = Object.keys(temas);
-  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || SES_TEMAS.has(areaId + '|' + n)), first = me.nombres.split(' ')[0];
+  const un = names.map((n, i) => i === 0 || bossDone(areaId, names[i - 1]) || SES_OPEN.has(areaId + '|' + n)), first = me.nombres.split(' ')[0];
   const cards = names.map((t, i) => {
     const dom = Math.round(dominio(areaId, t) * 100);
     return `<div class="tema"><div><h3>${un[i] ? '' : '🔒 '}${esc(t)} ${medalOf(areaId, t)}</h3><span class="mute">${temas[t].length} retos · dominio ${dom}%${bossDone(areaId, t) ? ' · jefe vencido' : ''}</span></div><div style="text-align:right"><button class="btn sm" data-m="goto" data-i="${i}" ${un[i] ? '' : 'disabled'}>Ir allá</button></div><div class="bar" style="--c:${a.color}"><i style="width:${dom}%"></i></div></div>`;
@@ -3730,7 +3739,7 @@ function openMapa(areaId) {
   const say = names.length
     ? `¡Hola, ${esc(first)}! Bienvenido al mundo de ${esc(a.nombre)}. Cada espacio tiene tres puestos: 📖 Aprende, 🎯 Practica y 🏆 Jefe. Vence al jefe de un tema para abrir el siguiente espacio. En el centro hay un parque de juegos y por todo el mundo hay orbes 💎 para recoger.`
     : `Hola, ${esc(first)}. Todavía no hay temas de ${esc(a.nombre)} para ${me.grado}° grado. ¡Vuelve pronto!`;
-  openModal(`${mhead(a.emoji, a.lugar + ' · mapa')}<div class="mbody"><div class="say">${say}</div>${Object.values(SESIONES).filter(X => X.area === areaId).map(X => discMapCard(X.id)).join('')}${cards}</div>`, { color: a.color });
+  openModal(`${mhead(a.emoji, a.lugar + ' · mapa')}<div class="mbody"><div class="say">${say}</div>${Object.values(SESIONES).filter(X => X.area === areaId).map(X => discSalMapCard(X.id) + discMapCard(X.id)).join('')}${cards}</div>`, { color: a.color });
 }
 
 /* =====================================================================
@@ -6108,6 +6117,9 @@ const DISC_SAL = [
   { id: 's12', t: 'orden', q: 'Ordena estas medidas de la menos severa a la más severa.', steps: ['Amonestación verbal', 'Suspensión temporal', 'Matrícula condicional', 'Separación definitiva'], ex: 'Amonestación → suspensión → matrícula condicional → separación definitiva.' },
   { id: 's13', t: 'abierta', q: 'Para terminar: escribe un compromiso personal para mejorar la convivencia y la disciplina en tu aula.', model: 'Por ejemplo: «Me comprometo a llegar puntual, guardar mi celular en clase y tratar con respeto a mis compañeros».' }
 ];
+const dsN = v => { const t = String(v == null ? '' : v).trim().replace(',', '.').replace(/^s\/\s*/i, ''); if (!t) return null; if (/^-?\d+\/\d+$/.test(t)) { const [a, b] = t.split('/'); return +a / +b; } const n = Number(t); return isNaN(n) ? null : n; };
+/* muestra un sistema con su llave */
+const dsSis = eqs => `<div class="dssis"><span class="dsbr">{</span><div>${eqs.map(e => `<div>${esc(e)}</div>`).join('')}</div></div>`;
 const dsPoints = list => list.reduce((a, it) => a + (it.t === 'caso' ? it.subs.filter(x => x.t !== 'abierta').length : it.t === 'abierta' || it.t === 'tabla' ? 0 : 1), 0);
 
 /* ---------- estado y utilidades ---------- */
@@ -6122,11 +6134,13 @@ const dsShuf = (k, n) => { const s = S.ds; s.shuf = s.shuf || {}; if (!s.shuf[k]
 /* ---------- dibujar una pregunta ---------- */
 function dsItemHtml(it, k, n) {
   const sel = dsSel(k), num = n ? `<span class="dsn">${n}</span>` : '';
-  const head = it.t === 'caso' ? '' : `<div class="enun" style="font-size:19px">${num}${esc(it.q)}</div>`;
+  const head = it.t === 'caso' ? '' : `<div class="enun" style="font-size:19px">${num}${esc(it.q)}</div>${it.sis ? dsSis(it.sis) : ''}${it.fig ? it.fig() : ''}`;
   let body = '';
   if (it.t === 'mcq') body = `<div class="opts">${it.ops.map((o, i) => `<button class="opt ${sel.pick === String(i) ? 'sel' : ''}" data-ds="pick" data-k="${k}" data-v="${i}">${'abcd'[i]}) ${esc(o)}</button>`).join('')}</div>`;
   else if (it.t === 'vf') body = `<div class="opts">${[['true', '✔ Verdadero'], ['false', '✘ Falso']].map(([v, t]) => `<button class="opt ${sel.pick === v ? 'sel' : ''}" data-ds="pick" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   else if (it.t === 'txt' || it.t === 'abierta') body = `<textarea class="dsin" data-k="${k}" maxlength="${it.max || 240}" rows="${it.rows || 3}" placeholder="${esc(it.ph || 'Escribe aquí tu respuesta…')}">${esc(sel.txt || '')}</textarea>`;
+  else if (it.t === 'num') body = `<div class="dsxy"><label>${esc(it.lab || 'Respuesta')} =</label><input class="dsnum" data-k="${k}" data-b="v" inputmode="decimal" autocomplete="off" value="${esc((sel.num || {}).v || '')}">${it.unit ? `<span class="mute">${esc(it.unit)}</span>` : ''}</div>`;
+  else if (it.t === 'xy') body = `<div class="dsxy">${(it.vars || ['x', 'y']).map((v, j) => `<label>${esc(v)} =</label><input class="dsnum" data-k="${k}" data-b="${j}" inputmode="decimal" autocomplete="off" value="${esc((sel.num || {})[j] || '')}">`).join('')}</div>`;
   else if (it.t === 'tabla') { sel.tab = sel.tab || {}; body = `<div class="dstab">${it.filas.map(([lab, req], r) => `<div class="dstabr"><b>${esc(lab)}${req ? '' : ' <span class="mute">(opcional)</span>'}</b><input class="dstin" data-k="${k}" data-r="${r}" maxlength="140" autocomplete="off" placeholder="${esc(it.ph && it.ph[r] || '¿Qué ideas desarrollarás?')}" value="${esc(sel.tab[r] || '')}"></div>`).join('')}</div>`; }
   else if (it.t === 'fill') {
     const p = it.parts.map(x => typeof x === 'number' ? `<input class="dsfill" data-k="${k}" data-b="${x}" autocomplete="off" aria-label="Espacio ${x + 1}" value="${esc((sel.fill || {})[x] || '')}">` : esc(x)).join('');
@@ -6147,6 +6161,8 @@ function dsAnswered(it, k) {
   if (it.t === 'mcq' || it.t === 'vf') return s.pick != null;
   if (it.t === 'txt') return norm(s.txt || '').length >= 1;
   if (it.t === 'abierta') return norm(s.txt || '').length >= (it.min || 5);
+  if (it.t === 'num') return String((s.num || {}).v || '').trim() !== '';
+  if (it.t === 'xy') return [0, 1].every(j => String((s.num || {})[j] || '').trim() !== '');
   if (it.t === 'tabla') return it.filas.every(([, req], r) => !req || norm((s.tab || {})[r] || '').length >= 2);
   if (it.t === 'fill') return it.ans.every((_, j) => norm((s.fill || {})[j] || '').length > 0);
   if (it.t === 'clasif') return it.items.every((_, r) => s.cl[r] != null);
@@ -6161,6 +6177,8 @@ function dsGrade(it, k) {
   if (it.t === 'vf') return { s: (s.pick === 'true') === it.c ? 1 : 0, a: s.pick === 'true' ? 'Verdadero' : 'Falso' };
   if (it.t === 'txt') { const t = norm(s.txt || ''), m = it.groups.filter(g => g.some(w => t.includes(norm(w)))).length; return { s: Math.min(1, m / it.need), a: s.txt || '' }; }
   if (it.t === 'abierta') return { s: null, a: s.txt || '' };
+  if (it.t === 'num') { const v = dsN((s.num || {}).v); return { s: v != null && Math.abs(v - it.c) < 1e-6 ? 1 : 0, a: String((s.num || {}).v || '') }; }
+  if (it.t === 'xy') { const n = s.num || {}, oks = it.c.map((c, j) => { const v = dsN(n[j]); return v != null && Math.abs(v - c) < 1e-6; }); return { s: oks.filter(Boolean).length / 2, oks, a: (it.vars || ['x', 'y']).map((v, j) => v + ' = ' + (n[j] || '')).join(' ; ') }; }
   if (it.t === 'tabla') return { s: null, a: it.filas.map(([lab], r) => (s.tab || {})[r] ? lab + ': ' + s.tab[r] : '').filter(Boolean).join(' | ') };
   if (it.t === 'fill') { const f = s.fill || {}, oks = it.ans.map((al, j) => al.some(w => norm(w) === norm(f[j] || ''))); return { s: oks.filter(Boolean).length / it.ans.length, a: it.ans.map((_, j) => f[j] || '').join(' · '), oks }; }
   if (it.t === 'clasif') { const oks = it.items.map(([, c], r) => s.cl[r] === c); return { s: oks.filter(Boolean).length / it.items.length, a: it.items.map(([tx], r) => it.cats[s.cl[r]]).join(' · '), oks }; }
@@ -6168,7 +6186,7 @@ function dsGrade(it, k) {
   if (it.t === 'caso') { const subs = it.subs.map((x, i) => dsGrade(x, k + '_' + i)), g = subs.filter(x => x.s != null); return { s: g.length ? g.reduce((a, x) => a + x.s, 0) / g.length : null, pts: g.reduce((a, x) => a + x.s, 0), subs, a: subs.map(x => x.a).join(' | ') }; }
   return { s: null, a: '' };
 }
-const dsRight = it => it.t === 'mcq' ? 'abcd'[it.c] + ') ' + it.ops[it.c] : it.t === 'vf' ? (it.c ? 'Verdadero' : 'Falso') : it.t === 'txt' || it.t === 'abierta' ? it.model : it.t === 'fill' ? it.ans.map(a => a[0]).join(' · ') : it.t === 'clasif' ? it.items.map(([tx, c]) => '«' + tx + '» → ' + it.cats[c]).join('<br>') : it.t === 'orden' ? it.steps.map((x, i) => (i + 1) + '. ' + x).join('<br>') : '';
+const dsRight = it => it.t === 'num' ? (it.lab || 'Respuesta') + ' = ' + it.c + (it.unit ? ' ' + it.unit : '') : it.t === 'xy' ? (it.vars || ['x', 'y']).map((v, j) => v + ' = ' + it.c[j]).join(' ; ') : it.t === 'mcq' ? 'abcd'[it.c] + ') ' + it.ops[it.c] : it.t === 'vf' ? (it.c ? 'Verdadero' : 'Falso') : it.t === 'txt' || it.t === 'abierta' ? it.model : it.t === 'fill' ? it.ans.map(a => a[0]).join(' · ') : it.t === 'clasif' ? it.items.map(([tx, c]) => '«' + tx + '» → ' + it.cats[c]).join('<br>') : it.t === 'orden' ? it.steps.map((x, i) => (i + 1) + '. ' + x).join('<br>') : '';
 const dsRightHtml = it => it.t === 'clasif' || it.t === 'orden' ? it.t === 'clasif' ? it.items.map(([tx, c]) => '«' + esc(tx) + '» → <b>' + esc(it.cats[c]) + '</b>').join('<br>') : it.steps.map((x, i) => (i + 1) + '. ' + esc(x)).join('<br>') : '<b>' + esc(dsRight(it)) + '</b>';
 /* mostrar la corrección en pantalla */
 function dsShow(it, k, g) {
@@ -6177,6 +6195,8 @@ function dsShow(it, k, g) {
   if (it.t === 'caso') { it.subs.forEach((x, i) => dsShow(x, k + '_' + i, g.subs[i])); return; }
   const sel = dsSel(k);
   if (it.t === 'mcq' || it.t === 'vf') root.querySelectorAll('.opt').forEach(b => { const v = b.dataset.v, right = it.t === 'mcq' ? +v === it.c : (v === 'true') === it.c; b.classList.remove('sel'); if (right) b.classList.add('ok'); else if (v === sel.pick) b.classList.add('bad'); });
+  if (it.t === 'num') root.querySelectorAll('.dsnum').forEach(inp => inp.classList.add(g.s ? 'okc' : 'badc'));
+  if (it.t === 'xy') root.querySelectorAll('.dsnum').forEach(inp => inp.classList.add(g.oks[+inp.dataset.b] ? 'okc' : 'badc'));
   if (it.t === 'fill') root.querySelectorAll('.dsfill').forEach(inp => { inp.classList.add(g.oks[+inp.dataset.b] ? 'okc' : 'badc'); });
   if (it.t === 'clasif') root.querySelectorAll('.dsclr').forEach((row, r) => { row.querySelectorAll('.chip').forEach(c => { const ci = +c.dataset.v; c.classList.remove('on'); if (ci === it.items[r][1]) c.classList.add('okc'); else if (ci === sel.cl[r]) c.classList.add('badc'); }); });
   if (it.t === 'orden') root.querySelectorAll('.opt').forEach(b => { const v = +b.dataset.v, pos = sel.ord.indexOf(v); b.classList.remove('sel'); b.classList.add(pos === v ? 'ok' : 'bad'); });
@@ -6193,7 +6213,7 @@ function openDisc(id) {
   if (!areaOpen(DSX.area)) { toast('🔒 ' + ar.nombre + ' está cerrada por ahora.'); return; }
   if (!dsGradoOk(DSX)) { toast('Esta sesión es para ' + DSX.grados.join('°, ') + '° de secundaria.'); return; }
   const d = dsMe(), nR = DSX.ret.length, hechos = DSX.ret.filter(r => d.ret[r.id] != null).length, sal = d.sal;
-  const salOpen = d.teo && hechos >= DSX.minRet;
+  const salOpen = d.teo && hechos >= (DSX.salAll ? nR : DSX.minRet);
   const step = (n, e, t, txt, st, btn) => `<div class="dsstep ${st}"><div class="dsstep-n">${st === 'done' ? '✔' : n}</div><div style="min-width:0"><h3>${e} ${t}</h3><div class="mute">${txt}</div></div><div>${btn}</div></div>`;
   S.ds = null;
   openModal(`${mhead(DSX.e, DSX.hub)}<div class="mbody">
@@ -6201,11 +6221,17 @@ function openDisc(id) {
     <div class="say"><b>${esc(DSX.titulo)}</b><br>${DSX.intro}</div>
     ${step(1, '📖', 'Teoría', `${DSX.teo.length} páginas con gráficos${d.teo ? ' · completada' : d.teoMax ? ' · vas en la página ' + (d.teoMax + 1) : ''}`, d.teo ? 'done' : '', `<button class="btn ${d.teo ? 'alt' : 'mint'}" data-ds="teo">${d.teo ? 'Repasar' : d.teoMax ? 'Continuar' : 'Empezar'}</button>`)}
     ${step(2, '🧩', DSX.retNombre, `${hechos}/${nR} resueltos · ${DSX.retTxt}`, hechos >= nR ? 'done' : '', `<button class="btn ${hechos >= nR ? 'alt' : 'mint'}" data-ds="ret">${hechos >= nR ? 'Repasar' : hechos ? 'Continuar' : 'Empezar'}</button>`)}
-    ${step(3, '📝', 'Prueba de salida', sal ? `Nota <b>${sal.nota}/20</b> · ${sal.nivel} (${dsNivelTxt[sal.nivel]})` : salOpen ? (d.salTmp ? 'La empezaste: continúa donde te quedaste' : `${DSX.sal.length} preguntas · una sola vez`) : 'Se abre al completar la teoría y al menos ' + DSX.minRet + ' actividades', sal ? 'done' : salOpen ? '' : 'lock', sal ? `<button class="btn alt" data-ds="salver">Ver revisión</button>` : `<button class="btn sun" data-ds="salgo" ${salOpen ? '' : 'disabled'}>${salOpen ? (d.salTmp ? 'Continuar' : 'Rendir') : '🔒'}</button>`)}
+    ${DSX.salAll ? dsSalCard(d, salOpen, sal) : ''}${DSX.salAll ? '' : step(3, '📝', 'Prueba de salida', sal ? `Nota <b>${sal.nota}/20</b> · ${sal.nivel} (${dsNivelTxt[sal.nivel]})` : salOpen ? (d.salTmp ? 'La empezaste: continúa donde te quedaste' : `${DSX.sal.length} preguntas · una sola vez`) : 'Se abre al completar la teoría y al menos ' + DSX.minRet + ' actividades', sal ? 'done' : salOpen ? '' : 'lock', sal ? `<button class="btn alt" data-ds="salver">Ver revisión</button>` : `<button class="btn sun" data-ds="salgo" ${salOpen ? '' : 'disabled'}>${salOpen ? (d.salTmp ? 'Continuar' : 'Rendir') : '🔒'}</button>`)}
     <p class="mute" style="margin:0">${DSX.fuente}</p>
   </div>`, { color: dsColor() });
 }
 
+function dsSalCard(d, open, sal) {
+  const nR = DSX.ret.length, hechos = DSX.ret.filter(r => d.ret[r.id] != null).length;
+  if (sal) return `<div class="dssal done"><div class="dssal-e">🏅</div><div><h3>Evaluación de salida</h3><div class="mute">Nota <b>${sal.nota}/20</b> · ${sal.nivel} (${dsNivelTxt[sal.nivel]})</div></div><button class="btn alt" data-ds="salver">Ver revisión</button></div>`;
+  if (!open) return `<div class="dssal lock"><div class="dssal-e">🔒</div><div><h3>Evaluación de salida</h3><div class="mute">Aparecerá aquí cuando termines la teoría y todas las actividades (llevas ${hechos}/${nR}${d.teo ? '' : ' · falta la teoría'}).</div></div></div>`;
+  return `<div class="dssal"><div class="dssal-e">📝</div><div><h3>¡Ya puedes rendir tu evaluación de salida!</h3><div class="mute">${DSX.sal.length} preguntas · una sola vez · sin pistas</div></div><button class="btn sun" data-ds="salgo">${d.salTmp ? 'Continuar' : 'Ingresar'}</button></div>`;
+}
 /* ---------- teoría ---------- */
 function dsTeo(i) {
   const d = dsMe(), n = DSX.teo.length; i = clamp(i, 0, n - 1); const p = DSX.teo[i];
@@ -6228,7 +6254,7 @@ function dsRet(i) {
   const n = DSX.ret.length; if (i >= n) { dsRetFin(); return; } if (i < 0) i = 0;
   const it = DSX.ret[i], d = dsMe(), done = DSX.ret.filter(r => d.ret[r.id] != null).length;
   S.ds = { mode: 'ret', i, sel: {}, graded: false };
-  const tipo = it.tag || { mcq: 'Opción múltiple', vf: 'Verdadero o falso', txt: 'Respuesta corta', abierta: 'Respuesta libre', tabla: 'Completa la tabla', fill: 'Completa', clasif: 'Clasifica', orden: 'Ordena', caso: 'Análisis de caso' }[it.t];
+  const tipo = it.tag || { num: 'Resuelve', xy: 'Resuelve el sistema', mcq: 'Opción múltiple', vf: 'Verdadero o falso', txt: 'Respuesta corta', abierta: 'Respuesta libre', tabla: 'Completa la tabla', fill: 'Completa', clasif: 'Clasifica', orden: 'Ordena', caso: 'Análisis de caso' }[it.t];
   openModal(`${mhead('🧩', DSX.retNombre)}<div class="mbody"><div class="qhead"><span class="mute">Actividad ${i + 1} de ${n} · <b>${tipo}</b></span><span class="mute">${done}/${n} resueltos</span></div><div class="bar" style="--c:${dsColor()}"><i style="width:${Math.round(i / n * 100)}%"></i></div>${dsItemHtml(it, 'q', 0)}
     <div class="row" id="dsAct"><button class="btn alt" data-ds="hub" style="flex:0 0 auto">☰ Menú</button><button class="btn mint" data-ds="check">Comprobar</button></div></div>`, { color: dsColor() });
 }
@@ -6260,9 +6286,9 @@ function dsRetFin() {
 /* ---------- prueba de salida ---------- */
 function dsSalIntro() {
   const d = dsMe(); if (d.sal) { dsSalVer(); return; }
-  if (!(d.teo && DSX.ret.filter(r => d.ret[r.id] != null).length >= DSX.minRet)) { toast('Completa la teoría y al menos ' + DSX.minRet + ' actividades.'); return; }
+  { const need = DSX.salAll ? DSX.ret.length : DSX.minRet; if (!(d.teo && DSX.ret.filter(r => d.ret[r.id] != null).length >= need)) { toast(DSX.salAll ? 'Primero termina la teoría y todas las actividades.' : 'Completa la teoría y al menos ' + need + ' actividades.'); return; } }
   if (d.salTmp) { dsSal(d.salTmp.i); return; }
-  openModal(`${mhead('📝', 'Prueba de salida')}<div class="mbody"><div class="big">📝</div><div class="say"><b>Antes de empezar:</b><ul class="dsul"><li>Son <b>${DSX.sal.length} preguntas</b>: marcar, completar, clasificar, ordenar, responder y un caso.</li><li>No verás si acertaste hasta el final. Lee con calma.</li><li>Solo se rinde <b>una vez</b>. Si cierras la ventana, continúas donde te quedaste.</li><li>Al final verás tu nota (de 0 a 20) y la revisión de cada pregunta.</li></ul></div>
+  openModal(`${mhead('📝', 'Prueba de salida')}<div class="mbody"><div class="big">📝</div><div class="say"><b>Antes de empezar:</b><ul class="dsul"><li>Son <b>${DSX.sal.length} preguntas</b>: ${DSX.salTipos || 'marcar, completar, clasificar, ordenar, responder y un caso'}.</li><li>No verás si acertaste hasta el final. Lee con calma.</li><li>Solo se rinde <b>una vez</b>. Si cierras la ventana, continúas donde te quedaste.</li><li>Al final verás tu nota (de 0 a 20) y la revisión de cada pregunta.</li></ul></div>
     <div class="row"><button class="btn alt" data-ds="hub">Todavía no</button><button class="btn sun" data-ds="salStart">¡Empezar!</button></div></div>`, { color: dsColor() });
 }
 function dsSal(i) {
@@ -6310,7 +6336,7 @@ function dsSalVer(fresh) {
 /* ---------- eventos de la sesión ---------- */
 $('#modalCard').addEventListener('click', e => {
   const b = e.target.closest('[data-ds]'); if (!b || b.disabled) return;
-  const d = b.dataset, s = S.ds;
+  const d = b.dataset, s = S.ds; if (d.ses && SESIONES[d.ses]) DSX = SESIONES[d.ses];
   switch (d.ds) {
     case 'hub': openDisc(d.ses || null); break;
     case 'teo': { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
@@ -6347,6 +6373,7 @@ $('#modalCard').addEventListener('click', e => {
 $('#modalCard').addEventListener('input', e => {
   const t = e.target; if (!t.dataset || !t.dataset.k) return;
   if (t.classList.contains('dsin')) dsSel(t.dataset.k).txt = t.value;
+  if (t.classList.contains('dsnum')) { const sel = dsSel(t.dataset.k); sel.num = sel.num || {}; sel.num[t.dataset.b] = t.value; }
   if (t.classList.contains('dstin')) { const sel = dsSel(t.dataset.k); sel.tab = sel.tab || {}; sel.tab[+t.dataset.r] = t.value; }
   if (t.classList.contains('dsfill')) { const sel = dsSel(t.dataset.k); sel.fill = sel.fill || {}; sel.fill[+t.dataset.b] = t.value; }
 });
@@ -6372,7 +6399,10 @@ function sesTeacherBlock(list, X) {
       <div class="tbl"><table><thead><tr><th>Estudiante</th><th>Aula</th><th>Teoría</th><th>Actividades</th><th>Prueba de salida</th><th>${esc(X.compCol)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="mute" style="margin:0">Aún ningún estudiante del grupo mostrado abrió la sesión. ${X.donde}</p>`}</div>`;
   } finally { DSX = prev; }
 }
-const discMapCard = id => { const X = SESIONES[id]; if (!X || !S.me || !dsGradoOk(X)) return ''; const d = (S.me.ses || {})[X.id], sal = d && d.sal; return `<div class="tema" style="background:#fff3c4"><div><h3>${X.e} Sesión: ${esc(X.tema)}</h3><span class="mute">${sal ? 'Prueba de salida: ' + sal.nota + '/20 (' + sal.nivel + ')' : 'Teoría con gráficos, actividades, casos y prueba de salida'}</span></div><div style="text-align:right"><button class="btn sm sun" data-ds="hub" data-ses="${X.id}">Abrir sesión</button></div></div>`; };
+const sesBimOk = X => !X.soloBim || S.bim === X.soloBim;
+const discMapCard = id => { const X = SESIONES[id]; if (!X || !S.me || !dsGradoOk(X) || !sesBimOk(X)) return ''; const d = (S.me.ses || {})[X.id], sal = d && d.sal; return `<div class="tema" style="background:#fff3c4"><div><h3>${X.e} Sesión: ${esc(X.tema)}</h3><span class="mute">${sal ? 'Prueba de salida: ' + sal.nota + '/20 (' + sal.nivel + ')' : 'Teoría con gráficos, actividades, casos y prueba de salida'}</span></div><div style="text-align:right"><button class="btn sm sun" data-ds="hub" data-ses="${X.id}">Abrir sesión</button></div></div>`; };
+const sesSalLista = X => { const d = S.me && (S.me.ses || {})[X.id]; return !!(X.salAll && d && d.teo && !d.sal && X.ret.every(r => d.ret && d.ret[r.id] != null)); };
+const discSalMapCard = id => { const X = SESIONES[id]; if (!X || !S.me || !dsGradoOk(X) || !sesSalLista(X)) return ''; return `<div class="tema" style="background:#ffe08a"><div><h3>📝 Evaluación de salida · ${esc(X.tema)}</h3><span class="mute">Terminaste todas las actividades: ¡ya puedes rendirla!</span></div><div style="text-align:right"><button class="btn sm sun" data-ds="salgo" data-ses="${X.id}">Ingresar</button></div></div>`; };
 const dsGradoOk = X => !X.grados || (S.me && X.grados.includes(+S.me.grado));
 
 /* =====================================================================
@@ -6492,6 +6522,102 @@ const CAN_SAL = [
   { id: 'cs13', t: 'abierta', q: 'Para terminar: escribe el coro de tu canción (de 2 a 4 versos).', min: 15, rows: 4, max: 300, model: 'Tu coro quedó guardado. ¡Ahora a componer la canción completa!' }
 ];
 
+
+/* =====================================================================
+   SESIÓN DE MATEMÁTICA · 4.° de secundaria
+   «Sistema de ecuaciones lineales» · corta, con ejercicios sencillos.
+   La evaluación de salida va aparte y se abre al terminar todo.
+   ===================================================================== */
+const SIS_TEMA = 'Sistema de ecuaciones';
+const SIS_SEED = [];
+(() => {
+  const add = (id, tipo, enun, ops, corr, expl, dif) => { const o = Q('mat', [4], SIS_TEMA, tipo, enun, ops, corr, expl, dif || 1); o.id = id; o.bimestre = 1; o.competencia = 'mat2'; SIS_SEED.push(o); SEED.push(o); };
+  add('sis01', 'mcq', 'Resuelve: x + y = 6 ; x − y = 2', ['x = 4 ; y = 2', 'x = 3 ; y = 3', 'x = 5 ; y = 1', 'x = 2 ; y = 4'], 0, 'Suma las ecuaciones: 2x = 8 → x = 4. Luego y = 6 − 4 = 2.');
+  add('sis02', 'num', 'Resuelve: x + y = 9 ; x − y = 1. ¿Cuánto vale x?', null, 5, 'Suma: 2x = 10 → x = 5.');
+  add('sis03', 'num', 'Resuelve: x + y = 9 ; x − y = 1. ¿Cuánto vale y?', null, 4, 'x = 5, entonces y = 9 − 5 = 4.');
+  add('sis04', 'vf', 'El par x = 3 ; y = 1 es solución de: x + y = 4 ; x − y = 2.', null, true, '3 + 1 = 4 y 3 − 1 = 2: cumple las dos.');
+  add('sis05', 'vf', 'El par x = 2 ; y = 5 es solución de: x + y = 7 ; 2x + y = 8.', null, false, '2·2 + 5 = 9, no 8: no cumple la segunda ecuación.');
+  add('sis06', 'num', 'Resuelve: y = 2x ; x + y = 12. ¿Cuánto vale x?', null, 4, 'Sustituye: x + 2x = 12 → 3x = 12 → x = 4.');
+  add('sis07', 'mcq', 'Si dos rectas se cortan en un solo punto, el sistema tiene…', ['una única solución', 'ninguna solución', 'infinitas soluciones', 'dos soluciones'], 0, 'El punto de corte es la única solución.');
+  add('sis08', 'mcq', 'En el método de reducción, para eliminar la y en x + y = 10 ; x − y = 4, conviene…', ['sumar las ecuaciones', 'multiplicar todo por 0', 'restar 10', 'despejar x² '], 0, '+y y −y se anulan al sumar.');
+  add('sis09', 'num', 'Dos números suman 15 y su diferencia es 3. ¿Cuál es el número mayor?', null, 9, 'x + y = 15 ; x − y = 3 → 2x = 18 → x = 9.', 2);
+  add('sis10', 'num', '2 cuadernos y 1 lapicero cuestan S/ 9; 1 cuaderno y 1 lapicero cuestan S/ 5. ¿Cuánto cuesta un cuaderno (en soles)?', null, 4, 'Resta las ecuaciones: c = 9 − 5 = 4.', 2);
+  add('sis11', 'mcq', 'En una granja hay gallinas y cuyes: 8 cabezas y 20 patas. ¿Qué sistema representa la situación?', ['g + c = 8 ; 2g + 4c = 20', 'g + c = 20 ; 2g + 4c = 8', 'g − c = 8 ; g + c = 20', '2g + 2c = 20 ; g = c'], 0, 'Cada animal tiene una cabeza; las gallinas 2 patas y los cuyes 4.', 2);
+  add('sis12', 'num', 'Resuelve: x + y = 8 ; y = x + 2. ¿Cuánto vale y?', null, 5, 'x + (x + 2) = 8 → 2x = 6 → x = 3 → y = 5.', 2);
+})();
+
+/* ---------- gráficos: plano cartesiano con dos rectas ---------- */
+function sisPlano(l1, l2, sol, o = {}) {   // l = [m, b, color, etiqueta]  (y = m·x + b)
+  const W = 300, H = 300, u = 30, ox = 60, oy = 240, X = x => ox + x * u, Y = y => oy - y * u;
+  let g = `<rect x="0" y="0" width="${W}" height="${H}" rx="14" fill="#f8fbff"/>`;
+  for (let i = -1; i <= 7; i++) { g += `<line x1="${X(i)}" y1="${Y(-2)}" x2="${X(i)}" y2="${Y(7.5)}" stroke="#dbe3f3" stroke-width="1"/>`; }
+  for (let j = -2; j <= 7; j++) { g += `<line x1="${X(-1.5)}" y1="${Y(j)}" x2="${X(7.5)}" y2="${Y(j)}" stroke="#dbe3f3" stroke-width="1"/>`; }
+  g += `<line x1="${X(-1.5)}" y1="${Y(0)}" x2="${X(7.6)}" y2="${Y(0)}" stroke="${DS_INK}" stroke-width="2.5" marker-end="url(#dsArr)"/><line x1="${X(0)}" y1="${Y(-2)}" x2="${X(0)}" y2="${Y(7.6)}" stroke="${DS_INK}" stroke-width="2.5" marker-end="url(#dsArr)"/>`;
+  for (let i = 1; i <= 7; i++) g += svgT(X(i), Y(0) + 13, String(i), { fs: 11, fw: 700, fill: '#5b6686' });
+  for (let j = 1; j <= 7; j++) g += svgT(X(0) - 10, Y(j), String(j), { fs: 11, fw: 700, fill: '#5b6686' });
+  g += svgT(X(7.6) + 2, Y(0) - 12, 'x', { fs: 14, fw: 900 }) + svgT(X(0) + 12, Y(7.6) + 4, 'y', { fs: 14, fw: 900 });
+  [l1, l2].forEach(([m, b, c, lab], k) => { const x1 = -1.5, x2 = 7.5; let a = [x1, m * x1 + b], z = [x2, m * x2 + b];
+    const clip = p => { if (p[1] > 7.5) return [(7.5 - b) / m, 7.5]; if (p[1] < -2) return [(-2 - b) / m, -2]; return p; }; a = clip(a); z = clip(z);
+    g += `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(z[0])}" y2="${Y(z[1])}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+    if (o.noLab) return; const lx = k ? 5.6 : 0.6, ly = m * lx + b; g += `<rect x="${X(lx) - 4}" y="${Y(ly) - (k ? -6 : 26)}" width="${lab.length * 7.4 + 10}" height="20" rx="6" fill="#fff" stroke="${c}" stroke-width="2"/>` + svgT(X(lx) + 1, Y(ly) - (k ? -16 : 16), lab, { anchor: 'start', fs: 12, fw: 900, fill: c }); });
+  if (sol && o.mostrar !== false) g += `<circle cx="${X(sol[0])}" cy="${Y(sol[1])}" r="8" fill="#ffc233" stroke="${DS_INK}" stroke-width="3"/>` + (o.etq !== false ? svgT(X(sol[0]) + 12, Y(sol[1]) - 14, '(' + sol[0] + ' ; ' + sol[1] + ')', { anchor: 'start', fs: 14, fw: 900 }) : '');
+  return `<div class="dsfig" style="max-width:${o.w || 320}px;margin:0 auto"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Plano cartesiano con dos rectas" xmlns="http://www.w3.org/2000/svg"><defs><marker id="dsArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${DS_INK}"/></marker></defs>${g}</svg></div>`;
+}
+const SIS_G = {
+  hero: () => svgWrap('0 0 640 200', 'Dos ecuaciones, dos incógnitas, una solución', `<rect x="2" y="2" width="636" height="196" rx="18" fill="#eef4ff"/>
+    ${svgT(320, 30, 'Sistema de ecuaciones lineales', { fs: 20, fw: 900 })}
+    <text x="70" y="128" font-size="96" font-family="Nunito,sans-serif" font-weight="300" fill="${DS_INK}">{</text>
+    ${svgT(128, 92, 'x + y = 7', { anchor: 'start', fs: 26, fw: 900, fill: '#2563eb' })}${svgT(128, 140, 'x − y = 3', { anchor: 'start', fs: 26, fw: 900, fill: '#e5484d' })}
+    ${svgArrow(300, 116, 380, 116, { w: 5 })}
+    ${svgBox(392, 74, 220, 84, '#ffc233', ['x = 5', 'y = 2'], { fs: 26, lh: 30, rx: 18, sw: 4 })}
+    ${svgT(320, 182, 'Buscamos los valores que cumplen LAS DOS ecuaciones a la vez', { fs: 14, fw: 800 })}`),
+  plano1: () => sisPlano([1, 1, '#2563eb', 'y = x + 1'], [-1, 5, '#e5484d', 'x + y = 5'], [2, 3]),
+  graf1: () => sisPlano([1, 1, '#2563eb', 'recta 1'], [-2, 7, '#e5484d', 'recta 2'], [2, 3], { etq: false, noLab: true, w: 280 }),
+  graf2: () => sisPlano([1, 1, '#2563eb', 'recta 1'], [-1, 3, '#e5484d', 'recta 2'], [1, 2], { etq: false, noLab: true, w: 280 })
+};
+const sisPaso = (n, t, d) => `<div class="sispaso"><span class="dsn">${n}</span><div><b>${t}</b><div class="sismath">${d}</div></div></div>`;
+const SIS_TEO = [
+  { e: '🧮', t: '¿Qué es un sistema de ecuaciones?', h: () => SIS_G.hero()
+    + dsP('Un <b>sistema de ecuaciones lineales</b> son <b>dos ecuaciones con dos incógnitas</b> (x e y). Resolverlo es encontrar los valores de x e y que <b>cumplen las dos ecuaciones a la vez</b>.')
+    + `<div class="grid2" style="align-items:center">${SIS_G.plano1()}<div>${dsP('Cada ecuación es una <b>recta</b>. La solución es el <b>punto donde se cortan</b>.')}${dsP('Aquí las rectas se cruzan en <b>(2 ; 3)</b>, así que <b>x = 2</b> e <b>y = 3</b>.')}${dsTip('<b>Comprueba siempre:</b> 2 + 1 = 3 ✓ y 2 + 3 = 5 ✓')}</div></div>` },
+  { e: '🛠️', t: 'Dos métodos para resolverlo', h: () =>
+    `<div class="grid2"><div class="dscard" style="background:#e0ecff"><b>➕ Método de reducción</b><div class="mute">Sumamos o restamos las ecuaciones para que una incógnita desaparezca.</div>${dsSis(['x + y = 7', 'x − y = 3'])}${sisPaso(1, 'Sumamos', '2x = 10')}${sisPaso(2, 'Despejamos', 'x = 5')}${sisPaso(3, 'Reemplazamos', '5 + y = 7 → y = 2')}</div>`
+    + `<div class="dscard" style="background:#ffe9e9"><b>🔁 Método de sustitución</b><div class="mute">Despejamos una incógnita y la reemplazamos en la otra ecuación.</div>${dsSis(['y = 2x', 'x + y = 9'])}${sisPaso(1, 'Sustituimos y', 'x + 2x = 9')}${sisPaso(2, 'Resolvemos', '3x = 9 → x = 3')}${sisPaso(3, 'Hallamos y', 'y = 2 · 3 = 6')}</div></div>`
+    + dsTip('<b>Problemas:</b> 1) Nombra las incógnitas. 2) Escribe las dos ecuaciones. 3) Resuelve. 4) Comprueba y responde con unidades (soles, años, animales…).') }
+];
+const SIS_RETOS = [
+  { id: 'm1', t: 'mcq', q: '¿Cuál es la solución del sistema?', sis: ['x + y = 5', 'x − y = 1'], ops: ['x = 3 ; y = 2', 'x = 2 ; y = 3', 'x = 4 ; y = 1', 'x = 5 ; y = 0'], c: 0, ex: '3 + 2 = 5 y 3 − 2 = 1. ¡Cumple las dos!' },
+  { id: 'm2', t: 'vf', q: '¿El par x = 2 ; y = 1 es solución de este sistema?', sis: ['x + y = 3', '2x − y = 3'], c: true, ex: '2 + 1 = 3 ✓ y 2·2 − 1 = 3 ✓' },
+  { id: 'm3', t: 'mcq', q: 'Observa el gráfico. ¿Cuál es la solución del sistema?', fig: () => SIS_G.graf1(), ops: ['(2 ; 3)', '(3 ; 2)', '(0 ; 1)', '(0 ; 7)'], c: 0, ex: 'La solución es el punto donde se cortan las rectas: x = 2, y = 3.' },
+  { id: 'm4', t: 'xy', q: 'Resuelve por reducción (suma las ecuaciones).', sis: ['x + y = 7', 'x − y = 3'], c: [5, 2], ex: '2x = 10 → x = 5; y = 7 − 5 = 2.' },
+  { id: 'm5', t: 'fill', q: 'Completa los pasos para resolver: x + y = 10 ; x − y = 4', parts: ['Sumamos las ecuaciones: 2x = ', 0, '. Entonces x = ', 1, '. Reemplazamos: ', 2, ' + y = 10, así que y = ', 3, '.'], ans: [['14'], ['7'], ['7'], ['3']], bank: ['14', '7', '3', '6', '10', '4'], ex: '2x = 14 → x = 7 → y = 3.' },
+  { id: 'm6', t: 'orden', q: 'Ordena los pasos del método de sustitución.', steps: ['Despejar una incógnita en una ecuación', 'Sustituirla en la otra ecuación', 'Resolver la ecuación con una sola incógnita', 'Reemplazar el valor para hallar la otra incógnita', 'Comprobar en las dos ecuaciones'], ex: 'Despejar → sustituir → resolver → reemplazar → comprobar.' },
+  { id: 'm7', t: 'xy', q: 'Resuelve por sustitución.', sis: ['y = 2x', 'x + y = 12'], c: [4, 8], ex: 'x + 2x = 12 → 3x = 12 → x = 4 → y = 8.' },
+  { id: 'm8', t: 'clasif', q: 'Sistema: x + y = 6 ; x − y = 2. ¿Cuáles pares son solución?', cats: ['Es solución', 'No es solución'], items: [['x = 4 ; y = 2', 0], ['x = 3 ; y = 3', 1], ['x = 5 ; y = 1', 1], ['x = 2 ; y = 4', 1]], ex: 'Solo (4 ; 2) cumple las dos: 4 + 2 = 6 y 4 − 2 = 2.' },
+  { id: 'm9', t: 'caso', title: 'Problema: en el quiosco del colegio', emo: '🥪🧃🏫', story: 'Rosa compró 2 sándwiches y 1 jugo y pagó S/ 8. Su amigo Diego compró 1 sándwich y 1 jugo y pagó S/ 5.', subs: [
+    { id: 'm9a', t: 'mcq', q: 'Si s = precio del sándwich y j = precio del jugo, ¿qué sistema representa el problema?', ops: ['2s + j = 8 ; s + j = 5', 's + j = 8 ; 2s + j = 5', '2s + 2j = 8 ; s = j', 's + 2j = 8 ; s − j = 5'], c: 0, ex: 'Rosa: 2s + j = 8. Diego: s + j = 5.' },
+    { id: 'm9b', t: 'num', q: '¿Cuánto cuesta un sándwich?', lab: 's', unit: 'soles', c: 3, ex: 'Resta las ecuaciones: s = 8 − 5 = 3.' },
+    { id: 'm9c', t: 'num', q: '¿Cuánto cuesta un jugo?', lab: 'j', unit: 'soles', c: 2, ex: 'j = 5 − 3 = 2.' }] },
+  { id: 'm10', t: 'caso', title: 'Problema: la granja de Don Julio', emo: '🐔🐹🌾', story: 'En la granja de Don Julio hay gallinas y cuyes. En total se cuentan 10 cabezas y 28 patas.', subs: [
+    { id: 'm10a', t: 'mcq', q: '¿Qué sistema representa la situación? (g = gallinas, c = cuyes)', ops: ['g + c = 10 ; 2g + 4c = 28', 'g + c = 28 ; 2g + 4c = 10', '4g + 2c = 28 ; g − c = 10', 'g + c = 10 ; g + c = 28'], c: 0, ex: 'Cabezas: g + c = 10. Patas: las gallinas tienen 2 y los cuyes 4.' },
+    { id: 'm10b', t: 'xy', q: 'Resuelve: ¿cuántas gallinas y cuántos cuyes hay?', vars: ['gallinas', 'cuyes'], c: [6, 4], ex: 'De g = 10 − c: 2(10 − c) + 4c = 28 → 20 + 2c = 28 → c = 4, g = 6.' }] },
+  { id: 'm11', t: 'txt', q: 'En el gráfico de un sistema, ¿cómo se llama el punto donde se cortan las dos rectas?', groups: [['interse', 'corte', 'cruce', 'solucion', 'encuentro']], need: 1, model: 'Punto de intersección (es la solución del sistema).', ex: 'El punto de intersección da los valores de x e y.' }
+];
+const SIS_SAL = [
+  { id: 'ms1', t: 'xy', q: 'Resuelve el sistema.', sis: ['x + y = 8', 'x − y = 2'], c: [5, 3], ex: '2x = 10 → x = 5; y = 3.' },
+  { id: 'ms2', t: 'mcq', q: '¿Cuál es la solución del sistema?', sis: ['2x + y = 7', 'x − y = 2'], ops: ['x = 3 ; y = 1', 'x = 2 ; y = 3', 'x = 1 ; y = 5', 'x = 4 ; y = 2'], c: 0, ex: 'Suma: 3x = 9 → x = 3; y = 3 − 2 = 1.' },
+  { id: 'ms3', t: 'vf', q: '¿El par x = 1 ; y = 4 es solución de este sistema?', sis: ['x + y = 5', 'y − x = 3'], c: true, ex: '1 + 4 = 5 ✓ y 4 − 1 = 3 ✓' },
+  { id: 'ms4', t: 'xy', q: 'Resuelve por sustitución.', sis: ['y = x + 1', 'x + y = 7'], c: [3, 4], ex: 'x + x + 1 = 7 → 2x = 6 → x = 3; y = 4.' },
+  { id: 'ms5', t: 'mcq', q: 'Observa el gráfico. ¿Cuál es la solución del sistema?', fig: () => SIS_G.graf2(), ops: ['(1 ; 2)', '(2 ; 1)', '(0 ; 3)', '(3 ; 0)'], c: 0, ex: 'Las rectas se cortan en x = 1, y = 2.' },
+  { id: 'ms6', t: 'fill', q: 'Completa para el sistema x + y = 9 ; x − y = 1.', parts: ['Para eliminar la y, ', 0, ' las ecuaciones. Así obtenemos 2x = 10 y x = ', 1, '.'], ans: [['sumamos', 'sumar', 'suma'], ['5']], bank: ['sumamos', 'multiplicamos', '5', '10', '4'], ex: '+y y −y se anulan al sumar: x = 5.' },
+  { id: 'ms7', t: 'caso', title: 'Problema: útiles escolares', emo: '📓🖊️🛒', story: 'Ana compró 3 cuadernos y 2 lapiceros y pagó S/ 13. Un cuaderno y un lapicero juntos cuestan S/ 5.', subs: [
+    { id: 'ms7a', t: 'num', q: '¿Cuánto cuesta un cuaderno?', lab: 'cuaderno', unit: 'soles', c: 3, ex: 'c + l = 5 → l = 5 − c. 3c + 2(5 − c) = 13 → c + 10 = 13 → c = 3.' },
+    { id: 'ms7b', t: 'num', q: '¿Cuánto cuesta un lapicero?', lab: 'lapicero', unit: 'soles', c: 2, ex: 'l = 5 − 3 = 2.' }] },
+  { id: 'ms8', t: 'mcq', q: 'Si las dos rectas de un sistema se cortan en un solo punto, el sistema tiene…', ops: ['una única solución', 'ninguna solución', 'infinitas soluciones', 'dos soluciones'], c: 0, ex: 'El único punto de corte es la única solución.' },
+  { id: 'ms9', t: 'num', q: 'La suma de dos números es 20 y su diferencia es 6. ¿Cuál es el número mayor?', lab: 'mayor', c: 13, ex: 'x + y = 20 ; x − y = 6 → 2x = 26 → x = 13.' },
+  { id: 'ms10', t: 'abierta', q: 'Para terminar: ¿qué método te pareció más fácil (reducción o sustitución) y por qué?', min: 10, rows: 3, model: '¡Gracias! Tu respuesta quedó guardada para tu docente.' }
+];
+
 /* ---------- registro de sesiones ---------- */
 const SESIONES = {
   disc: { id: 'disc', area: 'tut', tema: DISC_TEMA, key: DISC_KEY, comp: 'tut2', e: '⚖️', hub: 'Sesión de tutoría · Disciplina', grados: null, nombre: 'sesión de disciplina',
@@ -6501,6 +6627,14 @@ const SESIONES = {
     hero: () => DS_G.balanza(), teo: DISC_TEO, ret: DISC_RETOS, sal: DISC_SAL, seed: DISC_SEED, minRet: 10, compId: 's13', compCol: 'Compromiso',
     retNombre: 'Retos y casos', retTxt: 'marcar, responder, completar, clasificar, ordenar y casos', msgFin: '¡Dominas las normas!', donde: 'Está en Tutoría (Casa de la Amistad): puesto 📖 Aprende del tema o en el mapa del docente guía.',
     msgNivel: { AD: '¡Excelente! Conoces muy bien las normas y tus derechos.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la teoría para afianzar.', C: 'Aún estás empezando. Repasa la teoría y conversa con tu tutora o tutor.' } },
+  sistema: { id: 'sistema', area: 'mat', tema: SIS_TEMA, key: 'mat|' + SIS_TEMA, comp: 'mat2', e: '🧮', hub: 'Matemática · Sistema de ecuaciones', grados: [4], nombre: 'sesión de sistema de ecuaciones',
+    auto: false, soloBim: 1, salAll: true, salTipos: 'resolver x e y, marcar, leer un gráfico, completar y un problema',
+    titulo: 'Sistema de ecuaciones lineales (I bimestre)',
+    intro: 'Aprenderás a resolver sistemas de dos ecuaciones con dos incógnitas por reducción y por sustitución, y a usarlos en problemas de la vida diaria. Cuando termines todo, se abrirá tu evaluación de salida.',
+    fuente: 'Matemática · 4.° de secundaria · Competencia: Resuelve problemas de regularidad, equivalencia y cambio.',
+    hero: () => SIS_G.hero(), teo: SIS_TEO, ret: SIS_RETOS, sal: SIS_SAL, seed: SIS_SEED, minRet: SIS_RETOS.length, compId: 'ms10', compCol: 'Método preferido',
+    retNombre: 'Ejercicios y problemas', retTxt: 'marcar, resolver x e y, completar, ordenar, gráficos y problemas', msgFin: '¡Resuelves sistemas como un experto!', donde: 'Está en el mundo de Matemática del I bimestre (4.° grado): casita «Sistema de ecuaciones», puesto 📖 Aprende.',
+    msgNivel: { AD: '¡Excelente! Dominas los sistemas de ecuaciones.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa los dos métodos y comprueba tus resultados.', C: 'Aún estás empezando. Repasa la teoría y pide apoyo a tu docente.' } },
   cancion: { id: 'cancion', area: 'art', tema: CAN_TEMA, key: 'art|' + CAN_TEMA, comp: 'art2', e: '🎵', hub: 'Arte y Cultura · Nuestra canción', grados: [5], nombre: 'sesión de Arte (canción)',
     auto: true,   // se abre sola al ingresar (5.° grado) hasta que rinda la prueba de salida
     titulo: 'Planificamos la composición de nuestra canción',
@@ -6511,11 +6645,19 @@ const SESIONES = {
     msgNivel: { AD: '¡Excelente! Dominas cómo planificar una canción. ¡A componer!', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la estructura de la canción.', C: 'Aún estás empezando. Repasa la teoría y pide apoyo a tu docente.' } }
 };
 DSX = SESIONES.disc;
-const SES_TEMAS = new Set(Object.values(SESIONES).map(X => X.area + '|' + X.tema));
+const SES_TEMAS = new Set(Object.values(SESIONES).filter(X => !X.soloBim).map(X => X.area + '|' + X.tema));   // visibles en todos los bimestres
+const SES_OPEN = new Set(Object.values(SESIONES).map(X => X.area + '|' + X.tema));   // siempre desbloqueadas
 const sesDeTema = (a, t) => Object.values(SESIONES).find(X => X.area === a && X.tema === t);
 {
   const _lc = Store.loadContent.bind(Store);
-  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = CAN_SEED.filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); } return c; };
+  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = CAN_SEED.concat(SIS_SEED).filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); const sid = new Set(SIS_SEED.map(r => r.id)); c.retos.forEach(r => { if (sid.has(r.id)) { r.tema = SIS_TEMA; r.bimestre = 1; } }); } return c; };
+}
+/* botón aparte en la barra: aparece solo cuando ya puede rendir la evaluación de salida */
+{
+  const tools = $('#hudTools'), b = document.createElement('button');
+  b.className = 'btn sm'; b.id = 'btnSalida'; b.hidden = true; tools.insertBefore(b, tools.firstChild);
+  b.addEventListener('click', () => { const X = Object.values(SESIONES).find(x => S.me && dsGradoOk(x) && sesSalLista(x)); if (X) { DSX = X; dsSalIntro(); } });
+  setInterval(() => { const X = S.me && S.mode === 'play' ? Object.values(SESIONES).find(x => dsGradoOk(x) && areaOpen(x.area) && sesSalLista(x)) : null; b.hidden = !X; if (X) b.textContent = '📝 Evaluación de salida'; }, 2000);
 }
 /* al ingresar: abrir la sesión del día para su grado */
 enterPlay = (fn => function () {
