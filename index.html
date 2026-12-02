@@ -228,6 +228,23 @@ body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-h
 .dsn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:var(--sun);font-size:14px;margin-right:8px;vertical-align:middle;padding:0 4px}
 .dsin{min-height:80px}
 .dsfillp{margin:0;font-weight:800;font-size:18px;line-height:2.3}
+#jzHud{position:absolute;left:50%;top:86px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:14px;padding:6px 10px;font-weight:900;max-width:94vw;z-index:5}
+#jzHud[hidden],#jzQ[hidden]{display:none}
+#jzQ{position:absolute;left:50%;top:142px;transform:translateX(-50%);width:min(680px,94vw);background:#fff;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px;pointer-events:none;z-index:5;overflow:hidden}
+.jzqh{display:flex;justify-content:space-between;align-items:center;background:#ffedd5;padding:6px 12px;font-size:15px}.jzqt{font-family:var(--display);font-size:26px;color:#dc2626}
+.jzqq{padding:8px 12px;font-weight:900;font-size:18px;line-height:1.3}.jzqo{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 10px}
+.jzqo div{border:3px solid var(--c);border-radius:12px;padding:5px 8px;font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center;background:#fff}.jzqo b{background:var(--c);color:#fff;border-radius:8px;min-width:26px;text-align:center;padding:2px 0}
+body.jzjump #btnJump{display:block}body.jzshoot #btnZap{display:block}
+.jzcard{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;background:#fff;box-shadow:0 3px 0 var(--ink)}.jzcard h3{font-size:20px}.jzce{font-size:42px;line-height:1;text-align:center}
+@media (max-width:560px){.jzcard{grid-template-columns:44px 1fr}.jzcard>div:last-child{grid-column:1/-1}.jzqo{grid-template-columns:1fr}#jzQ{top:150px}.jzqq{font-size:16px}}
+.sancbox{position:fixed;inset:0;background:rgba(27,36,64,.55);display:grid;place-items:center;z-index:9999;padding:16px}
+.sancin{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:16px;max-width:520px;width:100%;display:grid;gap:10px;box-shadow:0 6px 0 var(--ink)}
+.sancin h3{font-size:22px}.sanct{display:flex;flex-wrap:wrap;gap:8px}
+.dsruta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}.dsruta i{font-style:normal;font-weight:900;color:var(--mute)}
+.dsr{display:flex;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:999px;padding:5px 12px 5px 5px;font-weight:900;font-size:14px;background:#fff;opacity:.6}
+.dsr span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);background:#e5e7eb;font-size:13px}
+.dsr.cur{opacity:1;background:var(--sun);box-shadow:0 3px 0 var(--ink)}.dsr.cur span{background:#fff}.dsr.ok{opacity:1;background:#e3f8ee}.dsr.ok span{background:var(--ok);color:#fff}
+.dsgo{width:100%;font-size:19px;padding:14px}
 .dssal{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;border:4px solid var(--ink);border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,#ffe08a,#ffc233);box-shadow:0 4px 0 var(--ink);margin-top:6px}
 .dssal h3{font-size:21px}.dssal-e{font-size:40px;line-height:1;text-align:center}
 .dssal.lock{background:#f1f3f8;box-shadow:none;border-style:dashed;grid-template-columns:54px 1fr}.dssal.done{background:#e3f8ee}
@@ -783,7 +800,7 @@ const Store = {
   async saveStudent(s) {
     s.updated = Date.now();
     ensureWeek(s); s.wxp = wxpOf(s); s.wk_k = s.wk.k;
-    if (this.mode === 'online') return this.db.collection('students').doc(s.id).set(s);
+    if (this.mode === 'online') return this.db.collection('students').doc(s.id).set(fsClean(s));
     const all = this._get('ms_students', {}); all[s.id] = s; this._set('ms_students', all);
   },
   async deleteStudent(id) {
@@ -1876,7 +1893,7 @@ function movePlayer(dt) {
 
 function updateCamera(t, dt) {
   if (S.mode === 'play' && player) {
-    const tg = new THREE.Vector3(player.position.x, 1.8 + (S.world === 'obby' ? player.position.y * 0.85 : 0), player.position.z), pitch = 0.5, dist = 15;
+    const tg = new THREE.Vector3(player.position.x, 1.8 + (S.world === 'obby' || JZW.has(S.world) ? player.position.y * 0.85 : 0), player.position.z), pitch = 0.5, dist = 15;
     const want = new THREE.Vector3(tg.x + Math.sin(camYaw) * Math.cos(pitch) * dist, tg.y + Math.sin(pitch) * dist, tg.z + Math.cos(camYaw) * Math.cos(pitch) * dist);
     if (S.snap) { camera.position.copy(want); S.snap = false; } else camera.position.lerp(want, 1 - Math.exp(-dt * 9));
     camera.lookAt(tg);
@@ -1971,7 +1988,7 @@ function startObby(areaId, opts) {
   const qs = opts && opts.qs ? opts.qs : mgQs(areaId, 8); if (qs.length < 4) { toast('Todavía no hay suficientes retos de esta área para el obby.'); return; }
   closeModal(); if (S.world === 'area') exitArea(); if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale();
   S.plazaPos = player.position.clone(); S.world = 'obby'; S.near = null; $('#btnTalk').hidden = true;
-  OB = obbyBuild(areaId); OB.qs = qs; OB.lv0 = levelOf(S.me.xp); OB.race = opts && opts.race || null; OB.cd = OB.race ? 3.2 : 0; OB.pgT = 0; OB.pgLast = -1;
+  OB = opts && opts.build ? opts.build(areaId) : obbyBuild(areaId); OB.qs = qs; OB.lv0 = levelOf(S.me.xp); OB.race = opts && opts.race || null; OB.cd = OB.race ? 3.2 : 0; OB.pgT = 0; OB.pgLast = -1;
   const a = areaById(areaId);
   setSky('#' + new THREE.Color(a.color).lerp(new THREE.Color('#ffffff'), 0.8).lerp(new THREE.Color('#8fd3ff'), 0.4).getHexString());
   player.position.set(OB_CX, 0, 2); player.rotation.y = Math.PI; camYaw = 0; S.snap = true; player.userData.amp = 0;
@@ -1990,7 +2007,7 @@ function exitObby() {
 }
 function obbyHud() {
   const O = OB; if (!O) return;
-  $('#obTxt').textContent = '⏱ ' + obFmt(O.t + O.pen) + (O.pen ? ' (+' + O.pen + ' s)' : '') + ' · 🚪 ' + O.gates.filter(g => g.open).length + '/4 · ⬇️ ' + O.falls + (O.race ? ' · 🆚 ' + O.race.rivalName + ' ' + O.race.rivalProg + '%' : '');
+  $('#obTxt').textContent = '⏱ ' + obFmt(O.t + O.pen) + (O.pen ? ' (+' + O.pen + ' s)' : '') + ' · ' + (O.kind === 'torre' ? '🏢 Piso ' : '🚪 ') + O.gates.filter(g => g.open).length + '/' + O.gates.length + ' · ⬇️ ' + O.falls + (O.race ? ' · 🆚 ' + O.race.rivalName + ' ' + O.race.rivalProg + '%' : '');
 }
 function obRespawn(penal) {
   const O = OB; if (!O || !player) return; const c = O.cp;
@@ -2032,7 +2049,7 @@ function obbyMove(dt) {
   O.coyote = O.ground ? 0.12 : Math.max(0, O.coyote - dt);
   if (O.ground && O.ground.cp) { const gt = O.ground.gate; O.cp = { x: OB_CX + O.ground.x, z: gt && gt.open ? O.ground.z0 + 1.5 : O.ground.z1 - 1.5, y: O.ground.top }; }
   u.amp += ((moving || !O.ground ? 0.75 : 0) - u.amp) * Math.min(1, dt * 10); swing(player, u.amp, u.walk);
-  if (p.y < -8) { obRespawn(true); return; }
+  if (p.y < (O.kind === 'torre' ? O.cp.y - 12 : -8)) { obRespawn(true); return; }
   if (O.ground && O.ground.gate && !O.ground.gate.open && p.z < O.ground.gate.z + 2.6) obGate(O.ground.gate);
   if (O.ground === O.finish && O.started) { obbyFinish(); return; }
   O.hudT -= dt; if (O.hudT <= 0) { O.hudT = 0.1; obbyHud(); }
@@ -2042,7 +2059,7 @@ function obGate(g) {
   const O = OB; if (!O || g.open || S.lock || performance.now() < g.cool) return;
   const q = O.qs[O.qi % O.qs.length]; O.qi++; O.cur = { g, q, done: false }; const a = areaById(O.areaId);
   const opts = q.tipo === 'mcq' ? q.opciones.map((o, i) => `<button class="opt" data-m="obOpt" data-v="${i}">${esc(o)}</button>`) : [['true', '✔ Verdadero'], ['false', '✘ Falso']].map(([v, t]) => `<button class="opt" data-m="obOpt" data-v="${v}">${t}</button>`);
-  openModal(`${mhead('🚪', 'Puerta del saber ' + (O.gates.indexOf(g) + 1) + ' de 4')}<div class="mbody"><div class="say">Responde bien para abrir la puerta. Si fallas, pierdes 5 segundos. (El tiempo no corre mientras piensas.)</div><div class="enun">${esc(q.enunciado)}</div><div class="opts">${opts.join('')}</div><div id="obFb"></div></div>`, { color: a.color });
+  openModal(`${mhead(O.kind === 'torre' ? '🏢' : '🚪', (O.kind === 'torre' ? 'Piso ' : 'Puerta del saber ') + (O.gates.indexOf(g) + 1) + ' de ' + O.gates.length)}<div class="mbody"><div class="say">Responde bien para abrir la puerta. Si fallas, pierdes 5 segundos. (El tiempo no corre mientras piensas.)</div><div class="enun">${esc(q.enunciado)}</div><div class="opts">${opts.join('')}</div><div id="obFb"></div></div>`, { color: a.color });
 }
 function obAnswer(val) {
   const O = OB; if (!O || !O.cur || O.cur.done) return; O.cur.done = true; const { g, q } = O.cur;
@@ -2056,6 +2073,7 @@ function obAnswer(val) {
 }
 function obbyFinish() {
   const O = OB; if (!O || O.done) return; O.done = true; const me = S.me, time = Math.round((O.t + O.pen) * 10) / 10, par = O.par;
+  if (O.kind === 'torre') { torreFinish(O, time); return; }
   if (O.race) { const rc = O.race; rc.myTime = time; rc.myFin = true; exitObby(); carreraPatch({ [rc.side + '.fin']: true, [rc.side + '.time']: time, [rc.side + '.prog']: 100 }); carreraResult(); return; }
   const stars = time <= par * 1.5 ? 3 : time <= par * 2.5 ? 2 : 1;
   me.obby = me.obby || {}; const b = me.obby[O.areaId] = me.obby[O.areaId] || { best: null, n: 0 }; const nuevo = b.best == null || time < b.best; if (nuevo) b.best = time; b.n++;
@@ -2225,9 +2243,19 @@ const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const precOf = s => { let c = 0, t = 0; Object.values(s.stats || {}).forEach(x => { c += x.c; t += x.t; }); return t ? Math.round(c / t * 100) : 0; };
 const shortName = s => s.nombres.split(' ')[0] + ' ' + s.apellidos.split(' ')[0];
 let persistTimer = null;
+/* Firestore no acepta valores «undefined» ni listas dentro de listas: se limpian antes de guardar */
+function fsClean(o) {
+  const fix = v => { if (Array.isArray(v)) return v.map(x => Array.isArray(x) ? Object.fromEntries(x.map((y, i) => ['i' + i, fix(y)])) : fix(x)); if (v && typeof v === 'object') { const r = {}; Object.keys(v).forEach(k => { if (v[k] !== undefined && typeof v[k] !== 'function') r[k] = fix(v[k]); }); return r; } return v; };
+  return fix(JSON.parse(JSON.stringify(o)));
+}
+/* copia de seguridad en el dispositivo: si un guardado en línea falla, el progreso no se pierde */
+const bkKey = id => 'ms_bk_' + id;
+function bkSave(me) { try { localStorage.setItem(bkKey(me.id), JSON.stringify(me)); } catch (e) { try { const c = Object.assign({}, me); delete c.bit; localStorage.setItem(bkKey(me.id), JSON.stringify(c)); } catch (e2) {} } }
+let SAVE_ERR = 0;
 function persist(now) {
   if (!S.me || S.noSave) return;
-  const save = () => { persistTimer = null; if (S.me) Store.saveStudent(S.me).catch(e => console.warn('No se pudo guardar', e)); };
+  const save = () => { persistTimer = null; if (!S.me) return; const me = S.me; const p = Store.saveStudent(me); bkSave(me);
+    Promise.resolve(p).then(() => { if (SAVE_ERR) { SAVE_ERR = 0; toast('✅ Tu progreso se guardó correctamente.'); } }).catch(e => { console.warn('No se pudo guardar', e); if (!SAVE_ERR++) toast('⚠️ No se pudo guardar tu progreso en internet. Queda guardado en este equipo y se volverá a intentar.'); setTimeout(() => persist(true), 30000); }); };
   if (Store.mode !== 'online' || now) { clearTimeout(persistTimer); save(); return; }
   if (!persistTimer) persistTimer = setTimeout(save, 120000);   // en línea: como máximo una escritura cada 2 min salvo eventos importantes
 }
@@ -2295,7 +2323,9 @@ $('#loginCard').addEventListener('submit', async e => {
       st.pinHash = h; await Store.saveStudent(st);
     }
     st.owned = st.owned || []; st.ok = st.ok || {}; st.temas = st.temas || {}; st.stats = st.stats || {}; st.badges = st.badges || []; st.res = st.res || {}; st.city = st.city || []; st.bosses = st.bosses || {}; st.lessons = st.lessons || {}; st.comp = st.comp || {}; st.evals = st.evals || {}; st.rec = st.rec || {};
-    ensureWeek(st); S.me = st; setPlayerAvatar(st.avatar); S.bim = allowedBim(st.bim); applyWorld(S.bim);
+    try { const bk = JSON.parse(localStorage.getItem(bkKey(id)) || 'null'); if (bk && bk.id === id && (bk.updated || 0) > (st.updated || 0) && (!st.pinHash || bk.pinHash === st.pinHash)) { const keep = st.pinHash; st = Object.assign(st, bk); st.pinHash = keep; S.bkRecov = true; } } catch (e) {}
+    if (st.bit) st.bit = st.bit.map(bitRow);
+    ensureWeek(st); S.me = st; setPlayerAvatar(st.avatar); if (S.bkRecov) { S.bkRecov = false; setTimeout(() => { persist(true); toast('💾 Recuperamos tu progreso guardado en este equipo.'); }, 1500); } S.bim = allowedBim(st.bim); applyWorld(S.bim);
     pinReset();
     if (nuevo) enterCreator(true); else enterPlay();
   } catch (err) { console.error(err); toast('No se pudo conectar. Revisa tu internet e inténtalo de nuevo.'); }
@@ -2310,7 +2340,7 @@ function enterPlay() {
   player.rotation.y = Math.PI; camYaw = 0;
   updateHUD();
   toast('¡Bienvenido, ' + S.me.nombres.split(' ')[0] + '! Busca a los docentes con el signo ! y acércate.');
-  if (!S.me.bim) setTimeout(openMundos, 500);
+  if (!S.me.bim) setTimeout(() => { if (S.me && S.mode === 'play') openMundos(); }, 500);
   liveStart();
 }
 function enterCreator(first) {
@@ -3005,8 +3035,8 @@ $('#modalCard').addEventListener('click', e => {
     case 'timpBack': T.imp = null; tRetos(); break;
     case 'tareasAll': $$('.arOn').forEach(c => { c.checked = d.v === '1'; }); break;
     case 'tareas': S.config.areasOff = $$('.arOn').filter(c => !c.checked).map(c => c.value); Store.saveConfig(S.config).then(() => toast(S.config.areasOff.length ? 'Guardado: ' + S.config.areasOff.length + ' área(s) cerrada(s).' : 'Guardado: todas las áreas abiertas.')).catch(() => toast('No se pudo guardar.')); break;
-    case 'tconMute': { const m = parseInt(prompt('¿Cuántos minutos silenciar el chat de ' + d.n + '?', '30'), 10); if (m > 0) Live.set('mutes/' + d.id, Date.now() + m * 60000).then(() => toast(d.n + ' fue silenciado ' + m + ' min.')).catch(() => toast('No se pudo silenciar.')); break; }
-    case 'tconKick': { const m = parseInt(prompt('¿Por cuántos minutos sacar del juego a ' + d.n + '?', '10'), 10); if (m > 0) Live.set('ctl/' + d.id, { a: 'kick', until: pnow() + m * 60000, t: pnow() }).then(() => toast(d.n + ' fue sacado del juego ' + m + ' min.')).catch(() => toast('No se pudo. Revisa las reglas de Realtime Database.')); break; }
+    case 'tconMute': sancOpen('mute', d.id, d.n); break;
+    case 'tconKick': sancOpen('kick', d.id, d.n); break;
     case 'tnew': renderRetoForm(null); break;
     case 'tedit': renderRetoForm(S.retos.find(r => r.id === d.id)); break;
     case 'tcancel': tRetos(); break;
@@ -3470,8 +3500,8 @@ let plazaItems = null;
 function talk() { if (S.near) S.near.use(); }
 $('#btnTalk').addEventListener('click', talk);
 function updateNear() {
-  if (!plazaItems) plazaItems = zones.map(z => ({ key: z.area.id, x: z.npc.position.x, z: z.npc.position.z, r: 4.8, label: 'Entrar · ' + z.area.emoji + ' ' + z.area.nombre, use: () => enterArea(z.area.id) })).concat([{ key: 'arena', x: -8, z: -5, r: 3.6, label: '⚔️ Arena de repaso (sin fin)', use: () => openArena() }, { key: 'mundos', x: 8, z: -5, r: 3.6, label: '🗺️ Viajar a otro mundo', use: () => openMundos() }, { key: 'obby', x: 0, z: -11, r: 3.6, label: '🏁 Obby: carrera de obstáculos', use: () => openObbyMenu() }]);
-  const items = (S.world === 'obby' || S.world === 'royale') ? [] : S.world === 'area' ? areaItems : plazaItems, px = player.position.x, pz = player.position.z;
+  if (!plazaItems) plazaItems = zones.map(z => ({ key: z.area.id, x: z.npc.position.x, z: z.npc.position.z, r: 4.8, label: 'Entrar · ' + z.area.emoji + ' ' + z.area.nombre, use: () => enterArea(z.area.id) })).concat([{ key: 'arena', x: -8, z: -5, r: 3.6, label: '⚔️ Arena de repaso (sin fin)', use: () => openArena() }, { key: 'mundos', x: 8, z: -5, r: 3.6, label: '🗺️ Viajar a otro mundo', use: () => openMundos() }, { key: 'obby', x: 0, z: -11, r: 3.6, label: '🏁 Obby: carrera de obstáculos', use: () => openObbyMenu() }, { key: 'juegos', x: -9, z: 6, r: 3.6, label: '🎮 Zona de juegos', use: () => openJuegos() }]);
+  const items = (S.world === 'obby' || S.world === 'royale' || JZW.has(S.world)) ? [] : S.world === 'area' ? areaItems : plazaItems, px = player.position.x, pz = player.position.z;
   let best = Infinity; S.near = null;
   items.forEach(it => { const d = Math.hypot(px - it.x, pz - it.z); if (d < it.r && d < best) { best = d; S.near = it; } });
   const b = $('#btnTalk');
@@ -3979,7 +4009,7 @@ function applyWorld(b) {
   PM.flowers.visible = b === 1;
 }
 function buildPlazaProps() {
-  [['⚔️', 'Arena', -8, -5, '#ef4444'], ['🗺️', 'Mundos', 8, -5, '#6d28d9'], ['🏁', 'Obby', 0, -11, '#16a34a']].forEach(([emoji, label, x, z, c]) => {
+  [['⚔️', 'Arena', -8, -5, '#ef4444'], ['🗺️', 'Mundos', 8, -5, '#6d28d9'], ['🏁', 'Obby', 0, -11, '#16a34a'], ['🎮', 'Juegos', -9, 6, '#f59e0b']].forEach(([emoji, label, x, z, c]) => {
     cyl(scene, 1.4, 1.6, 0.6, c, x, 0, z, 16);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: stationTexture(emoji, label, false) }));
     sp.scale.set(3, 2.4, 1); sp.position.set(x, 2.9, z); sp.userData.y0 = 2.9; scene.add(sp); plazaAnim.push(sp);
@@ -5002,7 +5032,7 @@ function presenceWarn(e) { console.warn(e); if (!Pres.warned) { Pres.warned = tr
 setInterval(() => { if (Pres.path) Live.update(Pres.path, { t: pnow() }).catch(() => {}); }, 15000);
 async function presenceSwitch() {
   presenceLeave();
-  if (S.world === 'obby' || S.world === 'royale') return;   // en el obby y la batalla no se muestran otros jugadores
+  if (S.world === 'obby' || S.world === 'royale' || JZW.has(S.world)) return;   // en el obby y la batalla no se muestran otros jugadores
   const me = S.me; if (!me || !Live.on || (S.config.chat && S.config.chat.presencia === false) || !player) return;
   const room = S.bim + '-' + (S.world === 'area' ? S.areaId : 'plaza'), token = Pres.token; Pres.room = room;
   let shards = {}; try { shards = (await Live.get('presence/' + room)) || {}; } catch (e) { presenceWarn(e); return; }
@@ -5044,8 +5074,8 @@ let liveOn = false;
 /* órdenes del docente: sacar del juego por un tiempo, o avisar que su progreso fue reiniciado */
 function ctlHandle(v) {
   const me = S.me; if (!me || !v) return; const now = pnow();
-  if (v.a === 'kick' && v.until > now) { const m = Math.max(1, Math.ceil((v.until - now) / 60000)); logout(); alert('Tu docente te sacó del juego por unos ' + m + ' minuto(s). Conversa con él o ella y vuelve a entrar después.'); }
-  else if (v.a === 'reset' && v.t > (S.ctlT || 0)) { S.noSave = true; logout(); S.noSave = false; alert('Tu docente reinició tu progreso. Vuelve a entrar con tu PIN para empezar de nuevo.'); }
+  if (v.a === 'kick' && v.until > now) { const m = Math.max(1, Math.ceil((v.until - now) / 60000)); logout(); const pm = $('#pinMsg'); if (pm) { pm.hidden = false; pm.textContent = '🚪 Tu docente te sacó del juego por unos ' + (m >= 1440 ? Math.round(m / 1440) + ' día(s)' : m + ' minuto(s)') + (v.motivo ? ' (motivo: ' + v.motivo + ')' : '') + '. Conversa con él o ella.'; } toast('🚪 Tu docente te sacó del juego por un tiempo.'); }
+  else if (v.a === 'reset' && v.t > (S.ctlT || 0)) { try { localStorage.removeItem(bkKey(me.id)); } catch (e) {} S.noSave = true; logout(); S.noSave = false; alert('Tu docente reinició tu progreso. Vuelve a entrar con tu PIN para empezar de nuevo.'); }
 }
 function liveStart() {
   if (liveOn || !S.me) return;
@@ -5153,7 +5183,8 @@ async function tMonitor() {
         <div style="flex:2 1 200px"><label for="monQ">Buscar estudiante o palabra</label><input id="monQ" placeholder="Ej. Quispe o «tarea»"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="monRep" style="width:auto"> Solo reportados</label><button class="btn sm alt" data-m="monPausa" id="monPausaBtn">⏸ Pausar</button><button class="btn sm" data-m="monRef">↻ Actualizar</button><button class="btn sm alt" data-m="monLimpiar">Quitar filtros</button><span class="mute" id="monEstado"></span></div></div>
-      <div id="monTop"></div><div id="monFeed" class="list"><p class="mute">Cargando mensajes…</p></div>`;
+      ${TP.role === 'admin' && Store.mode === 'online' ? '<div id="monPerm" style="margin-bottom:12px"></div>' : ''}<div id="monTop"></div><div id="monFeed" class="list"><p class="mute">Cargando mensajes…</p></div>`;
+    if ($('#monPerm')) permCheck();
     $('#monCanal').value = MON.canal; $('#monG').value = MON.g; $('#monS').value = MON.s; $('#monDias').value = String(MON.dias); $('#monQ').value = MON.q; $('#monRep').checked = MON.rep;
     const upd = () => { MON.canal = $('#monCanal').value; MON.g = $('#monG').value; MON.s = $('#monS').value; MON.dias = +$('#monDias').value; MON.q = $('#monQ').value; MON.rep = $('#monRep').checked; monDraw(); };
     ['#monCanal', '#monG', '#monS', '#monDias', '#monRep'].forEach(id => $(id).addEventListener('change', upd));
@@ -5222,11 +5253,88 @@ $('#modalCard').addEventListener('click', e => {
     case 'monVer': MON.q = d.q || ''; MON.dias = 7; if ($('#monQ')) $('#monQ').value = MON.q; if ($('#monDias')) $('#monDias').value = '7'; monDraw(); $('#monFeed').scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
     case 'monCh': monCanalDe(d.ch); break;
     case 'monDel': if (confirm('¿Borrar este mensaje para todos?')) Live.remove('chat/' + d.ch + '/' + d.mid).then(() => { toast('Mensaje borrado.'); monLoad(); }).catch(() => toast('No se pudo borrar. Revisa los permisos.')); break;
-    case 'monMute': { const m = parseInt(prompt('¿Cuántos minutos silenciar el chat de ' + d.n + '?', '30'), 10); if (m > 0) Live.set('mutes/' + d.id, Date.now() + m * 60000).then(() => { toast(d.n + ' fue silenciado ' + m + ' min.'); monLoad(); }).catch(() => toast('No se pudo silenciar.')); break; }
+    case 'monMute': sancOpen('mute', d.id, d.n); break;
     case 'monOk': Promise.all(String(d.ids).split(',').filter(Boolean).map(id => Live.remove('reports/' + id))).then(() => { toast('Reportes descartados.'); monLoad(); }); break;
     case 'monDelAlert': Live.remove('alerts/' + d.id).then(monLoad); break;
     case 'monCopy': try { navigator.clipboard.writeText(d.v); toast('UID copiado.'); } catch (e2) { toast('Selecciona el UID y cópialo.'); } break;
   }
+});
+
+
+
+/* ---------- permisos de Realtime Database (solo administrador) ---------- */
+async function permCheck() {
+  const box = $('#monPerm'); if (!box) return; const uid = monUid();
+  const probe = async p => { try { await Live.get(p); return true; } catch (e) { return /permission/i.test(String(e && (e.code || e.message))) ? false : null; } };
+  const [isStaff, isAdm] = await Promise.all([probe('staff/' + uid), probe('adminsRt/' + uid)]);
+  const ok = v => v ? '✅' : v === false ? '❌' : '❔';
+  const all = isStaff && isAdm;
+  box.innerHTML = `<div class="panel" style="padding:12px;display:grid;gap:8px;${all ? 'background:#e3f8ee' : 'background:#fff7e6'}"><b>🔑 Permisos de Realtime Database (tu cuenta)</b>
+    <div>${ok(isAdm)} <b>adminsRt</b> — permite dar permisos a los docentes · ${ok(isStaff)} <b>staff</b> — permite sacar del juego, leer alertas y reportes</div>
+    ${all ? '<div class="mute">Todo en orden.</div>' : `<ol style="margin:0;padding-left:20px;font-weight:700;display:grid;gap:3px"><li>Abre la consola de Firebase → <b>Realtime Database</b> → pestaña <b>Datos</b>.</li>${isAdm ? '' : `<li>En la raíz pulsa <b>+</b>: nombre <code>adminsRt</code>; dentro, agrega la clave <code style="user-select:all">${esc(uid)}</code> con el valor <code>true</code>.</li>`}${isStaff ? '' : `<li>En la raíz pulsa <b>+</b>: nombre <code>staff</code>; dentro, agrega la clave <code style="user-select:all">${esc(uid)}</code> con el valor <code>true</code>.</li>`}<li>Vuelve aquí y pulsa <b>Revisar de nuevo</b>.</li></ol>`}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm alt" data-m="permRe">↻ Revisar de nuevo</button>${isAdm ? '<button class="btn sm mint" data-m="permSync">Dar permiso a todos los docentes activos</button>' : ''}<button class="btn sm alt" data-m="monCopy" data-v="${esc(uid)}">Copiar mi UID</button></div><div id="permMsg" class="mute"></div></div>`;
+}
+async function permSync() {
+  const msg = $('#permMsg'); if (msg) msg.textContent = 'Sincronizando…';
+  try { const list = await Store.teachersAll(); let okN = 0, bad = 0;
+    for (const t of list) { try { await Store.rtdb.ref('staff/' + t.uid).set(t.activo !== false ? true : null); okN++; } catch (e) { bad++; } }
+    await Store.rtdb.ref('staff/' + monUid()).set(true).catch(() => bad++);
+    if (msg) msg.textContent = '✅ Listo: ' + okN + ' docente(s) sincronizados' + (bad ? ' · ' + bad + ' con error' : '') + '.'; permCheck();
+  } catch (e) { if (msg) msg.textContent = 'No se pudo: ' + (e.code || e.message); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'permRe') permCheck(); else if (b.dataset.m === 'permSync') permSync(); });
+
+/* =====================================================================
+   SANCIONES: sacar del juego y silenciar (sin ventanas del navegador)
+   · «Sacar del juego» escribe ctl/ID en Realtime Database: si el estudiante
+     está jugando, sale al instante; si intenta volver antes de tiempo,
+     el juego lo vuelve a sacar.
+   ===================================================================== */
+const SANC_T = { kick: [[5, '5 min'], [10, '10 min'], [30, '30 min'], [60, '1 hora'], [1440, '1 día'], [10080, '1 semana']], mute: [[5, '5 min'], [15, '15 min'], [30, '30 min'], [60, '1 hora'], [1440, '1 día']] };
+const SANC_MOT = ['Lenguaje inapropiado', 'Falta de respeto a un compañero', 'Uso indebido del chat', 'No sigue las indicaciones del docente', 'Otro'];
+function sancErr(e) {
+  const code = String((e && (e.code || e.message)) || e), uid = monUid();
+  return /permission/i.test(code) ? `<div class="fb bad"><h3>Firebase no te dio permiso</h3><div>Tu cuenta no puede escribir en <b>Realtime Database</b>. En la consola de Firebase → Realtime Database → <b>Datos</b>, crea <code>staff/${esc(uid || 'TU_UID')}</code> con el valor <code>true</code> y vuelve a intentarlo.${uid ? `<br>Tu UID: <code style="user-select:all">${esc(uid)}</code>` : ''}</div></div>` : `<div class="fb bad"><h3>No se pudo completar</h3><div class="mute">${esc(code)}</div></div>`;
+}
+function sancOpen(kind, id, n) {
+  if (!id) return; const old = $('#sancBox'); if (old) old.remove(); const card = $('#modal') && !$('#modal').hidden ? $('#modalCard') : document.body;
+  const box = document.createElement('div'); box.id = 'sancBox'; box.className = 'sancbox';
+  if (!Live.on) { box.innerHTML = `<div class="sancin"><h3>Sin conexión en vivo</h3><p class="mute">Para sacar o silenciar se necesita Firebase Realtime Database.</p><button class="btn alt" data-m="sancX">Cerrar</button></div>`; card.appendChild(box); return; }
+  box.innerHTML = `<div class="sancin"><h3>${kind === 'kick' ? '🚪 Sacar del juego' : '🔇 Silenciar el chat'} · ${esc(n || '')}</h3>
+    <p class="mute" style="margin:0">${kind === 'kick' ? 'Sale del juego al instante. Si intenta volver a entrar antes de tiempo, el juego lo vuelve a sacar.' : 'Podrá seguir jugando, pero no podrá escribir en el chat.'}</p>
+    <label for="sancMot">Motivo</label><select id="sancMot">${SANC_MOT.map(m => `<option>${m}</option>`).join('')}</select>
+    <div><b>¿Por cuánto tiempo?</b></div><div class="sanct">${SANC_T[kind].map(([m, t]) => `<button class="btn ${kind === 'kick' ? 'coral' : ''}" data-m="sancGo" data-k="${kind}" data-id="${esc(id)}" data-n="${esc(n || '')}" data-v="${m}">${t}</button>`).join('')}</div>
+    <div id="sancMsg"></div><div class="row"><button class="btn alt" data-m="sancX">Cancelar</button><button class="btn alt" data-m="sancQuitar" data-k="${kind}" data-id="${esc(id)}" data-n="${esc(n || '')}">✔ Quitar sanción vigente</button></div></div>`;
+  card.appendChild(box); box.scrollIntoView({ block: 'center' });
+}
+async function sancGo(kind, id, n, mins) {
+  const msg = $('#sancMsg'), mot = ($('#sancMot') || {}).value || '';
+  try {
+    if (kind === 'kick') await Live.set('ctl/' + id, { a: 'kick', until: pnow() + mins * 60000, t: pnow(), motivo: mot, por: (TP && TP.nombre) || 'docente' });
+    else await Live.set('mutes/' + id, Date.now() + mins * 60000);
+    const t = (SANC_T[kind].find(x => x[0] === mins) || [0, mins + ' min'])[1];
+    toast(kind === 'kick' ? '🚪 ' + n + ' fue sacado del juego por ' + t + '.' : '🔇 ' + n + ' fue silenciado por ' + t + '.');
+    const b = $('#sancBox'); if (b) b.remove(); if (T.tab === 'monitor') monLoad(); if (T.tab === 'bitacora') tBitacora(); if (T.tab === 'conectados') tConectados();
+  } catch (e) { console.warn(e); if (msg) msg.innerHTML = sancErr(e); }
+}
+async function sancQuitar(kind, id, n) {
+  const msg = $('#sancMsg');
+  try { if (kind === 'kick') await Live.remove('ctl/' + id); else await Live.remove('mutes/' + id); toast('✔ Se quitó la sanción de ' + n + '.'); const b = $('#sancBox'); if (b) b.remove(); if (T.tab === 'bitacora') tBitacora(); }
+  catch (e) { if (msg) msg.innerHTML = sancErr(e); }
+}
+async function sancLista() {   // sanciones vigentes (para la bitácora)
+  if (!Live.on) return [];
+  try { const [ctl, mutes] = await Promise.all([Live.get('ctl'), Live.get('mutes')]); const now = pnow(), out = [];
+    Object.entries(ctl || {}).forEach(([id, v]) => { if (v && v.a === 'kick' && v.until > now) out.push({ id, k: 'kick', until: v.until, motivo: v.motivo || '' }); });
+    Object.entries(mutes || {}).forEach(([id, u]) => { if (+u > Date.now()) out.push({ id, k: 'mute', until: +u }); });
+    return out; } catch (e) { return []; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b || !b.dataset.m.startsWith('sanc')) return; const d = b.dataset;
+  if (d.m === 'sancX') { const x = $('#sancBox'); if (x) x.remove(); }
+  else if (d.m === 'sancGo') sancGo(d.k, d.id, d.n, +d.v);
+  else if (d.m === 'sancQuitar') sancQuitar(d.k, d.id, d.n);
+  else if (d.m === 'sancOpen') sancOpen(d.k, d.id, d.n);
 });
 
 /* =====================================================================
@@ -5517,7 +5625,7 @@ async function openDuelo() {
     <div class="row" style="align-items:end"><div><label for="duArea">Área del duelo</label><select id="duArea">${AREAS_ON().map(a => `<option value="${a.id}">${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select></div><button class="btn coral" data-m="duCrear" style="flex:0 0 auto">🥊 Crear duelo</button><button class="btn mint" data-m="carCrear" style="flex:0 0 auto">🏁 Crear carrera de obby</button><button class="btn" data-m="roCrear" style="flex:0 0 auto">🏝️ Batalla del saber</button></div>
     <p class="mute" style="margin:0">🏁 <b>Carrera de obby:</b> los dos corren el mismo recorrido con las mismas preguntas. Gana quien llegue con el menor tiempo (las caídas y los errores suman segundos).<br>🏝️ <b>Batalla del saber:</b> de 2 a 30 estudiantes en una isla que se achica. Pierdes ❤ si fallas retos o te quedas fuera de la zona segura. ¡El último en pie gana!</p>
     <h3 style="font-size:20px">Rivales esperando (${list.length})</h3>
-    <div class="list">${list.map(b => { const a = areaById(b.area), r = b.carrera || b.royale ? b.A : b.A.miembros[0], mism = r.s === me.seccion; return `<div class="rcard"><div><p>${esc(r.n)} <span class="mute">· ${r.g}° ${esc(r.s)}</span></p><span class="tag">${b.royale ? '🏝️ Batalla · ' + Object.keys(b.players || {}).length + '/' + (b.max || 30) : b.carrera ? '🏁 Carrera' : '🥊 Duelo'}</span><span class="tag">${a.emoji} ${esc(a.nombre)}</span><span class="tag">${mism ? '👥 Tu sección' : '🔀 Otra sección'}</span></div><div><button class="btn sm coral" data-m="duUnir" data-id="${esc(b.id)}">${b.royale ? '¡Unirme!' : '¡Retar!'}</button></div></div>`; }).join('') || '<p class="mute">Nadie está esperando ahora. Crea tu duelo y comparte el código con un compañero.</p>'}</div>
+    <div class="list">${list.map(b => { const a = areaById(b.area) || { emoji: '🌈', nombre: 'Todas las áreas' }, r = b.carrera || b.royale ? b.A : b.A.miembros[0], mism = r.s === me.seccion; return `<div class="rcard"><div><p>${esc(r.n)} <span class="mute">· ${r.g}° ${esc(r.s)}</span></p><span class="tag">${b.ctf ? '🚩 Bandera · ' + Object.keys(b.players || {}).length + '/' + (b.max || 20) : b.royale ? '🏝️ Batalla · ' + Object.keys(b.players || {}).length + '/' + (b.max || 30) : b.carrera ? '🏁 Carrera' : '🥊 Duelo'}</span><span class="tag">${a.emoji} ${esc(a.nombre)}</span><span class="tag">${mism ? '👥 Tu sección' : '🔀 Otra sección'}</span></div><div><button class="btn sm coral" data-m="duUnir" data-id="${esc(b.id)}">${b.royale ? '¡Unirme!' : '¡Retar!'}</button></div></div>`; }).join('') || '<p class="mute">Nadie está esperando ahora. Crea tu duelo y comparte el código con un compañero.</p>'}</div>
     <div class="row" style="align-items:end"><div><label for="duCod">¿Tienes un código?</label><input id="duCod" maxlength="6" autocomplete="off" placeholder="Ej. K7QX2" style="text-transform:uppercase"></div><button class="btn" data-m="duCodigo" style="flex:0 0 auto">Entrar</button></div>
     <div class="row"><button class="btn sm alt" data-m="duRef">Actualizar lista</button><button class="btn sm alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffd6d6' });
 }
@@ -5849,7 +5957,7 @@ async function dueloJoin(id) {
       if (b.estado !== 'esperando' || b.B) return { error: 'Ese duelo ya no está disponible.' };
       if (b.host === me.id) return { error: 'No puedes retarte a ti mismo.' };
       if (b.grado !== me.grado) return { error: 'Solo puedes hacer duelos con estudiantes de tu mismo grado.' };
-      if (!areaOpen(b.area)) return { error: 'Esa área está cerrada por ahora.' };
+      if (b.area !== 'all' && !areaOpen(b.area)) return { error: 'Esa área está cerrada por ahora.' };
       if (b.royale) { b.players = b.players || {}; if (Object.keys(b.players).length >= (b.max || 30)) return { error: 'La sala está llena.' }; b.players[me.id] = { n: shortName(me), g: me.grado, s: me.seccion }; return; }
       if (b.carrera) { b.B = { id: me.id, n: shortName(me), g: me.grado, s: me.seccion, prog: 0, fin: false, time: null }; b.estado = 'jugando'; }
       else { b.B = btInfoSolo(me, b.hpMax || BT_HP, 'm2'); b.estado = 'listo'; }
@@ -5857,7 +5965,7 @@ async function dueloJoin(id) {
     if (r.error) { toast(r.error === 'No existe.' ? 'No existe un duelo con ese código.' : r.error); return; }
   } catch (e) { console.error(e); toast('No se pudo entrar al duelo.'); return; }
   let dd = null; try { dd = await Store.dGet('battles', id); } catch (e) { console.warn(e); }
-  if (dd && dd.royale) royaleStart(id); else if (dd && dd.carrera) carreraStart(id); else btStart(id);
+  if (dd && dd.ctf) ctfStart(id); else if (dd && dd.royale) royaleStart(id); else if (dd && dd.carrera) carreraStart(id); else btStart(id);
 }
 async function tBatallasInfo(box) {
   let list = []; try { list = await Store.dAll('battles'); } catch (e) { return; }
@@ -6219,13 +6327,20 @@ function openDisc(id) {
   openModal(`${mhead(DSX.e, DSX.hub)}<div class="mbody">
     ${DSX.hero()}
     <div class="say"><b>${esc(DSX.titulo)}</b><br>${DSX.intro}</div>
+    ${dsRuta(d, hechos, nR, sal)}
     ${step(1, '📖', 'Teoría', `${DSX.teo.length} páginas con gráficos${d.teo ? ' · completada' : d.teoMax ? ' · vas en la página ' + (d.teoMax + 1) : ''}`, d.teo ? 'done' : '', `<button class="btn ${d.teo ? 'alt' : 'mint'}" data-ds="teo">${d.teo ? 'Repasar' : d.teoMax ? 'Continuar' : 'Empezar'}</button>`)}
-    ${step(2, '🧩', DSX.retNombre, `${hechos}/${nR} resueltos · ${DSX.retTxt}`, hechos >= nR ? 'done' : '', `<button class="btn ${hechos >= nR ? 'alt' : 'mint'}" data-ds="ret">${hechos >= nR ? 'Repasar' : hechos ? 'Continuar' : 'Empezar'}</button>`)}
+    ${step(2, '🧩', DSX.retNombre, `${hechos}/${nR} resueltos · ${DSX.retTxt}`, hechos >= nR ? 'done' : '', d.teo ? `<button class="btn ${hechos >= nR ? 'alt' : 'mint'}" data-ds="ret">${hechos >= nR ? 'Repasar' : hechos ? 'Continuar' : 'Empezar'}</button>` : '<button class="btn alt" disabled title="Primero termina la teoría">🔒</button>')}
     ${DSX.salAll ? dsSalCard(d, salOpen, sal) : ''}${DSX.salAll ? '' : step(3, '📝', 'Prueba de salida', sal ? `Nota <b>${sal.nota}/20</b> · ${sal.nivel} (${dsNivelTxt[sal.nivel]})` : salOpen ? (d.salTmp ? 'La empezaste: continúa donde te quedaste' : `${DSX.sal.length} preguntas · una sola vez`) : 'Se abre al completar la teoría y al menos ' + DSX.minRet + ' actividades', sal ? 'done' : salOpen ? '' : 'lock', sal ? `<button class="btn alt" data-ds="salver">Ver revisión</button>` : `<button class="btn sun" data-ds="salgo" ${salOpen ? '' : 'disabled'}>${salOpen ? (d.salTmp ? 'Continuar' : 'Rendir') : '🔒'}</button>`)}
     <p class="mute" style="margin:0">${DSX.fuente}</p>
   </div>`, { color: dsColor() });
 }
 
+function dsRuta(d, hechos, nR, sal) {
+  const paso = !d.teo ? 1 : hechos < nR ? 2 : !sal ? 3 : 4;
+  const pill = (n, e, t) => `<div class="dsr ${paso > n ? 'ok' : paso === n ? 'cur' : ''}"><span>${paso > n ? '✔' : n}</span>${e} ${t}</div>`;
+  const go = [null, ['teo', '▶ Paso 1: lee la teoría' + (d.teoMax ? ' (página ' + (d.teoMax + 1) + ' de ' + DSX.teo.length + ')' : '')], ['ret', '▶ Paso 2: resuelve las actividades (' + hechos + ' de ' + nR + ')'], ['salgo', d.salTmp ? '▶ Paso 3: continúa tu evaluación de salida' : '▶ Paso 3: rinde tu evaluación de salida'], ['salver', '🏅 ¡Completaste la sesión! Ver mi resultado']][paso];
+  return `<div class="dsruta">${pill(1, '📖', 'Teoría')}<i>➜</i>${pill(2, '🧩', DSX.retNombre)}<i>➜</i>${pill(3, '📝', 'Evaluación de salida')}</div><button class="btn ${paso === 3 ? 'sun' : paso === 4 ? 'alt' : 'mint'} dsgo" data-ds="${go[0]}">${go[1]}</button>`;
+}
 function dsSalCard(d, open, sal) {
   const nR = DSX.ret.length, hechos = DSX.ret.filter(r => d.ret[r.id] != null).length;
   if (sal) return `<div class="dssal done"><div class="dssal-e">🏅</div><div><h3>Evaluación de salida</h3><div class="mute">Nota <b>${sal.nota}/20</b> · ${sal.nivel} (${dsNivelTxt[sal.nivel]})</div></div><button class="btn alt" data-ds="salver">Ver revisión</button></div>`;
@@ -6251,6 +6366,7 @@ function dsTeoFin() {
 
 /* ---------- retos ---------- */
 function dsRet(i) {
+  if (!dsMe().teo) { toast('📖 Primero termina la teoría (paso 1).'); dsTeo(dsMe().teoMax || 0); return; }
   const n = DSX.ret.length; if (i >= n) { dsRetFin(); return; } if (i < 0) i = 0;
   const it = DSX.ret[i], d = dsMe(), done = DSX.ret.filter(r => d.ret[r.id] != null).length;
   S.ds = { mode: 'ret', i, sel: {}, graded: false };
@@ -6624,7 +6740,7 @@ const SESIONES = {
     titulo: 'Disciplina y convivencia escolar: conozco las nuevas normas y asumo mis responsabilidades.',
     intro: 'Hoy vas a conocer los nuevos lineamientos de disciplina escolar: qué se espera de ti, qué faltas existen, qué medidas se aplican y cuáles son tus derechos. Al final rendirás una prueba de salida.',
     fuente: 'Fuente: Lineamientos para la gestión de la disciplina escolar en la Educación Básica (D. S. N.° 021-2026-MINEDU). Si tienes dudas sobre un caso real, conversa con tu tutora o tutor.',
-    hero: () => DS_G.balanza(), teo: DISC_TEO, ret: DISC_RETOS, sal: DISC_SAL, seed: DISC_SEED, minRet: 10, compId: 's13', compCol: 'Compromiso',
+    salAll: true, hero: () => DS_G.balanza(), teo: DISC_TEO, ret: DISC_RETOS, sal: DISC_SAL, seed: DISC_SEED, minRet: 10, compId: 's13', compCol: 'Compromiso',
     retNombre: 'Retos y casos', retTxt: 'marcar, responder, completar, clasificar, ordenar y casos', msgFin: '¡Dominas las normas!', donde: 'Está en Tutoría (Casa de la Amistad): puesto 📖 Aprende del tema o en el mapa del docente guía.',
     msgNivel: { AD: '¡Excelente! Conoces muy bien las normas y tus derechos.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la teoría para afianzar.', C: 'Aún estás empezando. Repasa la teoría y conversa con tu tutora o tutor.' } },
   sistema: { id: 'sistema', area: 'mat', tema: SIS_TEMA, key: 'mat|' + SIS_TEMA, comp: 'mat2', e: '🧮', hub: 'Matemática · Sistema de ecuaciones', grados: [4], nombre: 'sesión de sistema de ecuaciones',
@@ -6636,7 +6752,7 @@ const SESIONES = {
     retNombre: 'Ejercicios y problemas', retTxt: 'marcar, resolver x e y, completar, ordenar, gráficos y problemas', msgFin: '¡Resuelves sistemas como un experto!', donde: 'Está en el mundo de Matemática del I bimestre (4.° grado): casita «Sistema de ecuaciones», puesto 📖 Aprende.',
     msgNivel: { AD: '¡Excelente! Dominas los sistemas de ecuaciones.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa los dos métodos y comprueba tus resultados.', C: 'Aún estás empezando. Repasa la teoría y pide apoyo a tu docente.' } },
   cancion: { id: 'cancion', area: 'art', tema: CAN_TEMA, key: 'art|' + CAN_TEMA, comp: 'art2', e: '🎵', hub: 'Arte y Cultura · Nuestra canción', grados: [5], nombre: 'sesión de Arte (canción)',
-    auto: true,   // se abre sola al ingresar (5.° grado) hasta que rinda la prueba de salida
+    auto: true, salAll: true,   // se abre sola al ingresar (5.° grado) hasta que rinda la prueba de salida
     titulo: 'Planificamos la composición de nuestra canción',
     intro: 'Hoy vas a planificar la composición de tu propia canción: elegirás un tema, un mensaje y un público, y organizarás tus ideas en la estructura musical para expresar lo que piensas y sientes sobre tu entorno. Al final rendirás una prueba de salida.',
     fuente: 'Basado en la ficha de trabajo «Planificamos la composición de nuestra canción» · Arte y Cultura · 5.° de secundaria. Tu plan y tus reflexiones quedan guardados para tu docente.',
@@ -6700,11 +6816,13 @@ const BIT_FALTA = new Set(['blk', 'automute', 'mute', 'kick', 'tabEval', 'rep', 
 const BIT_ALERTA = new Set(['riesgo']);
 const BIT_TIPO = { insulto: 'insultos o groserías', contacto: 'datos de contacto o redes', amenaza: 'una amenaza', largo: 'mensaje muy largo' };
 let BIT_LAST_SAVE = 0;
+/* cada evento es un objeto {t, e, d, s} (Firestore no acepta listas dentro de listas) */
+const bitRow = x => Array.isArray(x) ? { t: x[0], e: x[1], d: x[2] || '', s: x[3] || 0 } : x;
 function bitLog(e, d, save) {
   const me = S.me; if (!me || S.noSave) return;
   const now = Date.now(), lim = now - BIT_DIAS * 86400000;
-  me.bit = (me.bit || []).filter(x => x[0] >= lim);
-  me.bit.push([now, e, String(d == null ? '' : d).slice(0, 140), S.bitSid || 0]);
+  me.bit = (me.bit || []).map(bitRow).filter(x => x && x.t >= lim);
+  me.bit.push({ t: now, e, d: String(d == null ? '' : d).slice(0, 140), s: S.bitSid || 0 });
   if (me.bit.length > BIT_MAX) me.bit = me.bit.slice(-BIT_MAX);
   if (save && now - BIT_LAST_SAVE > 30000) { BIT_LAST_SAVE = now; persist(true); } else persist();
 }
@@ -6758,7 +6876,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { BIT_HIDE = Date.now(); const ev = bitEnEval(); if (ev) bitLog('tabEval', ev, true); else bitLog('hide', ''); }
   else if (BIT_HIDE) { const sg = Math.round((Date.now() - BIT_HIDE) / 1000); BIT_HIDE = 0; bitLog('show', 'estuvo fuera ' + (sg >= 60 ? Math.round(sg / 60) + ' min' : sg + ' s')); }
 }, true);
-window.addEventListener('pagehide', () => { if (S.me && S.bitIn === S.me.id) { const me = S.me; me.bit = me.bit || []; me.bit.push([Date.now(), 'out', 'cerró la pestaña o el navegador', S.bitSid || 0]); } }, true);
+window.addEventListener('pagehide', () => { if (S.me && S.bitIn === S.me.id) { const me = S.me; me.bit = (me.bit || []).map(bitRow); me.bit.push({ t: Date.now(), e: 'out', d: 'cerró la pestaña o el navegador', s: S.bitSid || 0 }); } }, true);
 
 /* ---------- panel docente: bitácora ---------- */
 const BT = { dias: 1, g: '', s: '', q: '', solo: false, sel: null };
@@ -6769,11 +6887,11 @@ async function bitData(force) {
   let students = []; try { students = await Store.allStudents(); } catch (e) { console.warn(e); }
   let chat = {}, alerts = {}, reports = {};
   if (Live.on) { try { [chat, alerts, reports] = await Promise.all([Live.get('chat'), Live.get('alerts'), Live.get('reports')]); } catch (e) { console.warn('Sin acceso al chat para la bitácora', e); } }
-  BT.data = { students, chat: chat || {}, alerts: alerts || {}, reports: reports || {}, at: Date.now() };
+  BT.data = { students, chat: chat || {}, alerts: alerts || {}, reports: reports || {}, at: Date.now(), sanc: await sancLista() };
 }
 /* reúne todos los eventos de un estudiante en el periodo */
 function bitEventos(st, desde) {
-  const D = BT.data, out = (st.bit || []).filter(x => x[0] >= desde).map(x => ({ t: x[0], e: x[1], d: x[2], sid: x[3] }));
+  const D = BT.data, out = (st.bit || []).map(bitRow).filter(x => x && x.t >= desde).map(x => ({ t: x.t, e: x.e, d: x.d, sid: x.s }));
   const repBy = {}; Object.values(D.reports || {}).forEach(r => { if (r && r.ch) (repBy[r.ch + '/' + r.mid] = repBy[r.ch + '/' + r.mid] || []).push(r); });
   Object.entries(D.chat || {}).forEach(([ch, msgs]) => Object.entries(msgs || {}).forEach(([k, m]) => {
     if (!m || m.i !== st.id || (m.t || 0) < desde) return;
@@ -6816,6 +6934,7 @@ async function tBitacora(force) {
       <div style="flex:2 1 200px"><label for="btQ">Buscar estudiante</label><input id="btQ" placeholder="Apellidos o nombres"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="btSolo" style="width:auto"> Solo con posibles faltas o alertas</label><button class="btn sm" data-m="bitRef">↻ Actualizar</button><span class="mute">Lectura: ${hhmm(BT.data.at)}. Las acciones en el juego llegan con unos 2 minutos de retraso; el chat y las alertas llegan al instante.</span></div></div>
     <div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${rows.length}</b>estudiantes con actividad</div><div class="kpi"><b>${rows.reduce((a, x) => a + x.r.ses.length, 0)}</b>ingresos</div><div class="kpi" style="${tFaltas ? 'background:#fff3c4' : ''}"><b>${tFaltas}</b>posibles faltas</div><div class="kpi" style="${alertasTodas.length ? 'background:#ffe1e1' : ''}"><b>${alertasTodas.length}</b>alertas de bienestar</div></div>
+    ${(BT.data.sanc || []).length ? `<div class="panel" style="padding:12px;display:grid;gap:8px;margin-bottom:12px"><b>⛔ Sanciones vigentes</b>${BT.data.sanc.map(x => { const st = BT.data.students.find(s => s.id === x.id), nm = st ? st.apellidos + ', ' + st.nombres : x.id; return `<div class="rcard" style="grid-template-columns:1fr auto"><div><p>${x.k === 'kick' ? '🚪 Fuera del juego' : '🔇 Silenciado'} · ${esc(nm)}</p><div class="mute">hasta ${bitFecha(x.until)} ${hhmm(x.until)}${x.motivo ? ' · ' + esc(x.motivo) : ''}</div></div><button class="btn sm alt" data-m="sancQuitar" data-k="${x.k}" data-id="${esc(x.id)}" data-n="${esc(nm)}">✔ Quitar</button></div>`; }).join('')}</div>` : ''}
     ${alertasTodas.length ? `<div class="panel" style="padding:12px;display:grid;gap:8px;margin-bottom:12px;background:#fff7f7"><b>💙 Alertas de bienestar: conversa hoy con estos estudiantes y avisa al tutor o al psicólogo</b>${alertasTodas.map(evRow).join('')}</div>` : ''}
     ${faltasTodas.length ? `<div class="panel" style="padding:12px;display:grid;gap:8px;margin-bottom:12px"><b>⚠️ Posibles faltas recientes</b><span class="mute">Son señales para conversar con el estudiante y escuchar su versión antes de decidir cualquier medida.</span>${faltasTodas.map(evRow).join('')}</div>` : ''}
     <div class="tbl" style="max-height:none"><table><thead><tr><th>Estudiante</th><th>Aula</th><th>Ingresos</th><th>Tiempo en el juego</th><th>Última actividad</th><th>Señales</th><th></th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.s.apellidos)}, ${esc(x.s.nombres)}</td><td>${x.s.grado}° ${esc(x.s.seccion)}</td><td>${x.r.ses.length}</td><td>${bitDur(x.r.tiempo)}</td><td>${bitFecha(x.r.ultimo)} ${hhmm(x.r.ultimo)}</td><td>${x.r.alertas.length ? '<span class="tag" style="background:#ffd6d6">💙 ' + x.r.alertas.length + '</span>' : ''}${x.r.faltas.length ? '<span class="tag" style="background:#fff3c4">⚠️ ' + x.r.faltas.length + '</span>' : ''}${!x.r.alertas.length && !x.r.faltas.length ? '<span class="mute">—</span>' : ''}</td><td><button class="btn sm" data-m="bitVer" data-id="${esc(x.s.id)}">Ver bitácora</button></td></tr>`).join('') || '<tr><td colspan="7" class="mute">No hay actividad con estos filtros.</td></tr>'}</tbody></table></div>`;
@@ -6837,7 +6956,7 @@ function bitTimelineHtml(st, r, print) {
 function bitDetalle(id) {
   const st = (BT.data.students || []).find(s => s.id === id); if (!st) { BT.sel = null; tBitacora(); return; }
   const desde = BT.dias === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - BT.dias * 86400000, ev = bitEventos(st, desde), r = bitResumen(st, ev);
-  $('#tBody').innerHTML = `<div class="row" style="align-items:center;margin-bottom:10px"><div style="flex:0 0 auto"><button class="btn sm alt" data-m="bitBack">← Todos los estudiantes</button></div><h3 style="font-size:22px;flex:3 1 260px">${esc(st.apellidos)}, ${esc(st.nombres)} · ${st.grado}° ${esc(st.seccion)}</h3><div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn sm" data-m="bitRef">↻ Actualizar</button><button class="btn sm mint" data-m="bitPrint" data-id="${esc(st.id)}">📄 Imprimir / PDF</button></div></div>
+  $('#tBody').innerHTML = `<div class="row" style="align-items:center;margin-bottom:10px"><div style="flex:0 0 auto"><button class="btn sm alt" data-m="bitBack">← Todos los estudiantes</button></div><h3 style="font-size:22px;flex:3 1 260px">${esc(st.apellidos)}, ${esc(st.nombres)} · ${st.grado}° ${esc(st.seccion)}</h3><div style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-m="bitRef">↻ Actualizar</button><button class="btn sm alt" data-m="sancOpen" data-k="mute" data-id="${esc(st.id)}" data-n="${esc(st.nombres + ' ' + st.apellidos)}">🔇 Silenciar</button><button class="btn sm coral" data-m="sancOpen" data-k="kick" data-id="${esc(st.id)}" data-n="${esc(st.nombres + ' ' + st.apellidos)}">🚪 Sacar del juego</button><button class="btn sm mint" data-m="bitPrint" data-id="${esc(st.id)}">📄 Imprimir / PDF</button></div></div>
     <div class="kpis" style="margin-bottom:10px"><div class="kpi"><b>${r.ses.length}</b>ingresos</div><div class="kpi"><b>${bitDur(r.tiempo)}</b>en el juego</div><div class="kpi" style="${r.faltas.length ? 'background:#fff3c4' : ''}"><b>${r.faltas.length}</b>posibles faltas</div><div class="kpi" style="${r.alertas.length ? 'background:#ffe1e1' : ''}"><b>${r.alertas.length}</b>alertas de bienestar</div></div>
     <div class="say" style="margin-bottom:10px">Periodo: ${BT.dias === 1 ? 'hoy' : 'últimos ' + BT.dias + ' días'}. Los ingresos más recientes están arriba y, dentro de cada uno, las acciones van en orden. Las filas <span class="tag" style="background:#fff3c4">amarillas</span> son posibles faltas y las <span class="tag" style="background:#ffd6d6">rojas</span>, alertas de bienestar. Antes de decidir una medida, escucha la versión del estudiante.</div>
     <div style="display:grid;gap:10px">${bitTimelineHtml(st, r, false) || '<p class="mute">Sin actividad en este periodo.</p>'}</div>`;
@@ -6911,25 +7030,129 @@ function petGainXp(p, n, why) {
   const st0 = petStage(p)[1]; p.xp = (p.xp || 0) + n; const st1 = petStage(p)[1];
   if (st1 !== st0) { toast('🎉 ¡' + p.nombre + ' creció! Ahora es ' + st1.toLowerCase() + '.'); petSpriteSync(true); if (typeof bitLog === 'function') bitLog('petGrow', p.nombre + ' ahora es ' + st1.toLowerCase()); }
 }
-/* ---------- la mascota acompaña al jugador ---------- */
+
+/* ---------- mascotas 3D de cuerpo entero (estilo bloques, como los personajes) ---------- */
+/* Cada mascota es una lista de bloques [ancho, alto, fondo, color, x, y, z]; algunos cuelgan de
+   «pivotes» (patas, cola, alas, cabeza) que se animan al caminar. Mira hacia +z. */
+function petSpec(tipo) {
+  const P = [], piv = {}, add = (p, w, h, d, c, x, y, z) => P.push({ p, b: [w, h, d, c, x, y, z] });
+  const eyes = (p, hs, y, z, sep) => { add(p, 0.07, 0.08, 0.03, '#111111', -sep, y, z); add(p, 0.07, 0.08, 0.03, '#111111', sep, y, z); add(p, 0.03, 0.03, 0.02, '#ffffff', -sep + 0.015, y + 0.02, z + 0.012); add(p, 0.03, 0.03, 0.02, '#ffffff', sep + 0.015, y + 0.02, z + 0.012); };
+  const quad = o => {
+    const lh = o.legH, bw = o.bw, bh = o.bh, bd = o.bd, hs = o.hs, by = lh + bh / 2;
+    [['legFL', -1, 1], ['legFR', 1, 1], ['legBL', -1, -1], ['legBR', 1, -1]].forEach(([n, sx, sz]) => { piv[n] = [sx * (bw / 2 - 0.08), lh, sz * (bd / 2 - 0.1)]; add(n, 0.15, lh, 0.15, o.leg || o.c, 0, -lh / 2, 0); if (o.hoof) add(n, 0.16, 0.06, 0.16, o.hoof, 0, -lh + 0.03, 0); });
+    add(null, bw, bh, bd, o.c, 0, by, 0);
+    if (o.c2) add(null, bw * 0.8, 0.04, bd * 0.75, o.c2, 0, lh + 0.01, 0.02);
+    const ny = lh + bh + (o.neck || 0), nz = bd / 2 + hs * 0.25;
+    if (o.neck) add(null, hs * 0.55, o.neck + hs * 0.3, hs * 0.55, o.c, 0, lh + bh + o.neck / 2 - 0.05, bd / 2 - 0.05);
+    piv.head = [0, ny + hs * 0.35, o.neck ? bd / 2 : nz];
+    add('head', hs, hs, hs, o.hc || o.c, 0, 0, 0);
+    add('head', hs * 0.55, hs * 0.38, hs * 0.3, o.c2 || o.c, 0, -hs * 0.2, hs / 2 + hs * 0.15 - 0.01);
+    add('head', 0.09, 0.07, 0.04, '#2a1a12', 0, -hs * 0.08, hs / 2 + hs * 0.3 + 0.01);
+    eyes('head', hs, hs * 0.12, hs / 2 + 0.015, hs * 0.24);
+    if (o.patch) { add('head', 0.14, 0.14, 0.02, o.patch, -hs * 0.24, hs * 0.1, hs / 2 + 0.005); add('head', 0.14, 0.14, 0.02, o.patch, hs * 0.24, hs * 0.1, hs / 2 + 0.005); }
+    const ec = o.ec || o.c, top = hs / 2;
+    if (o.ears === 'flop') { add('head', 0.12, 0.3, 0.16, ec, -hs / 2 - 0.05, top - 0.15, 0); add('head', 0.12, 0.3, 0.16, ec, hs / 2 + 0.05, top - 0.15, 0); }
+    if (o.ears === 'tri') { add('head', 0.14, 0.16, 0.08, ec, -hs * 0.3, top + 0.08, -0.02); add('head', 0.14, 0.16, 0.08, ec, hs * 0.3, top + 0.08, -0.02); add('head', 0.07, 0.09, 0.04, o.ein || '#ffb3c1', -hs * 0.3, top + 0.06, 0.03); add('head', 0.07, 0.09, 0.04, o.ein || '#ffb3c1', hs * 0.3, top + 0.06, 0.03); }
+    if (o.ears === 'long') { add('head', 0.12, 0.46, 0.08, ec, -hs * 0.22, top + 0.23, -0.02); add('head', 0.12, 0.46, 0.08, ec, hs * 0.22, top + 0.23, -0.02); add('head', 0.06, 0.34, 0.03, '#ffc2d1', -hs * 0.22, top + 0.23, 0.03); add('head', 0.06, 0.34, 0.03, '#ffc2d1', hs * 0.22, top + 0.23, 0.03); }
+    if (o.ears === 'round') { add('head', 0.12, 0.1, 0.06, ec, -hs * 0.32, top + 0.04, 0); add('head', 0.12, 0.1, 0.06, ec, hs * 0.32, top + 0.04, 0); }
+    if (o.ears === 'tall') { add('head', 0.08, 0.24, 0.08, ec, -hs * 0.3, top + 0.12, -0.04); add('head', 0.08, 0.24, 0.08, ec, hs * 0.3, top + 0.12, -0.04); }
+    piv.tail = [0, lh + bh * 0.8, -bd / 2];
+    if (o.tail === 'short') add('tail', 0.1, 0.1, 0.22, o.tc || o.c, 0, 0.05, -0.1);
+    if (o.tail === 'long') { add('tail', 0.1, 0.1, 0.36, o.tc || o.c, 0, 0.06, -0.18); add('tail', 0.1, 0.26, 0.1, o.tc || o.c, 0, 0.18, -0.36); }
+    if (o.tail === 'puff') add('tail', 0.2, 0.2, 0.14, o.tc || '#ffffff', 0, 0, -0.05);
+    if (o.tail === 'fluffy') { add('tail', 0.24, 0.24, 0.42, o.tc || o.c, 0, 0.02, -0.22); add('tail', 0.24, 0.24, 0.14, '#ffffff', 0, 0.02, -0.48); }
+    return { lh, bw, bh, bd, hs, ny };
+  };
+  switch (tipo) {
+    case 'perro': quad({ legH: 0.3, bw: 0.42, bh: 0.36, bd: 0.72, hs: 0.42, c: '#c8894d', c2: '#f3d6b0', ec: '#7a4a22', ears: 'flop', tail: 'long' }); break;
+    case 'gato': quad({ legH: 0.28, bw: 0.36, bh: 0.32, bd: 0.66, hs: 0.38, c: '#9aa1ad', c2: '#eceef3', ec: '#7c8390', ears: 'tri', tail: 'long', tc: '#7c8390' }); break;
+    case 'conejo': quad({ legH: 0.16, bw: 0.4, bh: 0.4, bd: 0.5, hs: 0.38, c: '#f4f4f6', c2: '#ffe3ea', ears: 'long', tail: 'puff' }); break;
+    case 'cuy': { quad({ legH: 0.08, bw: 0.42, bh: 0.34, bd: 0.62, hs: 0.36, c: '#a35a2e', c2: '#fff3e0', ears: 'round', ec: '#7a3f1d' }); add(null, 0.44, 0.2, 0.24, '#fff3e0', 0, 0.3, 0.08); add(null, 0.44, 0.16, 0.18, '#3b2414', 0, 0.36, -0.2); break; }
+    case 'llama': { const r = quad({ legH: 0.42, bw: 0.4, bh: 0.36, bd: 0.66, hs: 0.3, neck: 0.42, c: '#f1e3c8', c2: '#e8d4ae', ears: 'tall', tail: 'short', hoof: '#5b4636' }); add(null, 0.44, 0.1, 0.44, '#e5484d', 0, r.lh + r.bh + 0.02, -0.06); add(null, 0.45, 0.04, 0.45, '#ffc233', 0, r.lh + r.bh + 0.07, -0.06); add(null, 0.46, 0.18, 0.06, '#2563eb', 0, r.lh + r.bh - 0.06, 0.17); break; }
+    case 'panda': quad({ legH: 0.24, bw: 0.5, bh: 0.42, bd: 0.66, hs: 0.44, c: '#ffffff', c2: '#ffffff', leg: '#1f2937', ec: '#1f2937', ears: 'round', patch: '#1f2937', tail: 'short', tc: '#ffffff' }); add(null, 0.52, 0.2, 0.18, '#1f2937', 0, 0.44, 0.18); break;
+    case 'zorro': quad({ legH: 0.28, bw: 0.36, bh: 0.3, bd: 0.66, hs: 0.38, c: '#e8762c', c2: '#ffffff', leg: '#3b2a20', ec: '#e8762c', ein: '#3b2a20', ears: 'tri', tail: 'fluffy' }); break;
+    case 'unicornio': { const r = quad({ legH: 0.46, bw: 0.4, bh: 0.38, bd: 0.72, hs: 0.36, neck: 0.22, c: '#ffffff', c2: '#fdf2f8', ears: 'tall', hoof: '#c4b5fd', tail: 'long', tc: '#f472b6' });
+      add('head', 0.08, 0.3, 0.08, '#ffc233', 0, 0.3, 0.1); add('head', 0.1, 0.06, 0.1, '#f59e0b', 0, 0.2, 0.1); add('head', 0.08, 0.36, 0.26, '#a78bfa', 0, 0.02, -0.18); add(null, 0.08, 0.2, 0.3, '#f472b6', 0, r.lh + r.bh + 0.16, 0.2); break; }
+    case 'dragon': { const r = quad({ legH: 0.26, bw: 0.42, bh: 0.36, bd: 0.76, hs: 0.4, c: '#22c55e', c2: '#bbf7d0', ears: 'none', tail: 'long', tc: '#16a34a' });
+      add('head', 0.07, 0.16, 0.07, '#fef08a', -0.12, 0.27, -0.06); add('head', 0.07, 0.16, 0.07, '#fef08a', 0.12, 0.27, -0.06);
+      [-0.2, 0, 0.2].forEach(z => add(null, 0.06, 0.12, 0.1, '#facc15', 0, r.lh + r.bh + 0.06, z));
+      piv.wingL = [-r.bw / 2, r.lh + r.bh - 0.02, 0.02]; piv.wingR = [r.bw / 2, r.lh + r.bh - 0.02, 0.02];
+      add('wingL', 0.46, 0.04, 0.36, '#15803d', -0.23, 0.12, 0); add('wingL', 0.3, 0.04, 0.2, '#86efac', -0.2, 0.15, 0.02);
+      add('wingR', 0.46, 0.04, 0.36, '#15803d', 0.23, 0.12, 0); add('wingR', 0.3, 0.04, 0.2, '#86efac', 0.2, 0.15, 0.02); break; }
+    case 'tortuga': {
+      [['legFL', -1, 1], ['legFR', 1, 1], ['legBL', -1, -1], ['legBR', 1, -1]].forEach(([n, sx, sz]) => { piv[n] = [sx * 0.22, 0.14, sz * 0.2]; add(n, 0.14, 0.14, 0.14, '#9bd17a', 0, -0.07, 0); });
+      add(null, 0.56, 0.1, 0.62, '#d9f99d', 0, 0.16, 0); add(null, 0.58, 0.2, 0.64, '#3f7d3a', 0, 0.3, 0); add(null, 0.42, 0.12, 0.48, '#5aa84f', 0, 0.45, 0); add(null, 0.2, 0.06, 0.24, '#3f7d3a', 0, 0.53, 0);
+      [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]].forEach(([x, z]) => add(null, 0.12, 0.02, 0.12, '#84cc16', x, 0.515, z));
+      piv.head = [0, 0.26, 0.36]; add('head', 0.24, 0.22, 0.26, '#9bd17a', 0, 0.02, 0.08); eyes('head', 0.24, 0.06, 0.215, 0.07);
+      piv.tail = [0, 0.18, -0.32]; add('tail', 0.08, 0.06, 0.12, '#9bd17a', 0, 0, -0.06); break; }
+    case 'loro': {
+      piv.legL = [-0.09, 0.2, 0.02]; piv.legR = [0.09, 0.2, 0.02]; ['legL', 'legR'].forEach(n => { add(n, 0.05, 0.2, 0.05, '#6b7280', 0, -0.1, 0); add(n, 0.1, 0.03, 0.14, '#6b7280', 0, -0.2, 0.03); });
+      add(null, 0.34, 0.46, 0.34, '#e53935', 0, 0.44, 0); add(null, 0.28, 0.2, 0.06, '#fdd835', 0, 0.36, 0.17);
+      piv.head = [0, 0.78, 0.03]; add('head', 0.32, 0.3, 0.3, '#e53935', 0, 0, 0); add('head', 0.14, 0.12, 0.02, '#ffffff', -0.1, 0.02, 0.15); add('head', 0.14, 0.12, 0.02, '#ffffff', 0.1, 0.02, 0.15); eyes('head', 0.3, 0.02, 0.165, 0.1);
+      add('head', 0.12, 0.14, 0.14, '#f5f5f5', 0, -0.06, 0.2); add('head', 0.1, 0.06, 0.1, '#1f2937', 0, -0.13, 0.2);
+      piv.wingL = [-0.17, 0.58, 0]; piv.wingR = [0.17, 0.58, 0];
+      add('wingL', 0.06, 0.36, 0.28, '#1e88e5', -0.03, -0.14, -0.02); add('wingL', 0.065, 0.12, 0.28, '#fdd835', -0.03, 0.02, -0.02);
+      add('wingR', 0.06, 0.36, 0.28, '#1e88e5', 0.03, -0.14, -0.02); add('wingR', 0.065, 0.12, 0.28, '#fdd835', 0.03, 0.02, -0.02);
+      piv.tail = [0, 0.3, -0.16]; add('tail', 0.14, 0.4, 0.06, '#e53935', 0, -0.16, -0.04); add('tail', 0.1, 0.3, 0.06, '#1e88e5', 0, -0.28, -0.08); break; }
+    case 'pinguino': {
+      piv.legL = [-0.1, 0.06, 0.04]; piv.legR = [0.1, 0.06, 0.04]; ['legL', 'legR'].forEach(n => add(n, 0.14, 0.06, 0.2, '#f59e0b', 0, -0.03, 0.04));
+      add(null, 0.46, 0.62, 0.38, '#1f2937', 0, 0.38, 0); add(null, 0.34, 0.5, 0.04, '#ffffff', 0, 0.36, 0.19);
+      piv.head = [0, 0.86, 0]; add('head', 0.38, 0.32, 0.34, '#1f2937', 0, 0, 0); add('head', 0.26, 0.18, 0.02, '#ffffff', 0, 0.0, 0.17); eyes('head', 0.34, 0.03, 0.185, 0.07); add('head', 0.12, 0.08, 0.14, '#f59e0b', 0, -0.06, 0.22);
+      piv.wingL = [-0.24, 0.6, 0]; piv.wingR = [0.24, 0.6, 0]; add('wingL', 0.06, 0.38, 0.2, '#111827', -0.02, -0.18, 0); add('wingR', 0.06, 0.38, 0.2, '#111827', 0.02, -0.18, 0); break; }
+  }
+  return { parts: P, piv };
+}
+
+function buildPet(tipo) {
+  const s = petSpec(tipo), root = new THREE.Group(), G = {};
+  Object.entries(s.piv).forEach(([n, p]) => { const g = new THREE.Group(); g.position.set(p[0], p[1], p[2]); root.add(g); G[n] = g; });
+  s.parts.forEach(q => { const [w, hh, d, c, x, y, z] = q.b; mbox(w, hh, d, c, x, y, z, q.p ? G[q.p] : root); });
+  root.userData.piv = G; return root;
+}
+/* imagen del modelo 3D para la ventana y la tienda (se genera una vez y se guarda) */
+const PET_IMG = {}; let petRen = null;
+function petImg(tipo, stage) {
+  const key = tipo + '|' + (stage || 1); if (PET_IMG[key]) return PET_IMG[key];
+  try {
+    if (!petRen) { const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(220, 220); r.setPixelRatio(1); const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.1)); const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(2, 4, 3); sc.add(dl); petRen = { r, sc, cam: new THREE.PerspectiveCamera(32, 1, 0.05, 50) }; }
+    const m = buildPet(tipo); m.rotation.y = 0.55; petRen.sc.add(m);
+    const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()), dist = Math.max(sz.x, sz.y, sz.z) * 2.4 + 0.4;
+    petRen.cam.position.set(c.x + dist * 0.35, c.y + dist * 0.28, c.z + dist); petRen.cam.lookAt(c);
+    petRen.r.render(petRen.sc, petRen.cam); const url = petRen.r.domElement.toDataURL('image/png');
+    petRen.sc.remove(m); m.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    if (url && url.length > 2000) PET_IMG[key] = url; return PET_IMG[key] || null;
+  } catch (e) { console.warn('vista de mascota', e); return null; }
+}
+const petPic = (tipo, px) => { const u = petImg(tipo); return u ? `<img src="${u}" alt="${esc(PET_BY[tipo].n)}" style="width:${px}px;height:${px}px;object-fit:contain;display:block;margin:auto">` : `<span style="font-size:${Math.round(px * 0.55)}px;line-height:1">${PET_BY[tipo].e}</span>`; };
+/* ---------- la mascota acompaña al jugador (cuerpo entero, camina) ---------- */
 let petSpr = null, petSprKey = '';
 function petSpriteSync(force) {
   const p = (S.me && S.mode !== 'menu') ? petAct() : null, key = p ? p.tipo + '|' + petStage(p)[1] + '|' + (p.paseo === false ? 0 : 1) : '';
   if (key === petSprKey && !force) return; petSprKey = key;
-  if (petSpr) { scene.remove(petSpr); try { petSpr.material.map.dispose(); petSpr.material.dispose(); } catch (e) {} petSpr = null; }
+  if (petSpr) { scene.remove(petSpr); petSpr.traverse(o => { if (o.geometry) o.geometry.dispose(); }); petSpr = null; }
   if (!p || p.paseo === false) return;
-  petSpr = emojiSprite(PET_BY[p.tipo].e); const sc = petStage(p)[2] * 1.1; petSpr.scale.set(sc, sc, 1); petSpr.userData.sc = sc; scene.add(petSpr);
-  if (player) petSpr.position.set(player.position.x + 1.5, sc / 2, player.position.z + 1.5);
+  petSpr = buildPet(p.tipo); const sc = petStage(p)[2] * 1.05; petSpr.scale.set(sc, sc, sc); petSpr.userData.sc = sc; petSpr.userData.tipo = p.tipo; scene.add(petSpr);
+  if (player) petSpr.position.set(player.position.x + 1.5, player.position.y, player.position.z + 1.5);
 }
 (function petLoop() {
   requestAnimationFrame(petLoop);
   if (!petSpr || !player) return;
   petSpr.visible = S.mode === 'play';
   if (!petSpr.visible) return;
-  const t = performance.now() / 1000, yaw = player.rotation.y, side = 1.3, back = -1.6;
+  const t = performance.now() / 1000, yaw = player.rotation.y, side = 1.3, back = -1.6, P = petSpr.position, G = petSpr.userData.piv;
   const tx = player.position.x + Math.sin(yaw) * back + Math.cos(yaw) * side, tz = player.position.z + Math.cos(yaw) * back - Math.sin(yaw) * side;
-  petSpr.position.x += (tx - petSpr.position.x) * 0.08; petSpr.position.z += (tz - petSpr.position.z) * 0.08;
-  petSpr.position.y = player.position.y + petSpr.userData.sc / 2 + 0.1 + Math.abs(Math.sin(t * 5)) * 0.18;
+  const dx = (tx - P.x) * 0.08, dz = (tz - P.z) * 0.08, sp = Math.hypot(dx, dz);
+  P.x += dx; P.z += dz;
+  if (Math.hypot(tx - P.x, tz - P.z) > 14) { P.x = tx; P.z = tz; }   // si se quedó muy lejos (teletransporte), aparece a tu lado
+  const want = sp > 0.004 ? Math.atan2(dx, dz) : Math.atan2(player.position.x - P.x, player.position.z - P.z);
+  let dy = want - petSpr.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); petSpr.rotation.y += dy * 0.15;
+  const walk = Math.min(1, sp * 18), sw = Math.sin(t * 12) * 0.7 * walk;
+  if (G.legFL) { G.legFL.rotation.x = sw; G.legBR.rotation.x = sw; G.legFR.rotation.x = -sw; G.legBL.rotation.x = -sw; }
+  if (G.legL) { G.legL.rotation.x = sw; G.legR.rotation.x = -sw; }
+  if (G.tail) G.tail.rotation.y = Math.sin(t * (walk > 0.2 ? 10 : 4)) * 0.35;
+  if (G.wingL) { const f = petSpr.userData.tipo === 'dragon' ? Math.sin(t * 6) * 0.35 : Math.sin(t * 8) * 0.2 * (walk + 0.3); G.wingL.rotation.z = f; G.wingR.rotation.z = -f; }
+  if (G.head) G.head.rotation.x = Math.sin(t * 2) * 0.06;
+  P.y = player.position.y + Math.abs(Math.sin(t * 12)) * 0.06 * walk * petSpr.userData.sc;
 })();
 setInterval(() => { try { petSpriteSync(false); } catch (e) {} }, 1500);
 
@@ -6943,7 +7166,7 @@ function openPets(tab) {
   const regalo = petHappy(p) && p.reg !== hoy;
   const playCd = Math.max(0, Math.ceil(((p.jug || 0) + 15 * 60000 - Date.now()) / 60000));
   openModal(`${mhead('🐾', 'Mis mascotas')}<div class="mbody">
-    <div class="petcard"><div class="petbig" style="font-size:${Math.round(60 * st[2])}px">${pet.e}</div><div style="min-width:0;display:grid;gap:6px">
+    <div class="petcard"><div class="petbig">${petPic(p.tipo, Math.round(110 * (0.75 + st[2] * 0.25)))}</div><div style="min-width:0;display:grid;gap:6px">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="font-size:26px">${esc(p.nombre)}</h3><span class="tag">${esc(pet.n)} · ${st[1]} · Nv ${petNivel(p)}</span><button class="btn sm alt" data-pt="ren">✏️ Nombre</button></div>
       <div class="say" style="padding:6px 10px">${mood[0]} ${mood[1]}</div>
       <div><b>🍖 Llenura</b> <span class="mute">${Math.round(p.lle)}%</span>${bar(p.lle, '#f59e0b')}</div>
@@ -6958,14 +7181,14 @@ function openPets(tab) {
       ${regalo ? '<button class="item" data-pt="gift" style="background:var(--sun)"><span class="em">🎁</span>Regalo del día<span class="mute">por tenerla feliz</span></button>' : ''}
     </div></div>
     <div class="say">💡 Tu mascota crece cuando la cuidas y también <b>cuando aciertas retos</b> mientras te acompaña. Si está feliz, cada día te da un regalo.</div>
-    ${d.list.length > 1 ? `<div><h3 style="font-size:20px;margin-bottom:6px">Tus mascotas</h3><div class="petacts">${d.list.map((q, i) => { petNow(q); return `<button class="item ${i === d.act ? 'on' : ''}" data-pt="sel" data-v="${i}"><span class="em">${PET_BY[q.tipo].e}</span>${esc(q.nombre)}<span class="mute">${petStage(q)[1]} · ${petMood(q)[0]}</span></button>`; }).join('')}</div></div>` : ''}
+    ${d.list.length > 1 ? `<div><h3 style="font-size:20px;margin-bottom:6px">Tus mascotas</h3><div class="petacts">${d.list.map((q, i) => { petNow(q); return `<button class="item ${i === d.act ? 'on' : ''}" data-pt="sel" data-v="${i}">${petPic(q.tipo, 54)}${esc(q.nombre)}<span class="mute">${petStage(q)[1]} · ${petMood(q)[0]}</span></button>`; }).join('')}</div></div>` : ''}
     <div class="row"><button class="btn" data-pt="shop">🛒 Tienda de mascotas</button><button class="btn mint" data-m="close">Seguir jugando</button></div></div>`, { color: '#ffd9a8' });
 }
 function petShop() {
   const d = petData(), me = S.me, own = new Set(d.list.map(p => p.tipo));
   openModal(`${mhead('🛒', 'Tienda de mascotas')}<div class="mbody">
     <div class="say">Elige una mascota y cuídala: dale de comer, juega con ella y báñala. Crecerá contigo mientras aprendes. Tienes <b>🪙 ${me.coins}</b> monedas.${d.list.length >= PET_MAX ? ' Ya tienes el máximo de ' + PET_MAX + ' mascotas.' : ''}</div>
-    <div class="petshop">${PETS.map(p => { const has = own.has(p.id), can = !has && me.coins >= p.c && d.list.length < PET_MAX; return `<div class="item ${has ? 'on' : ''}" style="gap:6px"><span class="em" style="font-size:44px">${p.e}</span><b style="font-size:16px">${p.n}</b><span class="mute" style="font-size:12px;line-height:1.2">${p.d}</span>${has ? '<span class="tag">✅ Ya es tuya</span>' : `<button class="btn sm ${can ? 'sun' : 'alt'}" data-pt="buy" data-v="${p.id}" ${can ? '' : 'disabled'}>🪙 ${p.c}</button>`}</div>`; }).join('')}</div>
+    <div class="petshop">${PETS.map(p => { const has = own.has(p.id), can = !has && me.coins >= p.c && d.list.length < PET_MAX; return `<div class="item ${has ? 'on' : ''}" style="gap:6px">${petPic(p.id, 96)}<b style="font-size:16px">${p.e} ${p.n}</b><span class="mute" style="font-size:12px;line-height:1.2">${p.d}</span>${has ? '<span class="tag">✅ Ya es tuya</span>' : `<button class="btn sm ${can ? 'sun' : 'alt'}" data-pt="buy" data-v="${p.id}" ${can ? '' : 'disabled'}>🪙 ${p.c}</button>`}</div>`; }).join('')}</div>
     <p class="mute" style="margin:0">Gana monedas resolviendo retos, practicando y venciendo jefes.</p>
     <div class="row">${d.list.length ? '<button class="btn mint" data-pt="home">🐾 Volver a mis mascotas</button>' : ''}<button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffd9a8' });
 }
@@ -7026,7 +7249,7 @@ Object.assign(BIT_EV, { petBuy: ['🐾', 'Compró una mascota'], petFeed: ['🍎
 const NT = { g: '', s: '', bim: 0, fuente: 'comb', min: 5 };
 const ntNivel = p => p == null ? '' : p >= 90 ? 'AD' : p >= 70 ? 'A' : p >= 55 ? 'B' : 'C';
 const NT_COL = { AD: '#16a34a', A: '#2563eb', B: '#d97706', C: '#dc2626' };
-const NT_FUENTE = { comb: 'Combinado: 60 % evaluación de salida + 40 % retos (si no rindió la salida, solo retos)', prac: 'Solo retos del juego (aciertos a la primera)', sal: 'Solo evaluación de salida' };
+const NT_FUENTE = { comb: 'Combinado: 60 % evaluaciones de salida + 40 % retos (si no rindió ninguna salida, solo retos)', prac: 'Solo retos del juego (aciertos a la primera)', sal: 'Solo evaluaciones de salida (del área y de las sesiones)' };
 /* tema → bimestre y tema → competencia, a partir de los retos */
 function ntMapas() {
   const bim = {}, comp = {}, cnt = {};
@@ -7043,7 +7266,11 @@ function ntAlumno(st, M) {
   });
   const sal = (st.evals || {}).salida || {}, out = { area: {}, comp: {} };
   AREAS.forEach(a => {
-    const pr = area[a.id] && area[a.id].t >= NT.min ? area[a.id].c / area[a.id].t * 100 : null, sv = sal[a.id] && sal[a.id].t ? sal[a.id].c / sal[a.id].t * 100 : null;
+    const pr = area[a.id] && area[a.id].t >= NT.min ? area[a.id].c / area[a.id].t * 100 : null;
+    /* evaluación de salida: la del área y las pruebas de salida de las sesiones de esa área (del bimestre elegido) */
+    const svs = []; if (sal[a.id] && sal[a.id].t) svs.push(sal[a.id].c / sal[a.id].t * 100);
+    Object.values(SESIONES).forEach(X => { const q = X.area === a.id && st.ses && st.ses[X.id] && st.ses[X.id].sal; const xb = X.soloBim || (X.ret === DISC_RETOS ? 4 : (X.seed[0] || {}).bimestre || 4); if (q && (!NT.bim || NT.bim === xb)) svs.push(q.nota / 20 * 100); });
+    const sv = svs.length ? svs.reduce((x, y) => x + y, 0) / svs.length : null;
     let p = null; if (NT.fuente === 'prac') p = pr; else if (NT.fuente === 'sal') p = sv; else p = sv != null && pr != null ? sv * 0.6 + pr * 0.4 : (pr != null ? pr : sv);
     out.area[a.id] = { p: p == null ? null : Math.round(p), n: area[a.id] ? area[a.id].t : 0, pr: pr == null ? null : Math.round(pr), sv: sv == null ? null : Math.round(sv) };
   });
@@ -7155,6 +7382,528 @@ $('#modalCard').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b || !b.dataset.m.startsWith('nt')) return;
   if (b.dataset.m === 'ntXlsx') ntXlsx(); else if (b.dataset.m === 'ntCsv') ntCsv(); else if (b.dataset.m === 'ntRef') tNotas(true);
 });
+
+/* =====================================================================
+   ZONA DE JUEGOS · estilo Roblox, Free Fire y Fortnite, sin violencia
+   · 🌋 El piso es lava (Roblox): salta a la isla con la respuesta correcta.
+   · 🏢 Torre del Saber (Roblox): sube 8 pisos; cada piso se abre respondiendo.
+   · 🪂 Misión Isla (Free Fire / Fortnite): caes en paracaídas, abres cofres
+     con preguntas y repara con pintura mágica a los drones del desorden
+     antes de que la tormenta cierre la isla.
+   · 🚩 Captura la bandera (por equipos, en vivo): para llevarte la bandera
+     rival o atrapar a quien la lleva hay que responder bien.
+   Las preguntas salen de los retos del grado y bimestre del estudiante:
+   de todas las áreas o de una sola.
+   ===================================================================== */
+const JZW = new Set(['lava', 'mision', 'ctf']);
+let JZ = null;
+const JZ_COL = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'];
+function jzQs(sel, n) {
+  if (sel && sel !== 'all') return mgQs(sel, n);
+  const all = []; AREAS_ON().forEach(a => { try { mgQs(a.id, 4).forEach(q => all.push(q)); } catch (e) {} });
+  return shuffle(all).slice(0, n);
+}
+const jzAreaFor = sel => sel && sel !== 'all' ? sel : ((AREAS_ON()[0] || {}).id || 'mat');
+const jzAreaName = sel => sel && sel !== 'all' ? (areaById(sel) || {}).nombre || sel : 'todas las áreas';
+const jzAreaSel = (id, val) => `<select id="${id}"><option value="all">🌈 Todas las áreas</option>${AREAS_ON().map(a => `<option value="${a.id}" ${val === a.id ? 'selected' : ''}>${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select>`;
+function jzRec() { const me = S.me; me.jz = me.jz || {}; return me.jz; }
+/* recompensa con tope diario por juego (5 partidas con premio completo) */
+function jzReward(kind, stars) {
+  const me = S.me, dd = ymd(); me.jzD = me.jzD && me.jzD.d === dd ? me.jzD : { d: dd, n: {} };
+  const n = me.jzD.n[kind] || 0; me.jzD.n[kind] = n + 1; const full = n < 5;
+  const xp = full ? 10 + stars * 8 : 3, coins = full ? 3 + stars * 3 : 0; me.xp += xp; me.coins += coins; if (full) giveFichas(stars >= 2 ? 3 : 1);
+  persist(true); updateHUD(); return { xp, coins, full };
+}
+function jzResult(kind, emoji, title, stars, lines, again) {
+  const r = jzReward(kind, stars), L = levelOf(S.me.xp);
+  openModal(`${mhead(emoji, title)}<div class="mbody"><div class="big">${emoji}</div><h2 style="text-align:center"><span style="color:#e9a400">${starStr(stars)}</span></h2>
+    <div class="kpis"><div class="kpi"><b>+${r.xp}</b>XP</div><div class="kpi"><b>+${r.coins}</b>🪙</div></div>
+    ${lines.map(t => `<div class="say">${t}</div>`).join('')}${r.full ? '' : '<div class="say">Hoy ya jugaste mucho a este juego: la recompensa baja, pero practicar siempre suma.</div>'}
+    <div class="row"><button class="btn" data-m="${again}">Jugar otra vez</button><button class="btn alt" data-m="jzHub">🎮 Otros juegos</button><button class="btn mint" data-m="close">Seguir explorando</button></div></div>`, { color: '#ffe8b0' });
+  if (typeof bitLog === 'function') bitLog('jz', title + ' · ' + stars + '★ · ' + lines[0].replace(/<[^>]+>/g, '').slice(0, 80));
+}
+/* pregunta en ventana (cofres, bandera) */
+function jzAsk(q, o, cb) {
+  if (!q) { cb(false); return; } const opts = q.tipo === 'mcq' ? q.opciones.map((t, i) => `<button class="opt" data-m="jzOpt" data-v="${i}">${'ABCD'[i]}) ${esc(t)}</button>`) : [['true', '✔ Verdadero'], ['false', '✘ Falso']].map(([v, t]) => `<button class="opt" data-m="jzOpt" data-v="${v}">${t}</button>`);
+  const secs = (o.secs || 25) * (ACC.extra ? 2 : 1); joy.x = joy.y = 0; keys = {};
+  S.jzAsk = { q, cb, done: false, timer: setTimeout(() => jzAnswer(null), secs * 1000) };
+  openModal(`${mhead(o.e || '❓', o.title || 'Pregunta')}<div class="mbody"><div class="say">${o.head || ''} Tienes ${secs} segundos.</div><div class="enun">${esc(q.enunciado)}</div><div class="opts">${opts.join('')}</div><div id="jzFb"></div></div>`, { color: o.color || '#ffe8b0' });
+}
+function jzAnswer(val) {
+  const A = S.jzAsk; if (!A || A.done) return; A.done = true; clearTimeout(A.timer); const q = A.q;
+  const ok = val !== null && evalAns(q, q.tipo === 'mcq' ? +val : val === 'true'); mgStat(q, ok); beep(ok);
+  document.querySelectorAll('#modalCard .opt').forEach(bn => { const dv = bn.dataset.v, right = q.tipo === 'mcq' ? +dv === q.correcta : (dv === 'true') === q.correcta; if (right) bn.classList.add('ok'); else if (dv === String(val)) bn.classList.add('bad'); bn.disabled = true; });
+  const fb = $('#jzFb'); if (fb) fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><h3>${ok ? '¡Correcto!' : val === null ? '⏰ Se acabó el tiempo' : 'Incorrecto'}</h3>${ok ? '' : `<div>La respuesta correcta es <b>${esc(correctText(q))}</b>.</div>`}<div style="margin-top:6px">${esc(q.explicacion || '')}</div></div>`;
+  setTimeout(() => { if (S.jzAsk === A) { S.jzAsk = null; closeModal(); try { A.cb(ok); } catch (e) { console.warn(e); } } }, ok ? 1100 : 2600);
+}
+/* entrar y salir de un mundo de juego */
+function jzEnter(world, sky, cls) {
+  closeModal(); if (S.world === 'area') exitArea(); if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale(); if (JZ) jzExit();
+  S.plazaPos = player.position.clone(); S.world = world; S.near = null; $('#btnTalk').hidden = true; $('#btnPlaza').hidden = true; $('#hudWorld').hidden = true;
+  $('#jzHud').hidden = false; (cls || []).forEach(c => document.body.classList.add(c)); setSky(sky); camYaw = 0; S.snap = true; player.userData.amp = 0;
+}
+function jzExit() {
+  const G = JZ; if (!G) return; JZ = null; if (S.jzAsk) { clearTimeout(S.jzAsk.timer); S.jzAsk = null; }
+  try { G.cleanup && G.cleanup(); } catch (e) { console.warn(e); }
+  if (G.root) { G.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); scene.remove(G.root); }
+  S.world = 'plaza'; S.near = null; setSky(WORLDS[S.bim - 1].sky);
+  if (player) { if (S.plazaPos) { player.position.copy(S.plazaPos); S.plazaPos = null; } player.position.y = 0; }
+  S.snap = true; $('#jzHud').hidden = true; $('#jzQ').hidden = true; ['jzjump', 'jzshoot'].forEach(c => document.body.classList.remove(c)); presenceSwitch();
+}
+const jzHud = (txt, act) => { $('#jzTxt').textContent = txt; const b = $('#jzAct'); if (act) { b.hidden = false; if (b.textContent !== act[0]) b.textContent = act[0]; b.disabled = !!act[1]; } else b.hidden = true; };
+/* movimiento plano (misión y bandera) con obstáculos circulares */
+function jzWalk(dt, sp, obs, cx, bound) {
+  const u = player.userData, p = player.position;
+  let ix = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0) + joy.x, iy = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + joy.y;
+  const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; } const moving = len > 0.08;
+  if (moving) { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw), mx = fx * iy + rx * ix, mz = fz * iy + rz * ix, s = sp * Math.min(1, len); p.x += mx * s * dt; p.z += mz * s * dt; let d = Math.atan2(mx, mz) - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * Math.min(1, dt * 12); u.walk += dt * 11; }
+  (obs || []).forEach(o => { const dx = p.x - cx - o.x, dz = p.z - o.z, dd = Math.hypot(dx, dz), m = o.r + 0.5; if (dd < m) { const k = dd < 0.001 ? 1 : m / dd; p.x = cx + o.x + (dd < 0.001 ? m : dx * k); p.z = o.z + (dd < 0.001 ? 0 : dz * k); } });
+  bound && bound(p);
+  u.amp += ((moving ? 0.75 : 0) - u.amp) * Math.min(1, dt * 10); swing(player, u.amp, u.walk); return moving;
+}
+(function jzLoop() { requestAnimationFrame(jzLoop); const now = performance.now(), dt = Math.min(0.05, ((now - (jzLoop.t || now)) / 1000)); jzLoop.t = now; if (JZ && S.mode === 'play' && player && JZ.tick) { try { JZ.tick(dt, now / 1000); } catch (e) { console.warn(e); } } })();
+
+/* =========================== 🌋 EL PISO ES LAVA =========================== */
+const LV_CX = 2400, LV_ROUNDS = 10, LV_HP = 3, LV_SECS = 14;
+function startLava(sel) {
+  if (!player || !S.me) return; const qs = jzQs(sel, LV_ROUNDS + 4).filter(q => q.tipo === 'mcq' || q.tipo === 'vf');
+  if (qs.length < 5) { toast('Todavía no hay suficientes retos para tu grado y bimestre.'); return; }
+  jzEnter('lava', '#ffd7b5', ['jzjump']);
+  const root = new THREE.Group(); root.position.set(LV_CX, 0, 0); scene.add(root);
+  const lava = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshBasicMaterial({ color: '#ff5a1f' })); lava.rotation.x = -Math.PI / 2; root.add(lava);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.25 })); glow.rotation.x = -Math.PI / 2; root.add(glow);
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, r = 30 + (i % 3) * 6; const m = new THREE.Mesh(new THREE.ConeGeometry(3 + (i % 4), 9 + (i % 5) * 3, 6), lam(i % 2 ? '#4b2e2a' : '#5c3a33')); m.position.set(Math.cos(a) * r, 2, Math.sin(a) * r); root.add(m); }
+  const mkIsland = (x, z, r, c, label) => { const g = new THREE.Group(); g.position.set(x, 0, z); root.add(g);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.92, 1, 28), lam(c)); top.position.y = -0.5; g.add(top);
+    const rock = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.92, r * 0.55, 5, 28), lam('#5b4a44')); rock.position.y = -3.5; g.add(rock);
+    if (label) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTexture(label, c) })); sp.scale.set(4.4, 1.1, 1); sp.position.set(0, 4.2, 0); g.add(sp); bx(g, 0.25, 3.6, 0.25, '#1b2440', 0, 0, 0); g.userData.sign = sp; }
+    return { g, x, z, r, top: 0, y: 0, base: r };
+  };
+  const ctr = mkIsland(0, 0, 6, '#9ca3af'), d = 12.2, isl = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => mkIsland(sx * d / Math.SQRT2, sz * d / Math.SQRT2, 3.4, JZ_COL[i], 'ABCD'[i]));
+  JZ = { kind: 'lava', world: 'lava', root, lava, glow, ctr, isl, plats: [ctr, ...isl], qs, sel, round: 0, phase: 'intro', t: 3, hp: LV_HP, ok: 0, lavaY: -1.6, vy: 0, ground: null, coyote: 0, jumpReq: false, judged: false, q: null, corr: -1,
+    move: lvMove, tick: lvTick, cleanup: () => { $('#jzQ').hidden = true; } };
+  lava.position.y = JZ.lavaY; glow.position.y = JZ.lavaY + 0.05;
+  player.position.set(LV_CX, 0.2, 2); player.rotation.y = Math.PI; S.snap = true;
+  presenceSwitch(); gfxFlags();
+  toast('🌋 ¡El piso es lava! Lee la pregunta y salta (ESPACIO o ⤒) a la isla de la respuesta correcta antes de que acabe el tiempo.');
+  if (typeof bitLog === 'function') bitLog('jzIn', '🌋 El piso es lava · ' + jzAreaName(sel));
+}
+function lvShowQ() {
+  const G = JZ, q = G.q, el = $('#jzQ'); if (!q) { el.hidden = true; return; }
+  const ops = q.tipo === 'mcq' ? q.opciones : ['Verdadero', 'Falso'];
+  el.innerHTML = `<div class="jzqh"><b>Ronda ${G.round}/${LV_ROUNDS}</b><span id="jzQt" class="jzqt">${Math.ceil(G.t)}</span></div><div class="jzqq">${esc(q.enunciado)}</div><div class="jzqo">${ops.map((o, i) => `<div style="--c:${JZ_COL[i]}"><b>${'ABCD'[i]}</b>${esc(o)}</div>`).join('')}</div>`; el.hidden = false;
+}
+function lvNext() {
+  const G = JZ; if (G.round >= LV_ROUNDS || G.hp <= 0) { lvEnd(); return; }
+  G.round++; G.q = G.qs[(G.round - 1) % G.qs.length]; G.corr = G.q.tipo === 'mcq' ? G.q.correcta : (G.q.correcta ? 0 : 1); G.nOps = G.q.tipo === 'mcq' ? G.q.opciones.length : 2;
+  G.phase = 'ask'; G.t = LV_SECS * (ACC.extra ? 2 : 1); G.judged = false;
+  G.ctr.r = Math.max(3.4, 6 - G.round * 0.3); G.ctr.g.scale.set(G.ctr.r / 6, 1, G.ctr.r / 6);
+  G.isl.forEach((s, i) => { const on = i < G.nOps; s.g.visible = on; s.y = on ? 0 : -9; s.g.position.y = s.y; s.top = s.y; if (s.g.userData.sign && on) { s.g.userData.sign.material.map.dispose(); s.g.userData.sign.material.map = signTexture('ABCD'[i] + (G.q.tipo === 'vf' ? (i ? ' · Falso' : ' · Verdadero') : ''), JZ_COL[i]); s.g.userData.sign.material.needsUpdate = true; } });
+  lvShowQ();
+}
+function lvOn(G, p) {   // ¿sobre qué isla está (por posición)?
+  const x = p.x - LV_CX, z = p.z; for (let i = 0; i < G.isl.length; i++) { const s = G.isl[i]; if (s.g.visible && Math.hypot(x - s.x, z - s.z) < s.r + 0.2) return i; } return Math.hypot(x, z) < G.ctr.r + 0.2 ? 'c' : null;
+}
+function lvJudge() {
+  const G = JZ; G.phase = 'judge'; G.t = 2.8; G.judged = true; const on = lvOn(G, player.position), ok = on === G.corr;
+  mgStat(G.q, ok); beep(ok);
+  if (ok) { G.ok++; toast('✅ ¡Correcto! Te salvaste de la lava.'); } else { G.hp--; toast((on === null ? '🔥 ' : on === 'c' ? '🔥 Te quedaste en el centro. ' : '🔥 Esa no era. ') + 'La respuesta era ' + 'ABCD'[G.corr] + ': ' + correctText(G.q)); }
+  $('#jzQ').innerHTML = `<div class="jzqh"><b>${ok ? '✅ ¡Correcto!' : '🔥 La respuesta era ' + 'ABCD'[G.corr]}</b></div><div class="jzqq">${esc(correctText(G.q))}</div><div class="mute" style="padding:0 10px 8px">${esc(G.q.explicacion || '')}</div>`;
+  G.lavaY = Math.min(-0.6, G.lavaY + 0.1);
+}
+function lvRespawn() { const G = JZ; player.position.set(LV_CX, 0.3, 0); G.vy = 0; G.ground = null; S.snap = true; }
+function lvTick(dt) {
+  const G = JZ; if (!G || S.lock) return; G.t -= dt;
+  if (G.phase === 'intro') { jzHud('🌋 ¡Prepárate! ' + Math.max(0, Math.ceil(G.t)), null); if (G.t <= 0) lvNext(); return; }
+  if (G.phase === 'ask') { const el = $('#jzQt'); if (el) el.textContent = Math.max(0, Math.ceil(G.t)); if (G.t <= 0) lvJudge(); }
+  else if (G.phase === 'judge') {
+    const k = Math.min(1, (2.8 - G.t) / 1.0);   // las islas equivocadas y el centro se hunden
+    G.isl.forEach((s, i) => { if (s.g.visible && i !== G.corr) { s.y = -6 * k; s.g.position.y = s.y; s.top = s.y; } });
+    G.ctr.y = -6 * k; G.ctr.g.position.y = G.ctr.y; G.ctr.top = G.ctr.y;
+    if (G.t <= 0) { G.phase = 'reset'; G.t = 1.2; }
+  } else if (G.phase === 'reset') {
+    const k = 1 - Math.max(0, G.t) / 1.2; [G.ctr, ...G.isl].forEach(s => { if (s.y < 0) { s.y = Math.min(0, -6 * (1 - k)); s.g.position.y = s.y; s.top = s.y; } });
+    if (G.t <= 0) { [G.ctr, ...G.isl].forEach(s => { s.y = 0; s.top = 0; s.g.position.y = 0; }); if (G.hp <= 0) { lvEnd(); return; } lvNext(); }
+  }
+  G.lava.position.y += (G.lavaY - G.lava.position.y) * Math.min(1, dt * 2); G.glow.position.y = G.lava.position.y + 0.05 + Math.sin(performance.now() / 300) * 0.03;
+  jzHud('❤'.repeat(Math.max(0, G.hp)) + ' · ✅ ' + G.ok + ' · Ronda ' + G.round + '/' + LV_ROUNDS + (G.phase === 'ask' ? ' · ⏱ ' + Math.max(0, Math.ceil(G.t)) : ''), null);
+}
+function lvMove(dt) {
+  const G = JZ; if (!G) return; const u = player.userData, p = player.position;
+  if (G.hold) { if (G.phase === 'ask' || G.phase === 'intro') G.hold = false; else { p.set(LV_CX, 1.2, 0); G.vy = 0; swing(player, 0, 0); return; } }
+  let ix = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0) + joy.x, iy = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + joy.y;
+  const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; } const moving = len > 0.08, wantJump = keys[' '] || G.jumpReq, prevY = p.y;
+  if (moving) { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw), mx = fx * iy + rx * ix, mz = fz * iy + rz * ix, s = OB_SPEED * Math.min(1, len); p.x += mx * s * dt; p.z += mz * s * dt; let d = Math.atan2(mx, mz) - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * Math.min(1, dt * 12); u.walk += dt * 11; }
+  if (G.ground) { p.y = Math.min(p.y, G.ground.top); }
+  if (wantJump && G.coyote > 0) { G.vy = OB_JUMP; G.coyote = 0; } G.jumpReq = false;
+  G.vy -= OB_G * dt; p.y += G.vy * dt; G.ground = null;
+  if (G.vy <= 0) { const x = p.x - LV_CX, z = p.z; let best = null; G.plats.forEach(s => { if ((s === G.ctr || s.g.visible) && Math.hypot(x - s.x, z - s.z) < s.r && prevY >= s.top - 0.35 && p.y <= s.top + 0.02 && (!best || s.top > best.top)) best = s; }); if (best) { p.y = best.top; G.vy = 0; G.ground = best; } }
+  G.coyote = G.ground ? 0.12 : Math.max(0, G.coyote - dt);
+  const dc = Math.hypot(p.x - LV_CX, p.z); if (dc > 26) { p.x = LV_CX + (p.x - LV_CX) / dc * 26; p.z = p.z / dc * 26; }
+  u.amp += ((moving || !G.ground ? 0.75 : 0) - u.amp) * Math.min(1, dt * 10); swing(player, u.amp, u.walk);
+  if (p.y < G.lava.position.y + 0.2) {   // ¡tocó la lava!
+    if (G.phase === 'ask') { G.hp--; toast('🔥 ¡Tocaste la lava! −1 ❤'); beep(false); if (G.hp <= 0) { lvEnd(); return; } }
+    if (G.phase === 'ask') lvRespawn(); else { G.hold = true; toast('🔥 ¡A la lava! Espera la siguiente ronda.'); }
+  }
+}
+function lvEnd() {
+  const G = JZ; if (!G || G.over) return; G.over = true; const ok = G.ok, rounds = G.round, sel = G.sel, rec = jzRec(), b = rec.lava = rec.lava || { best: 0, n: 0 };
+  const nuevo = ok > b.best; if (nuevo) b.best = ok; b.n++; const stars = ok >= 8 ? 3 : ok >= 6 ? 2 : ok >= 4 ? 1 : 0;
+  S.jzLast = { k: 'lava', sel }; jzExit();
+  jzResult('lava', '🌋', 'El piso es lava', stars, [`Respondiste bien <b>${ok}</b> de ${rounds} rondas${G.hp <= 0 ? ' (te quedaste sin ❤)' : ''}.`, nuevo ? '🏅 ¡Nuevo récord personal!' : 'Tu récord: <b>' + b.best + '</b> aciertos.'], 'jzAgain');
+}
+
+/* =========================== 🏢 TORRE DEL SABER =========================== */
+function torreBuild(areaId) {
+  const a = areaById(areaId), R = rng(hash32('torre|' + areaId + '|' + ymd())), root = new THREE.Group(); root.position.set(OB_CX, 0, 0); scene.add(root);
+  const O = { areaId, root, plats: [], movers: [], gates: [], cp: null, qs: [], qi: 0, ok: 0, falls: 0, pen: 0, t: 0, mt: 0, started: false, vy: 0, ground: null, coyote: 0, jumpReq: false, done: false, finish: null, cur: null, par: 0, hudT: 0, kind: 'torre' };
+  const cols = ['#fbbf24', '#f472b6', '#34d399', '#60a5fa', '#a78bfa', '#fb923c'];
+  const plat = (x, zc, w, d, top, c, o) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.7, d), lam(c)); m.position.set(x, top - 0.35, zc); root.add(m); const pl = Object.assign({ m, w, d, top, x, z: zc, x0: x - w / 2, x1: x + w / 2, z0: zc - d / 2, z1: zc + d / 2, dx: 0 }, o || {}); O.plats.push(pl); return pl; };
+  plat(0, 0, 12, 12, 0, '#cbd5e1', { cp: true }); O.cp = { x: OB_CX, z: 2, y: 0 };
+  let cx = 0, ze = -6, cy = 0; const FL = 8;
+  for (let f = 0; f < FL; f++) {
+    const steps = 4 + Math.min(3, Math.floor(f / 2));
+    for (let i = 0; i < steps; i++) {
+      const mv = f >= 2 && i === 2 && R() < 0.6, g = 1.6 + R() * 0.9 + f * 0.05, w = Math.max(2.6, 4 - f * 0.15), nx = Math.max(-5, Math.min(5, cx + (R() - 0.5) * 5)); cy += 1.15 + R() * 0.25;
+      const p = plat(nx, ze - g - 1.4, w, 2.8, cy, cols[(f + i) % cols.length], mv ? { mv: true } : null); if (mv) O.movers.push({ p, base: nx, amp: 2.2, w: Math.PI * 2 / 4.2, ph: R() * 6 });
+      cx = nx; ze -= g + 2.8;
+    }
+    const gd = 8, gz = ze - 2.2 - gd / 2; cy += 1.0; const gp = plat(cx, gz, 10, gd, cy, '#e2e8f0', { cp: true });
+    const gate = { x: cx, z: gz - 1.5, hw: 5, open: false, p: gp, cool: 0, sink: 0, g: new THREE.Group() }; gp.gate = gate; root.add(gate.g);
+    bx(gate.g, 0.7, 5.4, 0.7, '#1b2440', cx - 5, cy, gate.z); bx(gate.g, 0.7, 5.4, 0.7, '#1b2440', cx + 5, cy, gate.z); bx(gate.g, 10.7, 0.7, 0.7, '#1b2440', cx, cy + 5.4, gate.z);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(9.3, 4.6, 0.35), new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.55 })); panel.position.set(cx, cy + 2.4, gate.z); gate.g.add(panel);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ map: signTexture('🏢 Piso ' + (f + 1) + ' de ' + FL, a.color) })); sg.position.set(cx, cy + 3, gate.z + 0.25); gate.g.add(sg);
+    O.gates.push(gate); ze = gz - gd / 2;
+    // muro de la torre a la izquierda, con ventanas, para dar sensación de altura
+    const wz = (gz + 6), wh = cy + 2; bx(root, 1.2, wh + 6, 16, f % 2 ? '#94a3b8' : '#a3b1c6', -10, -6, wz); bx(root, 0.2, 1.4, 1.4, '#fde68a', -9.35, cy + 1, wz);
+  }
+  const fd = 12, fz = ze - 3 - fd / 2; cy += 1.2; const fp = plat(cx, fz, 14, fd, cy, '#fde047', { cp: false }); O.finish = fp;
+  bx(root, 2.4, 0.8, 2.4, '#fbbf24', cx, cy, fz); ball(root, 0.9, '#fde047', cx, cy + 2.1, fz);
+  const bn = new THREE.Mesh(new THREE.PlaneGeometry(9, 2), new THREE.MeshBasicMaterial({ map: signTexture('👑 CIMA DE LA TORRE', '#16a34a') })); bn.position.set(cx, cy + 5.2, fz - 3); root.add(bn);
+  O.len = -(fz - fd / 2); O.top = cy;
+  const lava = new THREE.Mesh(new THREE.PlaneGeometry(90, O.len + 90), new THREE.MeshBasicMaterial({ color: '#7dd3fc' })); lava.rotation.x = -Math.PI / 2; lava.position.set(0, -5, -O.len / 2 + 20); root.add(lava);
+  O.par = Math.round(O.len / 5 + FL * 14); return O;
+}
+function startTorre(sel) {
+  const qs = jzQs(sel, 12).filter(q => q.tipo === 'mcq' || q.tipo === 'vf'); if (qs.length < 6) { toast('Todavía no hay suficientes retos para tu grado y bimestre.'); return; }
+  S.jzTorreSel = sel; startObby(jzAreaFor(sel), { qs, build: torreBuild, kind: 'torre' });
+  if (typeof bitLog === 'function') bitLog('jzIn', '🏢 Torre del Saber · ' + jzAreaName(sel));
+}
+function torreFinish(O, time) {
+  const rec = jzRec(), b = rec.torre = rec.torre || { best: null, n: 0 }, nuevo = b.best == null || time < b.best; if (nuevo) b.best = time; b.n++;
+  const stars = time <= O.par * 1.4 ? 3 : time <= O.par * 2.2 ? 2 : 1, falls = O.falls, ok = O.ok, n = O.gates.length;
+  S.jzLast = { k: 'torre', sel: S.jzTorreSel || 'all' }; exitObby(); closeModal();
+  jzResult('torre', '🏢', 'Torre del Saber', stars, [`¡Llegaste a la cima! Tiempo: <b>${obFmt(time)}</b> · ${falls} caída(s) · ${ok}/${n} pisos abiertos a la primera.`, nuevo ? '🏅 ¡Nuevo récord personal!' : 'Tu mejor tiempo: <b>' + obFmt(b.best) + '</b>.'], 'jzAgain');
+}
+
+/* =========================== 🪂 MISIÓN ISLA =========================== */
+const MI_CX = 3200, MI_R = 42, MI_HP = 5, MI_GRACE = 25, MI_END = 200;
+function miZone(sec) { return sec <= MI_GRACE ? MI_R : Math.max(10, MI_R - (MI_R - 10) * Math.min(1, (sec - MI_GRACE) / (MI_END - MI_GRACE))); }
+function miDrone(root) {
+  const g = new THREE.Group(), body = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 12), new THREE.MeshLambertMaterial({ color: '#6b7280' })); g.add(body);
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), new THREE.MeshBasicMaterial({ color: '#ef4444' })); eye.position.set(0, 0.08, 0.62); g.add(eye);
+  const pr = []; [-0.7, 0.7].forEach(x => { bx(g, 0.08, 0.5, 0.08, '#374151', x, 0.45, 0); const b = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.14), lam('#111827')); b.position.set(x, 0.98, 0); g.add(b); pr.push(b); });
+  root.add(g); return { g, body, eye, pr };
+}
+function startMision(sel) {
+  if (!player || !S.me) return; const qs = jzQs(sel, 16).filter(q => q.tipo === 'mcq' || q.tipo === 'vf'); if (qs.length < 6) { toast('Todavía no hay suficientes retos para tu grado y bimestre.'); return; }
+  jzEnter('mision', '#bde4ff', ['jzshoot']);
+  const R = rng(Date.now() & 0xffff), root = new THREE.Group(); root.position.set(MI_CX, 0, 0); scene.add(root);
+  const isl = new THREE.Mesh(new THREE.CylinderGeometry(MI_R + 1.5, MI_R + 3, 1.4, 56), lam('#7ccf6a')); isl.position.y = -0.7; root.add(isl);
+  const sand = new THREE.Mesh(new THREE.CylinderGeometry(MI_R + 4, MI_R + 4.4, 1.2, 56), lam('#f1d9a0')); sand.position.y = -0.9; root.add(sand);
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(260, 48), new THREE.MeshBasicMaterial({ color: '#3da9fc' })); sea.rotation.x = -Math.PI / 2; sea.position.y = -1.6; root.add(sea);
+  const obs = [];
+  for (let i = 0; i < 26; i++) { const ang = R() * Math.PI * 2, rr = 6 + R() * (MI_R - 8), x = Math.cos(ang) * rr, z = Math.sin(ang) * rr, k = R();
+    if (k < 0.45) { bx(root, 0.5, 2.4, 0.5, '#7a4a22', x, 0, z); const c = new THREE.Mesh(new THREE.ConeGeometry(1.8, 3.6, 8), lam('#2f9e44')); c.position.set(x, 3.8, z); root.add(c); obs.push({ x, z, r: 0.9 }); }
+    else if (k < 0.75) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + R() * 0.6), lam('#9aa4b5')); m.position.set(x, 0.8, z); root.add(m); obs.push({ x, z, r: 1.6 }); }
+    else { bx(root, 3.2, 2.2, 3.2, '#d6b88a', x, 0, z); bx(root, 3.6, 0.4, 3.6, '#b45309', x, 2.2, z); obs.push({ x, z, r: 2.2 }); } }
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 10, 56, 1, true), new THREE.MeshBasicMaterial({ color: '#a855f7', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })); wall.position.y = 5; root.add(wall);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(MI_R, MI_R + 4, 56), new THREE.MeshBasicMaterial({ color: '#7c3aed', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; root.add(ring);
+  // paracaídas
+  const para = new THREE.Group(); const can = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#f97316', side: THREE.DoubleSide })); can.position.y = 5.4; para.add(can);
+  [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.2, 4), lam('#1b2440')); l.position.set(x * 0.5, 4, z * 0.5); l.rotation.z = -x * 0.12; l.rotation.x = z * 0.12; para.add(l); });
+  scene.add(para);
+  const ang0 = R() * Math.PI * 2;
+  JZ = { kind: 'mision', world: 'mision', root, obs, wall, ring, ringR: -1, para, qs, qi: 0, sel, phase: 'drop', t0: 0, sec: 0, hp: MI_HP, sh: 0, ammo: 6, ok: 0, bad: 0, fixed: 0, spawned: 0, drones: [], chests: [], shots: [], chestT: 1, spawnT: 0, dmgT: 0, inv: 0, shotCool: 0, actReq: false, firePrev: false, over: false,
+    move: miMove, tick: miTick, cleanup: () => { scene.remove(para); } };
+  for (let i = 0; i < 6; i++) miSpawn(R);
+  player.position.set(MI_CX + Math.cos(ang0) * 30, 55, Math.sin(ang0) * 30); player.rotation.y = Math.atan2(-Math.cos(ang0), -Math.sin(ang0)); S.snap = true;
+  presenceSwitch(); gfxFlags();
+  toast('🪂 ¡Salta del avión! Guía tu paracaídas con WASD. Abre cofres ❓ para conseguir pintura 🎨 y repara a los drones del desorden.');
+  if (typeof bitLog === 'function') bitLog('jzIn', '🪂 Misión Isla · ' + jzAreaName(sel));
+}
+function miSpawn(R) {
+  const G = JZ; if (!G) return; R = R || Math.random; const r = miZone(G.sec || 0), ang = R() * Math.PI * 2, rr = 8 + R() * Math.max(4, r - 12), d = miDrone(G.root);
+  const o = { d, x: Math.cos(ang) * rr, z: Math.sin(ang) * rr, tx: 0, tz: 0, wt: 0, hitCool: 0, fixed: false, ft: 0, ph: R() * 6 }; d.g.position.set(o.x, 2.2, o.z); G.drones.push(o); G.spawned++;
+}
+function miChest() {
+  const G = JZ, r = miZone(G.sec), ang = Math.random() * Math.PI * 2, rr = 4 + Math.random() * Math.max(3, r - 6), x = Math.cos(ang) * rr, z = Math.sin(ang) * rr;
+  if (G.obs.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 1.5)) return;
+  const g = new THREE.Group(); g.position.set(x, 0, z); G.root.add(g); bx(g, 1.6, 1.0, 1.1, '#92400e', 0, 0, 0); bx(g, 1.7, 0.25, 1.2, '#fbbf24', 0, 0.9, 0); bx(g, 0.3, 0.4, 0.15, '#fde047', 0, 0.55, 0.58);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTexture('❓ Cofre', '#f59e0b') })); sp.scale.set(2.6, 0.65, 1); sp.position.y = 2.2; g.add(sp);
+  G.chests.push({ g, x, z, cool: 0 });
+}
+function miShoot() {
+  const G = JZ; if (!G || G.phase !== 'play' || G.over || S.lock || G.shotCool > 0) return;
+  if (G.ammo <= 0) { toast('🎨 Sin pintura: abre cofres ❓ para conseguir más.'); G.shotCool = 0.6; return; }
+  const px = player.position.x - MI_CX, pz = player.position.z; let best = null, bd = 20;
+  G.drones.forEach(o => { if (o.fixed) return; const d = Math.hypot(o.x - px, o.z - pz); if (d < bd) { bd = d; best = o; } });
+  if (!best) { toast('No hay drones a tu alcance (20 m).'); G.shotCool = 0.5; return; }
+  G.ammo--; G.shotCool = 0.35; const m = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), new THREE.MeshBasicMaterial({ color: JZ_COL[Math.floor(Math.random() * 4)] }));
+  m.position.set(px, 2, pz); G.root.add(m); G.shots.push({ m, tg: best, t: 0 }); beep(true);
+}
+function miMove(dt) {
+  const G = JZ; if (!G) return; const p = player.position;
+  if (G.phase === 'drop') {
+    let ix = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0) + joy.x, iy = (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + joy.y;
+    const len = Math.hypot(ix, iy); if (len > 1) { ix /= len; iy /= len; }
+    if (len > 0.08) { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw), mx = fx * iy + rx * ix, mz = fz * iy + rz * ix; p.x += mx * 10 * dt; p.z += mz * 10 * dt; let d = Math.atan2(mx, mz) - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * Math.min(1, dt * 6); }
+    p.y -= 7 * dt; const dc = Math.hypot(p.x - MI_CX, p.z); if (dc > MI_R - 2) { p.x = MI_CX + (p.x - MI_CX) / dc * (MI_R - 2); p.z = p.z / dc * (MI_R - 2); }
+    G.para.position.set(p.x, p.y, p.z); G.para.rotation.y = player.rotation.y; swing(player, 0.2, performance.now() / 300);
+    if (p.y <= 0) { p.y = 0; G.phase = 'play'; G.t0 = performance.now(); G.para.visible = false; toast('🏝️ ¡Aterrizaste! Busca cofres ❓ y pinta a los drones con F, ESPACIO o el botón 🎨.'); }
+    return;
+  }
+  if (G.over) { swing(player, 0, 0); return; }
+  jzWalk(dt, 8.4, G.obs, MI_CX, q => { const dc = Math.hypot(q.x - MI_CX, q.z); if (dc > MI_R) { q.x = MI_CX + (q.x - MI_CX) / dc * MI_R; q.z = q.z / dc * MI_R; } });
+  const kf = !!(keys['f'] || keys[' ']); if ((kf && !G.firePrev) || G.actReq) miShoot(); G.firePrev = kf; G.actReq = false;
+}
+function miTick(dt, t) {
+  const G = JZ; if (!G) return;
+  G.drones.forEach(o => { o.d.pr.forEach(b => { b.rotation.y += dt * 25; }); });
+  if (G.phase === 'drop') { jzHud('🪂 Bajando… altura ' + Math.max(0, Math.round(player.position.y)) + ' m · elige dónde aterrizar', null); return; }
+  if (S.lock || G.over) return;
+  G.sec = (performance.now() - G.t0) / 1000; const r = miZone(G.sec), px = player.position.x - MI_CX, pz = player.position.z, dist = Math.hypot(px, pz);
+  if (Math.abs(r - G.ringR) > 0.15) { G.ringR = r; G.wall.scale.set(r, 1, r); G.ring.geometry.dispose(); G.ring.geometry = new THREE.RingGeometry(r, MI_R + 4.4, 56); }
+  G.shotCool = Math.max(0, G.shotCool - dt); G.inv = Math.max(0, G.inv - dt);
+  const hit = why => { if (G.inv > 0) return; G.inv = 1.2; if (G.sh > 0 && why === 'drone') { G.sh--; toast('🛡️ ¡Tu escudo te protegió!'); } else { G.hp--; toast(why === 'drone' ? '🤖 ¡Un dron te alcanzó! −1 ❤' : '🌪️ La tormenta te quita 1 ❤. ¡Vuelve a la zona segura!'); beep(false); } if (G.hp <= 0) miEnd(false); };
+  if (dist > r) { G.dmgT += dt; if (G.dmgT >= 3.5) { G.dmgT = 0; hit('storm'); } } else G.dmgT = Math.max(0, G.dmgT - dt * 2);
+  // drones
+  G.drones.forEach(o => {
+    if (o.fixed) { o.ft += dt; o.d.g.position.y = 2.2 + o.ft * 4; o.d.g.scale.setScalar(Math.max(0.01, 1 - o.ft / 1.4)); o.d.g.rotation.y += dt * 8; return; }
+    const dx = px - o.x, dz = pz - o.z, dd = Math.hypot(dx, dz); let sp = 2.4, vx, vz;
+    if (dd < 16) { sp = 4.0 + Math.min(1.2, G.sec / 120); vx = dx / (dd || 1); vz = dz / (dd || 1); }
+    else { o.wt -= dt; if (o.wt <= 0 || Math.hypot(o.tx - o.x, o.tz - o.z) < 1) { const a = Math.random() * Math.PI * 2, rr = Math.random() * Math.max(4, r - 4); o.tx = Math.cos(a) * rr; o.tz = Math.sin(a) * rr; o.wt = 4 + Math.random() * 4; } const ex = o.tx - o.x, ez = o.tz - o.z, el = Math.hypot(ex, ez) || 1; vx = ex / el; vz = ez / el; }
+    o.x += vx * sp * dt; o.z += vz * sp * dt; o.d.g.position.set(o.x, 2.2 + Math.sin(t * 3 + o.ph) * 0.25, o.z); o.d.g.rotation.y = Math.atan2(vx, vz);
+    o.hitCool = Math.max(0, o.hitCool - dt);
+    if (dd < 1.6 && o.hitCool <= 0) { o.hitCool = 2; hit('drone'); const k = 3 / (dd || 1); player.position.x += dx * k * 0.5; player.position.z += dz * k * 0.5; }
+  });
+  G.drones = G.drones.filter(o => { if (o.fixed && o.ft > 1.4) { G.root.remove(o.d.g); return false; } return true; });
+  // pintura mágica
+  G.shots = G.shots.filter(s => { s.t += dt; const tg = s.tg, tp = tg.d.g.position, dx = tp.x - s.m.position.x, dy = tp.y - s.m.position.y, dz = tp.z - s.m.position.z, dd = Math.hypot(dx, dy, dz);
+    if (dd < 0.8 || s.t > 1.5) { G.root.remove(s.m); s.m.geometry.dispose(); if (!tg.fixed && dd < 1.6) { tg.fixed = true; G.fixed++; tg.d.body.material = new THREE.MeshLambertMaterial({ color: s.m.material.color }); tg.d.eye.material = new THREE.MeshBasicMaterial({ color: '#22c55e' }); toast('🎨 ¡Dron reparado! (' + G.fixed + ')'); } return false; }
+    const k = Math.min(1, 30 * dt / dd); s.m.position.x += dx * k; s.m.position.y += dy * k; s.m.position.z += dz * k; return true; });
+  // cofres
+  G.chestT -= dt; if (G.chestT <= 0 && G.chests.length < 6) { G.chestT = 7; miChest(); }
+  G.chests.forEach(c => { c.cool = Math.max(0, c.cool - dt); c.g.children[c.g.children.length - 1].position.y = 2.2 + Math.sin(t * 3 + c.x) * 0.15; });
+  for (const c of G.chests) { if (c.cool <= 0 && Math.hypot(px - c.x, pz - c.z) < 1.9) { const q = G.qs[G.qi++ % G.qs.length]; c.cool = 99;
+      jzAsk(q, { e: '📦', title: 'Cofre del saber', color: '#ffe8b0', head: 'Si aciertas ganas 4 de pintura 🎨 (y a veces un escudo 🛡️ o un corazón ❤️).', secs: 25 }, ok => {
+        const H = JZ; if (!H || H !== G) return;
+        if (ok) { H.ok++; H.ammo += 4; let m = '+4 🎨'; if (H.ok % 2 === 0 && H.sh < 2) { H.sh++; m += ' · +1 🛡️'; } if (H.ok % 3 === 0 && H.hp < MI_HP) { H.hp++; m += ' · +1 ❤️'; } toast('📦 ¡Cofre abierto! ' + m); H.root.remove(c.g); H.chests = H.chests.filter(x => x !== c); }
+        else { H.bad++; c.cool = 10; toast('🔒 El cofre se cerró por 10 segundos.'); }
+      }); break; } }
+  // refuerzos de drones
+  G.spawnT -= dt; if (G.spawnT <= 0) { G.spawnT = 22; if (G.drones.filter(o => !o.fixed).length < 6 && G.spawned < 14) miSpawn(); }
+  const vivos = G.drones.filter(o => !o.fixed).length;
+  jzHud('❤'.repeat(Math.max(0, G.hp)) + (G.sh ? ' 🛡' + G.sh : '') + ' · 🎨 ' + G.ammo + ' · 🤖 reparados ' + G.fixed + ' · quedan ' + vivos + ' · 🌪️ zona ' + Math.round(r) + ' m · ⏱ ' + obFmt(Math.max(0, MI_END - G.sec)), ['🎨 Pintar (' + G.ammo + ')', G.ammo <= 0]);
+  if (G.fixed >= 12 || (vivos === 0 && G.spawned >= 14)) miEnd(true); else if (G.sec >= MI_END) miEnd(true);
+}
+function miEnd(alive) {
+  const G = JZ; if (!G || G.over) return; G.over = true; const fixed = G.fixed, ok = G.ok, hp = Math.max(0, G.hp), score = fixed * 10 + ok * 5 + hp * 5, sel = G.sel;
+  const rec = jzRec(), b = rec.mision = rec.mision || { best: 0, n: 0 }, nuevo = score > b.best; if (nuevo) b.best = score; b.n++;
+  const stars = !alive ? (fixed >= 6 ? 1 : 0) : fixed >= 10 ? 3 : fixed >= 6 ? 2 : 1;
+  S.jzLast = { k: 'mision', sel }; setTimeout(() => { if (JZ === G) jzExit(); jzResult('mision', alive ? '🏆' : '🪂', 'Misión Isla', stars, [`${alive ? '¡Misión cumplida!' : 'Te quedaste sin ❤.'} Reparaste <b>${fixed}</b> drones, abriste <b>${ok}</b> cofres y terminaste con ${hp} ❤. Puntaje: <b>${score}</b>.`, nuevo ? '🏅 ¡Nuevo récord personal!' : 'Tu récord: <b>' + b.best + '</b> puntos.'], 'jzAgain'); }, alive ? 300 : 1200);
+}
+
+/* =========================== 🚩 CAPTURA LA BANDERA =========================== */
+const CT_CX = 4000, CT_W = 32, CT_H = 18, CT_MAX = 300, CT_WIN = 3;
+const CT_T = { R: { n: 'Rojo', c: '#ef4444', e: '🔴', bx: -26 }, A: { n: 'Azul', c: '#3b82f6', e: '🔵', bx: 26 } };
+const ctOther = tm => tm === 'R' ? 'A' : 'R';
+async function ctfCrear(sel) {
+  const me = S.me; sel = sel || ($('#jzSel') || {}).value || 'all';
+  const qs = jzQs(sel, 24).filter(q => q.tipo === 'mcq' || q.tipo === 'vf'); if (qs.length < 6) { toast('No hay suficientes retos para tu grado y bimestre.'); return; }
+  let id, tries = 0;
+  try { do { id = genCode(); tries++; } while (tries < 6 && await Store.dGet('battles', id));
+    await Store.dSet('battles', id, { id, area: sel, estado: 'esperando', creado: Date.now(), host: me.id, grado: me.grado, seccion: me.seccion, royale: true, ctf: true, max: 20, pregs: qs, t0: 0, A: { id: me.id, n: shortName(me), g: me.grado, s: me.seccion }, B: null, players: { [me.id]: { n: shortName(me), g: me.grado, s: me.seccion } } });
+  } catch (e) { console.error(e); toast('No se pudo crear la partida. Revisa tu conexión.'); return; }
+  ctfStart(id);
+}
+function ctfStart(id) { ctfStop(); const c = S.ctf = { id, data: null, unsub: null, started: false, host: false }; openModal(`${mhead('🚩', 'Captura la bandera')}<div class="mbody"><p class="mute">Cargando…</p></div>`, { color: '#ffd6d6' }); c.unsub = Store.dWatch('battles', id, d => { if (S.ctf === c) ctfOnData(d); }); }
+function ctfStop() { const c = S.ctf; if (!c) return; if (c.unsub) c.unsub(); S.ctf = null; }
+function ctfOnData(d) {
+  const c = S.ctf, me = S.me; if (!c || !me) return;
+  if (!d) { if (!JZ || JZ.kind !== 'ctf') { toast('La partida fue cancelada.'); closeModal(); ctfStop(); } return; }
+  c.data = d; c.host = d.host === me.id;
+  if (d.estado === 'esperando') {
+    const ps = Object.entries(d.players || {}), area = d.area === 'all' ? '🌈 Todas las áreas' : ((areaById(d.area) || {}).emoji || '') + ' ' + ((areaById(d.area) || {}).nombre || '');
+    openModal(`${mhead('🚩', 'Captura la bandera · ' + area)}<div class="mbody"><div class="say" style="text-align:center">Código: <b style="font-size:26px;letter-spacing:4px">${esc(d.id)}</b><br><span class="mute">Comparte el código o búscala en «🥊 Duelo». Cupo: ${ps.length}/${d.max}. Los equipos se arman solos al iniciar.</span></div>
+      <p class="mute" style="margin:0">Corre a la base rival y <b>responde bien</b> para llevarte su bandera. Tráela a tu base para anotar. Si un rival lleva tu bandera, acércate y pulsa <b>🙌 Atrapar</b> (F): si respondes bien, la bandera vuelve. ¡Gana el primer equipo en anotar ${CT_WIN}!</p>
+      <div class="list">${ps.map(([k, v]) => `<div class="rcard"><p>${k === d.host ? '👑 ' : '🙂 '}${esc(v.n)} <span class="mute">· ${v.g}° ${esc(v.s)}</span></p></div>`).join('')}</div>
+      ${c.host ? `<div class="row"><button class="btn coral" data-m="ctBegin" ${ps.length < 2 ? 'disabled' : ''}>▶ Iniciar (${ps.length})</button><button class="btn alt" data-m="ctCancel">Cancelar</button></div>${ps.length < 2 ? '<p class="mute">Necesitas al menos 2 jugadores (lo ideal: 6 o más).</p>' : ''}` : `<p class="mute">Esperando a que ${esc((d.A || {}).n || 'el creador')} inicie…</p><button class="btn alt" data-m="ctLeave">Salir de la sala</button>`}</div>`, { color: '#ffd6d6' });
+    return;
+  }
+  if (d.estado === 'jugando' && !c.started) { if (!d.players || !d.players[me.id]) { toast('La partida ya empezó.'); closeModal(); ctfStop(); return; } c.started = true; closeModal(); startCTF(d); }
+}
+async function ctfBegin() {
+  const c = S.ctf; if (!c || !c.host) return;
+  try { await Store.dMut('battles', c.id, b => { if (b.estado !== 'esperando') return { error: 'x' }; const ids = Object.keys(b.players || {}); if (ids.length < 2) return { error: 'Faltan jugadores.' }; shuffle(ids).forEach((id, i) => { b.players[id].tm = i % 2 ? 'A' : 'R'; }); b.estado = 'jugando'; b.t0 = pnow() + 6000; }); } catch (e) { console.error(e); toast('No se pudo iniciar.'); }
+}
+function ctBuild() {
+  const root = new THREE.Group(); root.position.set(CT_CX, 0, 0); scene.add(root);
+  const g1 = new THREE.Mesh(new THREE.BoxGeometry(CT_W * 2 + 8, 1, CT_H * 2 + 8), lam('#86d16f')); g1.position.y = -0.5; root.add(g1);
+  [['R', -1], ['A', 1]].forEach(([tm, s]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(CT_W, CT_H * 2), new THREE.MeshBasicMaterial({ color: CT_T[tm].c, transparent: true, opacity: 0.12 })); m.rotation.x = -Math.PI / 2; m.position.set(s * CT_W / 2, 0.02, 0); root.add(m); });
+  bx(root, 0.4, 0.05, CT_H * 2, '#ffffff', 0, 0.02, 0);
+  [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => {}); // esquinas libres
+  for (let x = -CT_W - 3; x <= CT_W + 3; x += 3) { bx(root, 0.4, 1.2, 0.4, '#8b5a2b', x, 0, -CT_H - 3); bx(root, 0.4, 1.2, 0.4, '#8b5a2b', x, 0, CT_H + 3); }
+  for (let z = -CT_H - 3; z <= CT_H + 3; z += 3) { bx(root, 0.4, 1.2, 0.4, '#8b5a2b', -CT_W - 3, 0, z); bx(root, 0.4, 1.2, 0.4, '#8b5a2b', CT_W + 3, 0, z); }
+  const obs = [[-12, 7], [-12, -7], [12, 7], [12, -7], [-5, 0], [5, 0], [0, 11], [0, -11], [-19, 0], [19, 0]].map(([x, z], i) => { bx(root, 2.6, 1.8, 2.6, i % 2 ? '#d6b88a' : '#c58b4f', x, 0, z); return { x, z, r: 1.9 }; });
+  const flags = {};
+  ['R', 'A'].forEach(tm => { const T = CT_T[tm], pad = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.2, 28), lam(T.c)); pad.position.set(T.bx, 0.1, 0); root.add(pad);
+    const fg = new THREE.Group(); fg.position.set(T.bx, 0, 0); root.add(fg); bx(fg, 0.25, 5, 0.25, '#e5e7eb', 0, 0, 0); bx(fg, 2.2, 1.3, 0.12, T.c, 1.1, 3.6, 0);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTexture(T.e + ' Base ' + T.n, T.c) })); sp.scale.set(5, 1.25, 1); sp.position.set(T.bx, 6.4, 0); root.add(sp); flags[tm] = fg; });
+  return { root, obs, flags };
+}
+function startCTF(d) {
+  if (!player || !S.me) return; const me = S.me, my = d.players[me.id] || {}, tm = my.tm || 'R';
+  jzEnter('ctf', '#cfeeff', ['jzshoot']);
+  const B = ctBuild();
+  JZ = Object.assign(B, { kind: 'ctf', world: 'ctf', id: d.id, d, t0: d.t0, sec: -6, tm, qs: (d.pregs || []).filter(q => q.tipo === 'mcq' || q.tipo === 'vf'), qi: Math.floor(Math.random() * 50), ps: new Map(), others: new Map(), flagSt: { R: { car: null }, A: { car: null } }, score: { R: 0, A: 0 }, carry: null, seen: {}, subs: [], sendT: 0, lastSend: '', beatT: 0, grabCool: 0, tagCool: 0, actReq: false, firePrev: false, over: false, myCaps: 0, ok: 0, carryMesh: null,
+    move: ctMove, tick: ctTick, cleanup: null });
+  JZ.carryMesh = new THREE.Group(); bx(JZ.carryMesh, 0.12, 2.2, 0.12, '#e5e7eb', 0, 0, 0); bx(JZ.carryMesh, 1.2, 0.8, 0.08, '#ffffff', 0.6, 1.4, 0); JZ.carryMesh.visible = false; player.add(JZ.carryMesh); JZ.carryMesh.position.set(-0.5, 2.4, -0.4);
+  ctSpawn(); presenceSwitch(); gfxFlags();
+  const base = 'royale/' + d.id, p = player.position;
+  if (Live.on) {
+    Live.set(base + '/p/' + me.id, { n: shortName(me), g: me.grado, s: me.seccion, av: me.avatar, tm, x: r1(p.x - CT_CX), z: r1(p.z), r: r1(player.rotation.y), fl: 0, t: pnow() }).catch(e => console.warn(e));
+    Live.onDisc(base + '/p/' + me.id);
+    JZ.subs.push(Live.onChild(base + '/p', 0, { added: ctPState, changed: ctPState, removed: ctPGone }));
+    JZ.subs.push(Live.onChild(base + '/ev', 0, { added: ctEvent }));
+  }
+  toast(CT_T[tm].e + ' Estás en el equipo ' + CT_T[tm].n + '. ¡Trae la bandera rival a tu base!');
+  if (typeof bitLog === 'function') bitLog('jzIn', '🚩 Captura la bandera · equipo ' + CT_T[tm].n);
+}
+function ctSpawn() { const G = JZ, T = CT_T[G.tm], s = T.bx < 0 ? 1 : -1; player.position.set(CT_CX + T.bx + s * 3, 0, (Math.random() - 0.5) * 8); player.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2; camYaw = s > 0 ? -Math.PI / 2 : Math.PI / 2; S.snap = true; }
+function ctPState(id, v) {
+  const G = JZ; if (!G || !v || typeof v.x !== 'number') return; G.ps.set(id, v); if (id === S.me.id) return;
+  let o = G.others.get(id);
+  if (!o) { const av = Object.assign(defaultAvatar(), v.av || {}); av.acc = Array.isArray(av.acc) ? av.acc : Object.values(av.acc || {});
+    const g = buildAvatar(av); g.userData.amp = 0; g.position.set(CT_CX + v.x, 0, v.z); const lb = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, depthTest: false, transparent: true })); lb.scale.set(4.6, 1.15, 1); lb.position.set(0, 3.9, 0); lb.renderOrder = 9; g.add(lb);
+    const fm = new THREE.Group(); bx(fm, 0.12, 2.2, 0.12, '#e5e7eb', 0, 0, 0); bx(fm, 1.2, 0.8, 0.08, '#ffffff', 0.6, 1.4, 0); fm.position.set(-0.5, 2.4, -0.4); fm.visible = false; g.add(fm);
+    scene.add(g); o = { g, lb, fm, tx: CT_CX + v.x, tz: v.z, tr: v.r || 0, key: '' }; G.others.set(id, o); }
+  o.tx = CT_CX + v.x; o.tz = v.z; o.tr = v.r || 0;
+  const k = (v.tm || '') + '|' + (v.n || ''); if (o.key !== k) { o.key = k; if (o.lb.material.map) o.lb.material.map.dispose(); o.lb.material.map = labelTexture((CT_T[v.tm] || CT_T.R).e + ' ' + String(v.n || '').split(' ')[0]); o.lb.material.needsUpdate = true; }
+}
+function ctPGone(id) { const G = JZ; if (!G) return; G.ps.delete(id); const o = G.others.get(id); if (o) { scene.remove(o.g); G.others.delete(id); } }
+function ctEvent(key, e) {
+  const G = JZ, me = S.me; if (!G || !e || G.seen[key]) return; G.seen[key] = 1; const F = G.flagSt[e.f]; if (!F) return;
+  const who = String((G.ps.get(e.by) || {}).n || e.bn || '').split(' ')[0];
+  if (e.k === 'grab') { if (F.car == null) { F.car = e.by; F.at = pnow(); if (e.by === me.id) { G.carry = e.f; toast('🚩 ¡Tienes la bandera ' + CT_T[e.f].n + '! Llévala a tu base.'); } else toast('🚩 ' + who + ' tomó la bandera ' + CT_T[e.f].n + '.'); } else if (e.by === me.id) toast('Otro jugador llegó primero a la bandera.'); }
+  else if (e.k === 'drop') { if (F.car === e.by) { F.car = null; if (e.by === me.id) { G.carry = null; toast('🙌 ¡' + (e.tn || 'Un rival') + ' te atrapó! La bandera volvió a su base.'); ctSpawn(); } else toast('🙌 ' + (e.tn || 'Alguien') + ' atrapó a ' + who + '. La bandera ' + CT_T[e.f].n + ' volvió.'); } }
+  else if (e.k === 'cap') { if (F.car === e.by) { F.car = null; G.score[e.tm] = (G.score[e.tm] || 0) + 1; if (e.by === me.id) { G.carry = null; G.myCaps++; } toast('🎉 ¡Punto para el equipo ' + CT_T[e.tm].n + '! (' + who + ') · 🔴 ' + G.score.R + ' – ' + G.score.A + ' 🔵'); beep(e.tm === G.tm); if (G.score[e.tm] >= CT_WIN) ctEnd(); } }
+}
+const ctPush = ev => { const G = JZ; if (!G || !Live.on) return; Live.push('royale/' + G.id + '/ev', Object.assign({ t: pnow(), bn: shortName(S.me) }, ev)).catch(() => toast('No se pudo enviar. Revisa tu conexión.')); };
+function ctSend(force) {
+  const G = JZ; if (!G || !Live.on) return; const p = player.position, now = pnow(), st = r1(p.x - CT_CX) + '|' + r1(p.z) + '|' + r1(player.rotation.y) + '|' + (G.carry ? 1 : 0);
+  if (!force && st === G.lastSend && now - G.beatT < 5000) return; G.lastSend = st; G.beatT = now;
+  Live.update('royale/' + G.id + '/p/' + S.me.id, { x: r1(p.x - CT_CX), z: r1(p.z), r: r1(player.rotation.y), fl: G.carry ? 1 : 0, tm: G.tm, t: now }).catch(() => {});
+}
+function ctNearCarrier() {   // rival que lleva NUESTRA bandera, cerca de mí
+  const G = JZ, car = G.flagSt[G.tm].car; if (!car || car === S.me.id) return null; const o = G.others.get(car); if (!o) return null;
+  return Math.hypot(o.g.position.x - player.position.x, o.g.position.z - player.position.z) < 2.8 ? car : null;
+}
+function ctMove(dt) {
+  const G = JZ; if (!G) return; if (G.over || G.sec < 0) { swing(player, 0, 0); return; }
+  jzWalk(dt, G.carry ? 7.2 : 8.6, G.obs, CT_CX, q => { q.x = Math.max(CT_CX - CT_W - 2, Math.min(CT_CX + CT_W + 2, q.x)); q.z = Math.max(-CT_H - 2, Math.min(CT_H + 2, q.z)); });
+  const kf = !!(keys['f'] || keys[' ']); if ((kf && !G.firePrev) || G.actReq) ctTag(); G.firePrev = kf; G.actReq = false;
+}
+function ctTag() {
+  const G = JZ; if (!G || G.over || S.lock) return; const car = ctNearCarrier(); if (!car) { toast('🙌 Acércate a un rival que lleve tu bandera.'); return; }
+  if (G.tagCool > 0) { toast('Espera ' + Math.ceil(G.tagCool) + ' s para intentar de nuevo.'); return; }
+  const q = G.qs[G.qi++ % G.qs.length], cn = String((G.ps.get(car) || {}).n || '').split(' ')[0];
+  jzAsk(q, { e: '🙌', title: 'Atrapar a ' + cn, color: '#ffd6d6', head: 'Responde bien para atrapar a ' + esc(cn) + ' y recuperar tu bandera.', secs: 20 }, ok => { const H = JZ; if (!H || H !== G) return; if (ok) { H.ok++; if (H.flagSt[H.tm].car === car) ctPush({ k: 'drop', f: H.tm, by: car, why: 'tag', tn: shortName(S.me).split(' ')[0] }); } else { H.tagCool = 5; toast('Fallaste: espera 5 s.'); } });
+}
+function ctTick(dt) {
+  const G = JZ; if (!G) return; const now = pnow(); G.sec = (now - G.t0) / 1000;
+  G.others.forEach((o, id) => { const v = G.ps.get(id) || {}, dx = o.tx - o.g.position.x, dz = o.tz - o.g.position.z, k = 1 - Math.exp(-dt * 6); o.g.position.x += dx * k; o.g.position.z += dz * k; let dr = o.tr - o.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); o.g.rotation.y += dr * k; const mv = Math.hypot(dx, dz) > 0.15, u = o.g.userData; if (mv) u.walk += dt * 11; u.amp += ((mv ? 0.75 : 0) - u.amp) * Math.min(1, dt * 10); swing(o.g, u.amp, u.walk);
+    const carF = ['R', 'A'].find(f => G.flagSt[f].car === id); o.fm.visible = !!carF; if (carF) o.fm.children[1].material = lam(CT_T[carF].c); });
+  ['R', 'A'].forEach(f => { const car = G.flagSt[f].car; G.flags[f].visible = !car; if (car && car !== S.me.id && now - (G.flagSt[f].at || now) > 8000) { const v = G.ps.get(car); if (!v || now - (v.t || 0) > 20000) { G.flagSt[f].car = null; toast('La bandera ' + CT_T[f].n + ' volvió a su base.'); } } });
+  G.carryMesh.visible = !!G.carry; if (G.carry) G.carryMesh.children[1].material = lam(CT_T[G.carry].c);
+  if (G.sec < 0) { jzHud(CT_T[G.tm].e + ' Equipo ' + CT_T[G.tm].n + ' · ¡Prepárate! ' + Math.ceil(-G.sec), null); return; }
+  G.grabCool = Math.max(0, G.grabCool - dt); G.tagCool = Math.max(0, G.tagCool - dt);
+  if (!G.over && !S.lock) {
+    const px = player.position.x - CT_CX, pz = player.position.z, en = ctOther(G.tm), EB = CT_T[en], MB = CT_T[G.tm];
+    if (!G.carry && G.flagSt[en].car == null && G.grabCool <= 0 && Math.hypot(px - EB.bx, pz) < 3) {
+      G.grabCool = 99; const q = G.qs[G.qi++ % G.qs.length];
+      jzAsk(q, { e: '🚩', title: 'Bandera ' + EB.n, color: '#ffd6d6', head: 'Responde bien para llevarte la bandera rival.', secs: 20 }, ok => { const H = JZ; if (!H || H !== G) return; if (ok) { H.ok++; if (H.flagSt[en].car == null) ctPush({ k: 'grab', f: en, by: S.me.id }); H.grabCool = 3; } else { H.grabCool = 6; toast('Fallaste: aléjate e inténtalo en 6 s.'); } });
+    }
+    if (G.carry && G.flagSt[G.carry].car === S.me.id && Math.hypot(px - MB.bx, pz) < 4.2) { const f = G.carry; G.carry = null; ctPush({ k: 'cap', f, by: S.me.id, tm: G.tm }); setTimeout(() => { if (JZ === G && G.flagSt[f].car === S.me.id) G.carry = f; }, 4000); }
+  }
+  G.sendT -= dt; if (G.sendT <= 0) { G.sendT = 0.3; ctSend(false); }
+  const nc = ctNearCarrier(), rest = Math.max(0, CT_MAX - G.sec);
+  jzHud(CT_T[G.tm].e + ' Equipo ' + CT_T[G.tm].n + ' · 🔴 ' + G.score.R + ' – ' + G.score.A + ' 🔵 · ⏱ ' + obFmt(rest) + (G.carry ? ' · 🚩 ¡LLEVAS LA BANDERA!' : ''), nc ? ['🙌 Atrapar', G.tagCool > 0] : null);
+  if (!G.over && G.sec >= CT_MAX) ctEnd();
+}
+function ctEnd() {
+  const G = JZ; if (!G || G.over) return; G.over = true; clearTimeout(S.jzAsk && S.jzAsk.timer);
+  const R = G.score.R, A = G.score.A, win = R === A ? null : R > A ? 'R' : 'A', mine = win === G.tm;
+  if (S.me.id === G.d.host) { Store.dPatch('battles', G.id, { estado: 'fin' }).catch(() => {}); if (Live.on) setTimeout(() => Live.remove('royale/' + G.id).catch(() => {}), 20000); }
+  const rec = jzRec(), b = rec.ctf = rec.ctf || { w: 0, n: 0, caps: 0 }; b.n++; if (mine) b.w++; b.caps += G.myCaps;
+  const stars = mine ? 3 : win === null ? 2 : 1, caps = G.myCaps, ok = G.ok, tm = G.tm;
+  setTimeout(() => { if (JZ === G) jzExit(); ctfStop(); jzResult('ctf', mine ? '🏆' : win === null ? '🤝' : '🚩', 'Captura la bandera', stars, [`${win === null ? '¡Empate!' : 'Ganó el equipo ' + CT_T[win].e + ' ' + CT_T[win].n + (mine ? ' (¡tu equipo!)' : '')} · 🔴 ${R} – ${A} 🔵`, `Tú (${CT_T[tm].n}): ${caps} bandera(s) anotada(s) · ${ok} respuestas correctas.`], 'jzHub'); }, 1500);
+}
+/* limpieza de la bandera (se llama desde jzExit con JZ ya en null: usamos la referencia guardada) */
+const _jzExit = jzExit;
+jzExit = function () {
+  const G = JZ;
+  if (G && G.kind === 'ctf') { G.subs.forEach(f => { try { f(); } catch (e) {} }); if (Live.on) Live.remove('royale/' + G.id + '/p/' + S.me.id).catch(() => {}); G.others.forEach(o => scene.remove(o.g)); if (G.carryMesh) player.remove(G.carryMesh); if (!G.over && G.carry) ctPush({ k: 'drop', f: G.carry, by: S.me.id, why: 'leave', tn: '' }); ctfStop(); }
+  return _jzExit.apply(this, arguments);
+};
+
+/* =========================== menú de juegos =========================== */
+function openJuegos() {
+  const me = S.me; if (!me) return; const r = jzRec(), sel = (S.jzLast && S.jzLast.sel) || 'all';
+  const card = (e, t, d, rec, btn) => `<div class="jzcard"><div class="jzce">${e}</div><div style="min-width:0"><h3>${t}</h3><div class="mute">${d}</div>${rec ? `<div class="tag" style="margin-top:4px">${rec}</div>` : ''}</div><div>${btn}</div></div>`;
+  openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say">Juegos al estilo Roblox, Free Fire y Fortnite, pero ¡aquí se gana sabiendo! Elige de qué área serán las preguntas:</div>
+    <div><label for="jzSel">Preguntas de</label>${jzAreaSel('jzSel', sel)}</div>
+    ${card('🌋', 'El piso es lava', 'La lava sube: salta a la isla con la respuesta correcta antes de que se acabe el tiempo. 10 rondas, 3 ❤. Salta con ESPACIO o ⤒.', r.lava ? '🏅 Récord: ' + r.lava.best + ' aciertos' : '', '<button class="btn coral" data-m="jzGo" data-k="lava">¡Jugar!</button>')}
+    ${card('🏢', 'Torre del Saber', 'Sube 8 pisos saltando de bloque en bloque. Cada piso tiene una puerta que solo se abre respondiendo bien.', r.torre && r.torre.best != null ? '🏅 Mejor tiempo: ' + obFmt(r.torre.best) : '', '<button class="btn" data-m="jzGo" data-k="torre">¡Subir!</button>')}
+    ${card('🪂', 'Misión Isla', 'Salta en paracaídas, abre cofres ❓ para conseguir pintura mágica 🎨 y repara a los drones del desorden antes de que la tormenta cierre la isla. Pinta con F, ESPACIO o 🎨.', r.mision ? '🏅 Récord: ' + r.mision.best + ' puntos' : '', '<button class="btn mint" data-m="jzGo" data-k="mision">¡Saltar!</button>')}
+    ${card('🚩', 'Captura la bandera · en vivo', 'Dos equipos (🔴 y 🔵) con compañeros de tu grado. Responde bien para llevarte la bandera rival o para atrapar a quien lleva la tuya. ¡Gana el primero en anotar ' + CT_WIN + '!', r.ctf ? '🏅 ' + r.ctf.w + ' victorias de ' + r.ctf.n : '', Live.on ? '<button class="btn sun" data-m="jzGo" data-k="ctf">Crear partida</button><br><button class="btn sm alt" data-m="jzSalas" style="margin-top:6px">Ver salas</button>' : '<span class="mute">Necesita conexión en vivo</span>')}
+    <p class="mute" style="margin:0">También tienes el 🏁 Obby (en la plaza) y la 🏝️ Batalla del saber (en «🥊 Duelo»).</p>
+    <div class="row"><button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffe8b0' });
+}
+function jzGo(k, sel) {
+  sel = sel || ($('#jzSel') || {}).value || 'all'; S.jzLast = { k, sel };
+  if (sel !== 'all' && !areaOpen(sel)) { toast('🔒 Esa área está cerrada por ahora.'); return; }
+  if (k === 'lava') startLava(sel); else if (k === 'torre') startTorre(sel); else if (k === 'mision') startMision(sel); else if (k === 'ctf') ctfCrear(sel);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return; const d = b.dataset;
+  switch (d.m) {
+    case 'jzOpt': jzAnswer(d.v); break;
+    case 'jzGo': jzGo(d.k); break;
+    case 'jzHub': openJuegos(); break;
+    case 'jzSalas': openDuelo(); break;
+    case 'jzAgain': if (S.jzLast) jzGo(S.jzLast.k, S.jzLast.sel); break;
+    case 'ctBegin': ctfBegin(); break;
+    case 'ctCancel': { const c = S.ctf; if (c) { Store.dDelete('battles', c.id).catch(() => {}); ctfStop(); } closeModal(); break; }
+    case 'ctLeave': { const c = S.ctf; if (c) { const id = c.id, mid = S.me.id; ctfStop(); Store.dMut('battles', id, x => { if (x.players) delete x.players[mid]; }).catch(() => {}); } closeModal(); break; }
+  }
+});
+/* HUD propio de la zona de juegos */
+{
+  const ro = $('#roHud'), h = document.createElement('div'); h.id = 'jzHud'; h.hidden = true;
+  h.innerHTML = '<span id="jzTxt"></span><button class="btn sm mint" id="jzAct" hidden></button><button class="btn sm coral" id="jzExitBtn">Salir</button>'; ro.parentNode.insertBefore(h, ro.nextSibling);
+  const qd = document.createElement('div'); qd.id = 'jzQ'; qd.hidden = true; ro.parentNode.insertBefore(qd, h.nextSibling);
+  $('#jzExitBtn').addEventListener('click', () => { if (!JZ) return; if (JZ.kind === 'ctf' && !JZ.over && !confirm('¿Salir de la partida? Tu equipo seguirá sin ti.')) return; const k = JZ.kind; jzExit(); closeModal(); if (k !== 'ctf') toast('Saliste del juego.'); });
+  $('#jzAct').addEventListener('click', () => { if (JZ) JZ.actReq = true; });
+  $('#btnJump').addEventListener('pointerdown', e => { if (JZ) { e.preventDefault(); JZ.jumpReq = true; } });
+  $('#btnZap').addEventListener('pointerdown', e => { if (JZ) { e.preventDefault(); JZ.actReq = true; } });
+  const tools = $('#hudTools'), bt = document.createElement('button'); bt.className = 'btn sm sun'; bt.dataset.act = 'juegos'; bt.textContent = '🎮 Juegos'; tools.insertBefore(bt, tools.querySelector('[data-act="duelo"]'));
+  tools.addEventListener('click', e => { if (e.target.closest('[data-act="juegos"]') && S.me) openJuegos(); });
+}
+/* el motor del juego reconoce estos mundos */
+movePlayer = (fn => function (dt) { if (JZ && JZ.move && S.world === JZ.world) return JZ.move(dt); return fn.apply(this, arguments); })(movePlayer);
+logout = (fn => function () { if (JZ) jzExit(); return fn.apply(this, arguments); })(logout);
+Object.assign(BIT_EV, { jzIn: ['🎮', 'Entró a un juego'], jz: ['🎮', 'Terminó un juego'] });
 
 /* =====================================================================
    INICIO
