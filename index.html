@@ -3963,6 +3963,7 @@ function finishPractica() {
 function finishBoss(win) {
   const s = S.session, me = S.me, a = areaById(s.areaId), k = tkey(s.areaId, s.tema);
   let first = false; if (win) giveFichas(10);
+  { const bn = me.bossN = me.bossN || {}, l = bn[k] = Array.isArray(bn[k]) ? bn[k] : []; l.push({ t: Date.now(), n: Math.round((s.firstTry || 0) / Math.max(1, s.total || 1) * 20), w: win ? 1 : 0 }); if (l.length > 12) bn[k] = l.slice(-12); }
   if (win) {
     if (!me.bosses[k]) { first = true; me.bosses[k] = 1; me.xp += 50; me.coins += 25; s.xp += 50; me.res[s.areaId] = (me.res[s.areaId] || 0) + 15; s.rg += 15; }
     else { me.xp += 10; s.xp += 10; }
@@ -7480,7 +7481,7 @@ Object.assign(BIT_EV, { petBuy: ['🐾', 'Compró una mascota'], petFeed: ['🍎
    Fuentes: aciertos a la primera en los retos, evaluación de salida o
    ambas combinadas. Se descarga en Excel (.xlsx) o CSV.
    ===================================================================== */
-const NT = { g: '', s: '', bim: 0, fuente: 'comb', min: 5 };
+const NT = { g: '', s: '', bim: 0, fuente: 'comb', min: 5, sel: [] };
 const ntNivel = p => p == null ? '' : p >= 90 ? 'AD' : p >= 70 ? 'A' : p >= 55 ? 'B' : 'C';
 const NT_COL = { AD: '#16a34a', A: '#2563eb', B: '#d97706', C: '#dc2626' };
 const NT_FUENTE = { comb: 'Combinado: 60 % evaluaciones de salida + 40 % retos (si no rindió ninguna salida, solo retos)', prac: 'Solo retos del juego (aciertos a la primera)', sal: 'Solo evaluaciones de salida (del área y de las sesiones)' };
@@ -7522,7 +7523,42 @@ async function ntDatos(force) {
   const areas = AREAS.filter(a => areaOpen(a.id) && rows.some(x => x.r.area[a.id].p != null || x.r.area[a.id].n));
   const comps = []; AREAS.forEach(a => (COMPETENCIAS[a.id] || []).forEach(([id, n]) => { if (rows.some(x => x.r.comp[id])) comps.push({ id, n, a }); }));
   const ses = Object.values(SESIONES).filter(X => rows.some(x => x.r.ses[X.id]) || (X.grados ? rows.some(x => X.grados.includes(+x.s.grado)) : rows.length));
-  return { rows, areas: areas.length ? areas : AREAS_ON(), comps, ses };
+  let areasV = areas.length ? areas : AREAS_ON(), sesV = ses;
+  if (NT.sel.length) { areasV = AREAS.filter(a => NT.sel.includes(a.id)); sesV = ses.filter(X => NT.sel.includes(X.area)); }
+  const compsV = NT.sel.length ? comps.filter(c => NT.sel.includes(c.a.id)) : comps;
+  /* notas de los jefes: un bloque por área elegida con los temas que tienen intentos */
+  const jefes = [];
+  if (NT.sel.length) areasV.forEach(a => {
+    const temas = new Set();
+    rows.forEach(x => { Object.keys(x.s.bossN || {}).concat(Object.keys(x.s.bosses || {})).forEach(k => { const [ar, ...tt] = k.split('|'), t = tt.join('|'); if (ar === a.id && (!NT.bim || (M.bim[k] || 1) === NT.bim)) temas.add(t); }); });
+    const orden = [...new Set(S.retos.filter(r => r.area === a.id).map(r => r.tema))];
+    jefes.push({ a, temas: [...temas].sort((p, q) => (orden.indexOf(p) + 999 * (orden.indexOf(p) < 0)) - (orden.indexOf(q) + 999 * (orden.indexOf(q) < 0))) });
+  });
+  return { rows, areas: areasV, comps: compsV, ses: sesV, jefes };
+}
+/* intentos contra el jefe de un tema: [{t, n (0-20), w (1 = lo derrotó)}] */
+function ntJefe(st, areaId, tema) {
+  const k = areaId + '|' + tema, l = ((st.bossN || {})[k] || []).slice(), won = !!(st.bosses || {})[k];
+  const wins = l.filter(x => x.w), best = wins.length ? Math.max(...wins.map(x => x.n)) : null;
+  return { l, won, best, sinNota: won && !wins.length };
+}
+const ntNivel20 = n => n == null ? '' : n >= 18 ? 'AD' : n >= 14 ? 'A' : n >= 11 ? 'B' : 'C';
+function ntJefesHtml(D) {
+  if (!NT.sel.length) return '<div class="say" style="margin-top:12px">🏆 Elige una o más áreas arriba para ver <b>todas las notas que obtuvieron al enfrentar a los jefes</b> de cada tema.</div>';
+  return D.jefes.map(({ a, temas }) => {
+    if (!temas.length) return `<h3 style="font-size:20px;margin-top:16px">🏆 Notas de los jefes · ${a.emoji} ${esc(a.nombre)}</h3><p class="mute">Aún nadie de esta lista ha enfrentado a un jefe en esta área${NT.bim ? ' en este bimestre' : ''}.</p>`;
+    const fecha = t => new Date(t).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' }) + ' ' + new Date(t).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    const celda = (st, t) => {
+      const j = ntJefe(st, a.id, t); if (!j.l.length && !j.won) return '<span class="mute">—</span>';
+      const chips = j.l.map(x => x.w ? `<span class="ntb" style="background:${NT_COL[ntNivel20(x.n)]}" title="Lo derrotó · ${fecha(x.t)}">${x.n}</span>` : `<span class="ntb" style="background:#9ca3af" title="Perdió contra el jefe · ${fecha(x.t)}">✗${x.n}</span>`).join(' ');
+      return (chips || '') + (j.sinNota ? ' <span class="ntb" style="background:#64748b" title="Lo derrotó antes de que se registraran las notas">✓</span>' : '');
+    };
+    const prom = st => { const bs = temas.map(t => ntJefe(st, a.id, t).best).filter(v => v != null); return bs.length ? Math.round(bs.reduce((p, q) => p + q, 0) / bs.length) : null; };
+    return `<h3 style="font-size:20px;margin-top:16px">🏆 Notas de los jefes · ${a.emoji} ${esc(a.nombre)}</h3>
+      <p class="mute" style="margin:0 0 6px">Cada número es la nota (0-20) de un intento: en color = lo derrotó; <b>✗</b> gris = perdió. Pasa el mouse para ver la fecha. «Promedio» usa la mejor nota con victoria de cada tema.</p>
+      <div class="tbl" style="max-height:50vh"><table><thead><tr><th>N.°</th><th>Estudiante</th><th>Aula</th>${temas.map(t => `<th style="text-align:center;min-width:90px">${esc(t)}</th>`).join('')}<th style="text-align:center">Promedio</th></tr></thead>
+      <tbody>${D.rows.map((x, i) => { const p = prom(x.s); return `<tr><td>${i + 1}</td><td>${esc(x.s.apellidos)}, ${esc(x.s.nombres)}</td><td>${x.s.grado}° ${esc(x.s.seccion)}</td>${temas.map(t => `<td style="text-align:center">${celda(x.s, t)}</td>`).join('')}<td style="text-align:center">${p == null ? '<span class="mute">—</span>' : `<span class="ntb" style="background:${NT_COL[ntNivel20(p)]}">${p} · ${ntNivel20(p)}</span>`}</td></tr>`; }).join('')}</tbody></table></div>`;
+  }).join('');
 }
 async function tNotas(force) {
   const box = $('#tBody'); if (!box) return; box.innerHTML = '<p class="mute">Calculando calificaciones…</p>';
@@ -7535,12 +7571,14 @@ async function tNotas(force) {
       <div><label for="ntB">Bimestre</label><select id="ntB"><option value="0">Todo el año</option>${[1, 2, 3, 4].map(b => `<option value="${b}">${ROMAN[b]} bimestre</option>`).join('')}</select></div>
       <div style="flex:2 1 240px"><label for="ntF">Calcular con</label><select id="ntF">${Object.entries(NT_FUENTE).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
       <div><label for="ntM">Mínimo de respuestas</label><select id="ntM">${[3, 5, 8, 10, 15].map(n => `<option value="${n}">${n}</option>`).join('')}</select></div></div>
+      <div><b>Áreas a mostrar</b> <span class="mute">(toca para elegir una o varias)</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="chip ${NT.sel.length ? '' : 'on'}" data-m="ntArea" data-v="">🌈 Todas</button>${AREAS.map(a => `<button class="chip ${NT.sel.includes(a.id) ? 'on' : ''}" data-m="ntArea" data-v="${a.id}">${a.emoji} ${esc(a.nombre)}</button>`).join('')}</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm mint" data-m="ntXlsx">⬇️ Descargar Excel (.xlsx)</button><button class="btn sm" data-m="ntCsv">⬇️ Descargar CSV</button><button class="btn sm alt" data-m="ntRef">↻ Actualizar</button></div>
       <p class="mute" style="margin:0">Escala: <b style="color:${NT_COL.AD}">AD</b> 90-100 % · <b style="color:${NT_COL.A}">A</b> 70-89 % · <b style="color:${NT_COL.B}">B</b> 55-69 % · <b style="color:${NT_COL.C}">C</b> 0-54 % de logro (equivale a 18-20, 14-17, 11-13 y 0-10). «—» = sin evidencia suficiente. ${NT.bim && NT.fuente !== 'prac' ? 'La evaluación de salida es de todo el año (no se separa por bimestre).' : ''} Úsalas como evidencia de apoyo: la calificación oficial la decides tú.</p></div>
     <div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${D.rows.length}</b>estudiantes</div>${['AD', 'A', 'B', 'C'].map(n => `<div class="kpi"><b style="color:${NT_COL[n]}">${cuenta[n]}</b>calificaciones ${n}</div>`).join('')}</div>
     <div class="tbl" style="max-height:60vh"><table><thead><tr><th>N.°</th><th>Estudiante</th><th>Aula</th>${D.areas.map(a => `<th title="${esc(a.nombre)}" style="text-align:center">${a.emoji}<br><span style="font-size:11px">${esc(a.nombre.length > 12 ? a.nombre.slice(0, 11) + '.' : a.nombre)}</span></th>`).join('')}${D.ses.map(X => `<th style="text-align:center">${X.e}<br><span style="font-size:11px">Sesión: ${esc(X.nombre.replace(/^sesión de /, ''))}</span></th>`).join('')}</tr></thead>
     <tbody>${D.rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.s.apellidos)}, ${esc(x.s.nombres)}</td><td>${x.s.grado}° ${esc(x.s.seccion)}</td>${D.areas.map(a => `<td style="text-align:center">${cell(x.r.area[a.id])}</td>`).join('')}${D.ses.map(X => { const v = x.r.ses[X.id]; return `<td style="text-align:center">${v ? `<span class="ntb" style="background:${NT_COL[v.nivel]}" title="Nota ${v.nota}/20">${v.nivel}</span>` : '<span class="mute">—</span>'}</td>`; }).join('')}</tr>`).join('') || `<tr><td colspan="${D.areas.length + D.ses.length + 3}" class="mute">No hay estudiantes con estos filtros.</td></tr>`}</tbody></table></div>
-    <p class="mute">El Excel trae 4 hojas: calificaciones por área, por competencia, el detalle en porcentajes y los criterios usados.</p>`;
+    ${ntJefesHtml(D)}
+    <p class="mute">El Excel trae las calificaciones por área, por competencia, el detalle en porcentajes${NT.sel.length ? ', las notas de los jefes' : ''} y los criterios usados.</p>`;
   $('#ntG').value = NT.g; $('#ntS').value = NT.s; $('#ntB').value = String(NT.bim); $('#ntF').value = NT.fuente; $('#ntM').value = String(NT.min);
   const upd = () => { NT.g = $('#ntG').value; NT.s = $('#ntS').value; NT.bim = +$('#ntB').value; NT.fuente = $('#ntF').value; NT.min = +$('#ntM').value; tNotas(); };
   ['#ntG', '#ntS', '#ntB', '#ntF', '#ntM'].forEach(id => $(id).addEventListener('change', upd));
@@ -7557,7 +7595,15 @@ function ntTablas(D) {
   const h3 = ['N.°', 'Apellidos y nombres', 'Grado', 'Sección', ...D.areas.flatMap(a => [a.nombre + ' · logro %', a.nombre + ' · retos %', a.nombre + ' · salida %', a.nombre + ' · respuestas'])];
   const t3 = R.map(x => [...base(x), ...D.areas.flatMap(a => { const v = x.r.area[a.id]; return [v.p ?? '', v.pr ?? '', v.sv ?? '', v.n]; })]);
   const t4 = [['Criterios de calificación'], [CONFIG.colegio], ['Generado', new Date().toLocaleString('es-PE')], ['Filtros', filtro], ['Mínimo de respuestas para calificar', NT.min], [], ['Nivel', 'Porcentaje de logro', 'Equivalencia vigesimal', 'Descripción'], ['AD', '90 a 100 %', '18 a 20', 'Logro destacado'], ['A', '70 a 89 %', '14 a 17', 'Logro esperado'], ['B', '55 a 69 %', '11 a 13', 'En proceso'], ['C', '0 a 54 %', '0 a 10', 'En inicio'], ['—', '', '', 'Sin evidencia suficiente'], [], ['Notas'], ['Retos: porcentaje de aciertos a la primera en los retos del juego (práctica, jefes y juegos).'], ['Salida: porcentaje de aciertos en la evaluación de salida del área.'], ['Combinado: 60 % salida + 40 % retos; si el estudiante no rindió la salida, se usan solo los retos.'], ['Estas calificaciones son evidencia de apoyo. La calificación oficial la decide el docente.']];
-  return { filtro, sheets: [['Por área', h1, t1], ['Por competencia', h2, t2], ['Detalle %', h3, t3], ['Criterios', null, t4]] };
+  const sheets = [['Por área', h1, t1, 'Calificaciones por área'], ['Por competencia', h2, t2, 'Calificaciones por competencia'], ['Detalle %', h3, t3, 'Detalle en porcentajes']];
+  if (D.jefes && D.jefes.some(j => j.temas.length)) {
+    const cols = D.jefes.flatMap(j => j.temas.map(t => ({ a: j.a, t })));
+    const h5 = ['N.°', 'Apellidos y nombres', 'Grado', 'Sección', ...cols.map(c => c.a.nombre + ' · Jefe: ' + c.t)];
+    const t5 = R.map(x => [...base(x), ...cols.map(c => { const j = ntJefe(x.s, c.a.id, c.t); if (!j.l.length && !j.won) return '—'; const ints = j.l.map(y => (y.w ? '' : '✗') + y.n).join(', '); return (j.best != null ? ntNivel20(j.best) + ' ' + j.best + '/20' : j.won ? 'Derrotado (sin nota)' : 'No lo derrotó') + (ints ? ' · intentos: ' + ints : ''); })]);
+    sheets.push(['Jefes', h5, t5, 'Notas al enfrentar a los jefes (✗ = perdió)']);
+  }
+  sheets.push(['Criterios', null, t4, 'Criterios']);
+  return { filtro, sheets };
 }
 function ntCsv() {
   const D = NT.last; if (!D) return; const T1 = ntTablas(D), [, h, t] = T1.sheets[0];
@@ -7597,7 +7643,7 @@ function xSheet(title, head, rows) {
 }
 function ntXlsx() {
   const D = NT.last; if (!D) return; const T1 = ntTablas(D); NT.lastFiltro = T1.filtro;
-  const sh = T1.sheets, titles = ['Calificaciones por área', 'Calificaciones por competencia', 'Detalle en porcentajes', 'Criterios'];
+  const sh = T1.sheets, titles = sh.map(s => s[3] || s[0]);
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
 <fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1B2440"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF16A34A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2563EB"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD97706"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDC2626"/></patternFill></fill></fills>
 <borders count="2"><border/><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom></border></borders>
@@ -7614,6 +7660,7 @@ function ntXlsx() {
 }
 $('#modalCard').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b || !b.dataset.m.startsWith('nt')) return;
+  if (b.dataset.m === 'ntArea') { const v = b.dataset.v; if (!v) NT.sel = []; else NT.sel = NT.sel.includes(v) ? NT.sel.filter(x => x !== v) : NT.sel.concat(v); tNotas(); return; }
   if (b.dataset.m === 'ntXlsx') ntXlsx(); else if (b.dataset.m === 'ntCsv') ntCsv(); else if (b.dataset.m === 'ntRef') tNotas(true);
 });
 
@@ -8206,6 +8253,40 @@ logout = (fn => function () {
 enterPlay = (fn => function () { const r = fn.apply(this, arguments); saveChip(Store.mode === 'online' ? 'ok' : 'local');
   const me = S.me; if (me && me.team) Store.teamGet(me.team).then(t => { if (S.me === me && me.team && (!t || !(t.miembros || []).some(m => m.id === me.id))) { me.team = null; persist(true); toast('Tu equipo fue disuelto. Puedes crear uno nuevo en «Equipo».'); } }).catch(() => {});
   return r; })(enterPlay);
+
+/* =====================================================================
+   CONFIGURACIÓN EN VIVO: cuando el docente abre/cierra un área o habilita
+   un juego, los estudiantes conectados lo ven al instante (sin reiniciar).
+   ===================================================================== */
+let cfgUnsub = null;
+function cfgWatchStart() {
+  cfgWatchStop(); if (!S.me) return;
+  const apply = raw => {
+    if (!S.me || !raw) return; const c = Store._cfgOf(raw), old = S.config || {};
+    const offA = new Set(old.areasOff || []), offB = new Set(c.areasOff || []), jzA = new Set(old.juegosOn || []), jzB = new Set(c.juegosOn || []);
+    const abiertas = AREAS.filter(a => offA.has(a.id) && !offB.has(a.id)), cerradas = AREAS.filter(a => !offA.has(a.id) && offB.has(a.id));
+    const jzNew = JZ_LIST.filter(g => !jzA.has(g.k) && jzB.has(g.k)), jzOff = JZ_LIST.filter(g => jzA.has(g.k) && !jzB.has(g.k));
+    S.config = Object.assign({}, old, c); const msgs = [];
+    if (abiertas.length) msgs.push('🔓 Tu docente abrió: ' + abiertas.map(a => a.emoji + ' ' + a.nombre).join(', '));
+    if (cerradas.length) { msgs.push('🔒 Se cerró: ' + cerradas.map(a => a.emoji + ' ' + a.nombre).join(', '));
+      if (S.world === 'area' && offB.has(S.areaId)) { closeModal(); exitArea(); } }
+    if (jzNew.length) msgs.push('🎮 ¡Juegos habilitados!: ' + jzNew.map(g => g.e + ' ' + g.n).join(', '));
+    if (jzOff.length) { msgs.push('🔒 Juego bloqueado: ' + jzOff.map(g => g.e + ' ' + g.n).join(', '));
+      if (typeof JZ !== 'undefined' && JZ && jzOff.some(g => g.k === JZ.kind)) { try { jzExit(); closeModal(); } catch (e) {} } }
+    if (msgs.length) toast(msgs.join(' · '));
+    // si el hub de juegos está abierto, se vuelve a dibujar con los cambios
+    if ((jzNew.length || jzOff.length) && $('#modalCard') && $('#modalCard').innerText.includes('Zona de juegos')) openJuegos();
+  };
+  if (Store.mode === 'online') {
+    try { cfgUnsub = Store.db.collection('config').doc('main').onSnapshot(sn => apply(sn.exists ? sn.data() : null), e => console.warn('config en vivo', e)); } catch (e) { console.warn(e); }
+  } else {
+    const f = e => { if (!e || e.key === 'ms_config') { try { apply(JSON.parse(localStorage.getItem('ms_config') || 'null')); } catch (x) {} } };
+    window.addEventListener('storage', f); cfgUnsub = () => window.removeEventListener('storage', f);
+  }
+}
+function cfgWatchStop() { if (cfgUnsub) { try { cfgUnsub(); } catch (e) {} cfgUnsub = null; } }
+enterPlay = (fn => function () { const r = fn.apply(this, arguments); if (!S.teacher) cfgWatchStart(); return r; })(enterPlay);
+logout = (fn => function () { cfgWatchStop(); return fn.apply(this, arguments); })(logout);
 
 /* =====================================================================
    INICIO
