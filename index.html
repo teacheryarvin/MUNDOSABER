@@ -228,6 +228,9 @@ body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-h
 .dsn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:var(--sun);font-size:14px;margin-right:8px;vertical-align:middle;padding:0 4px}
 .dsin{min-height:80px}
 .dsfillp{margin:0;font-weight:800;font-size:18px;line-height:2.3}
+.offban{display:grid;gap:6px;background:#fff3c4;border:3px solid #b45309;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:700}
+#saveChip{position:absolute;left:14px;bottom:14px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:4px 10px;font-weight:900;font-size:12px;z-index:6}#saveChip.err{background:#ffd6d6}#saveChip.warn{background:#fff3c4}#saveChip[hidden]{display:none}
+.jzAreas{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:6px}.jzA{display:flex;gap:6px;align-items:center;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:7px 8px;font-weight:800;font-size:13px;cursor:pointer;text-align:left}.jzA span{font-size:18px}.jzA.on{background:var(--ac,#ffd166);box-shadow:0 0 0 3px #1d4ed8}.jzAreas.shake{animation:jzsh .4s}@keyframes jzsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #jzHud{position:absolute;left:50%;top:86px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:14px;padding:6px 10px;font-weight:900;max-width:94vw;z-index:5}
 #jzHud[hidden],#jzQ[hidden]{display:none}
 #jzQ{position:absolute;left:50%;top:142px;transform:translateX(-50%);width:min(680px,94vw);background:#fff;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px;pointer-events:none;z-index:5;overflow:hidden}
@@ -630,7 +633,7 @@ const COMP_AUTO = { 'mat|Sistemas de ecuaciones': 'mat2', 'mat|Porcentajes y mez
 SEED.forEach(r => { r.bimestre = BIM_OF[r.area + '|' + r.tema] || 1; if (!r.competencia && COMP_AUTO[r.area + '|' + r.tema]) r.competencia = COMP_AUTO[r.area + '|' + r.tema]; });
 
 /* ---------- almacenamiento (local o Firebase) ---------- */
-const loadScript = src => new Promise((ok, err) => { const s = document.createElement('script'); const t = setTimeout(() => err(new Error('Tiempo agotado: ' + src)), 10000); s.src = src; s.onload = () => { clearTimeout(t); ok(); }; s.onerror = () => { clearTimeout(t); err(new Error('No cargó ' + src)); }; document.head.appendChild(s); });
+const loadScript = src => new Promise((ok, err) => { const s = document.createElement('script'); const t = setTimeout(() => err(new Error('Tiempo agotado: ' + src)), 25000); s.src = src; s.onload = () => { clearTimeout(t); ok(); }; s.onerror = () => { clearTimeout(t); err(new Error('No cargó ' + src)); }; document.head.appendChild(s); });
 const packItems = items => ({ json: JSON.stringify(items) });
 const unpackItems = d => { d = d || {}; if (typeof d.json === 'string') { try { return JSON.parse(d.json); } catch (e) { return []; } } return d.items || []; };
 const Store = {
@@ -641,7 +644,7 @@ const Store = {
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
-      firebase.initializeApp(CONFIG.firebase);
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(CONFIG.firebase);
       try { await firebase.auth().signInAnonymously(); }
       catch (ea) { console.error('Authentication anónima no disponible. Actívala en Firebase → Authentication → Sign-in method → Anonymous.', ea); throw ea; }
       this.db = firebase.firestore();
@@ -697,7 +700,7 @@ const Store = {
     this._set('ms_cache', { v: { retos: ver.retos, lecciones: ver.lecciones, juegos: ver.juegos }, retos, lecciones, juegos });
     return { retos, lecciones, juegos, config: this._cfgOf(cfg) };
   },
-  _cfgOf(c) { return { bimestreActual: c.bimestreActual || 1, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: Array.isArray(c.areasOff) ? c.areasOff : [], chat: Object.assign({ seccion: true, grado: true, colegio: false, presencia: true }, c.chat || {}) }; },
+  _cfgOf(c) { return { bimestreActual: c.bimestreActual || 1, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: Array.isArray(c.areasOff) ? c.areasOff : [], juegosOn: Array.isArray(c.juegosOn) ? c.juegosOn : [], chat: Object.assign({ seccion: true, grado: true, colegio: false, presencia: true }, c.chat || {}) }; },
   async _seedOnline(cfg) {
     const col = this.db.collection('contenido'), existing = {};
     if (cfg.seedv) { const all = await col.get(); all.forEach(d => { existing[d.id] = unpackItems(d.data()); }); }
@@ -788,30 +791,54 @@ const Store = {
     const cfg = Object.assign(def, this._get('ms_config', {})); cfg.chat = Object.assign({ seccion: true, grado: true, colegio: false, presencia: true }, cfg.chat || {}); return cfg;
   },
   async saveConfig(c) {
-    if (this.mode === 'online') return this.db.collection('config').doc('main').set({ bimestreActual: c.bimestreActual, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: c.areasOff || [], chat: c.chat || {} }, { merge: true });
+    if (this.mode === 'online') return this.db.collection('config').doc('main').set({ bimestreActual: c.bimestreActual, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: c.areasOff || [], juegosOn: c.juegosOn || [], chat: c.chat || {} }, { merge: true });
     this._set('ms_config', c);
   },
 
   /* ---------- estudiantes ---------- */
   async getStudent(id) {
-    if (this.mode === 'online') { const d = await this.db.collection('students').doc(id).get(); return d.exists ? d.data() : null; }
+    if (this.mode === 'online') {
+      const d = await this.db.collection('students').doc(id).get(); let st = d.exists ? d.data() : null;
+      const rt = await this._rtGet(id); if (rt && rt.u > ((st && st.updated) || 0)) { try { const p = JSON.parse(rt.j); st = st ? Object.assign(st, p, { pinHash: st.pinHash, bit: st.bit }) : p; if (!st.pinHash) delete st.pinHash; } catch (e) { console.warn(e); } }
+      return st;
+    }
     return this._get('ms_students', {})[id] || null;
+  },
+  async _rtGet(id) {
+    if (!this.rtdb) return null;
+    try { const sn = await Promise.race([this.rtdb.ref('royale/_sv/' + id).once('value'), new Promise(r => setTimeout(() => r(null), 6000))]); return sn && sn.val ? sn.val() : null; } catch (e) { console.warn(e); return null; }
   },
   async saveStudent(s) {
     s.updated = Date.now();
     ensureWeek(s); s.wxp = wxpOf(s); s.wk_k = s.wk.k;
-    if (this.mode === 'online') return this.db.collection('students').doc(s.id).set(fsClean(s));
+    if (this.mode === 'online') {
+      const data = fsClean(s);
+      const fsP = this.db.collection('students').doc(s.id).set(data);
+      // copia de respaldo del progreso en Realtime Database (por si Firestore rechaza el guardado)
+      const rc = Object.assign({}, data); delete rc.pinHash; delete rc.bit;
+      const rtP = this.rtdb ? this.rtdb.ref('royale/_sv/' + s.id).set({ u: s.updated, j: JSON.stringify(rc) }) : Promise.reject(new Error('sin rtdb'));
+      return Promise.allSettled([fsP, rtP]).then(([a, b]) => {
+        this.lastVia = a.status === 'fulfilled' ? 'fs' : b.status === 'fulfilled' ? 'rt' : 'x';
+        if (a.status === 'fulfilled') { this.fsErr = null; return 'fs'; }
+        this.fsErr = a.reason; console.warn('Firestore rechazó el guardado', a.reason);
+        if (b.status === 'fulfilled') { if (!this._fsRep && typeof saveErrReport === 'function' && S.me && S.me.id === s.id) { this._fsRep = 1; saveErrReport(s, a.reason); } return 'rt'; }
+        throw a.reason;
+      });
+    }
     const all = this._get('ms_students', {}); all[s.id] = s; this._set('ms_students', all);
   },
   async deleteStudent(id) {
-    if (this.mode === 'online') await this.db.collection('students').doc(id).delete();
+    if (this.mode === 'online') { await this.db.collection('students').doc(id).delete(); try { if (this.rtdb) await this.rtdb.ref('royale/_sv/' + id).remove(); } catch (e) {} }
     else { const all = this._get('ms_students', {}); delete all[id]; this._set('ms_students', all); }
     this._allc = null; this._rk = {};
   },
   async allStudents() {
     if (this.mode === 'online') {
       if (this._allc && Date.now() - this._allc.t < 120000) return this._allc.list;
-      const snap = await this.db.collection('students').get(); const list = snap.docs.map(d => d.data());
+      const snap = await this.db.collection('students').get(); let list = snap.docs.map(d => d.data());
+      try { const rt = this.rtdb ? (await Promise.race([this.rtdb.ref('royale/_sv').once('value'), new Promise(r => setTimeout(() => r(null), 8000))])) : null; const all = rt && rt.val ? rt.val() || {} : {}, by = new Map(list.map(x => [x.id, x]));
+        Object.keys(all).forEach(id => { const v = all[id]; if (!v || !v.j) return; const cur = by.get(id); if (cur && (cur.updated || 0) >= v.u) return; try { const p = JSON.parse(v.j); if (cur) Object.assign(cur, p, { pinHash: cur.pinHash, bit: cur.bit }); else { list.push(p); by.set(id, p); } } catch (e) {} });
+      } catch (e) { console.warn('respaldo RT', e); }
       this._allc = { t: Date.now(), list }; return list;
     }
     return Object.values(this._get('ms_students', {}));
@@ -2255,9 +2282,9 @@ let SAVE_ERR = 0;
 function persist(now) {
   if (!S.me || S.noSave) return;
   const save = () => { persistTimer = null; if (!S.me) return; const me = S.me; const p = Store.saveStudent(me); bkSave(me);
-    Promise.resolve(p).then(() => { if (SAVE_ERR) { SAVE_ERR = 0; toast('✅ Tu progreso se guardó correctamente.'); } }).catch(e => { console.warn('No se pudo guardar', e); if (!SAVE_ERR++) toast('⚠️ No se pudo guardar tu progreso en internet. Queda guardado en este equipo y se volverá a intentar.'); setTimeout(() => persist(true), 30000); }); };
+    saveChip('busy'); Promise.resolve(p).then(() => { saveChip('ok'); if (SAVE_ERR) { SAVE_ERR = 0; toast('✅ Tu progreso se guardó correctamente.'); } }).catch(e => { console.warn('No se pudo guardar', e); if (!SAVE_ERR++) { toast('⚠️ No se pudo guardar tu progreso en internet. Queda guardado en este equipo y se volverá a intentar.'); saveErrReport(me, e); } saveChip('err'); setTimeout(() => persist(true), 30000); }); };
   if (Store.mode !== 'online' || now) { clearTimeout(persistTimer); save(); return; }
-  if (!persistTimer) persistTimer = setTimeout(save, 120000);   // en línea: como máximo una escritura cada 2 min salvo eventos importantes
+  if (!persistTimer) persistTimer = setTimeout(save, 20000);   // en línea: como máximo una escritura cada 20 s salvo eventos importantes
 }
 window.addEventListener('pagehide', () => persist(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(true); });
@@ -2314,7 +2341,11 @@ $('#loginCard').addEventListener('submit', async e => {
       // estudiante nuevo (o antiguo sin PIN): crea su PIN repitiéndolo
       if ($('#pinConfRow').hidden) {
         $('#pinConfRow').hidden = false; const m = $('#pinMsg'); m.hidden = false;
-        m.textContent = st ? 'Aún no tienes PIN. Repítelo para crearlo.' : 'No encontramos ese nombre. Si es tu primera vez, repite tu PIN para crearlo. Si ya jugabas, revisa tus apellidos, nombres, grado y sección.';
+        if (st) m.textContent = 'Aún no tienes PIN. Repítelo para crearlo.';
+        else {
+          m.innerHTML = '<b style="color:#b91c1c">⚠️ No encontramos una cuenta con ese nombre, grado y sección.</b><br>Si ya jugabas antes, <b>NO repitas el PIN</b>: revisa cómo escribiste tus apellidos, nombres, grado y sección. Si repites el PIN se creará una <b>cuenta nueva desde el nivel 1</b>.<div id="pinSug"></div>';
+          loginSugerir(ape, nom, grado, sec);
+        }
         $('#inPin2').focus(); return;
       }
       if (pin2 !== pin) { toast('Los dos PIN no coinciden.'); return; }
@@ -2323,7 +2354,7 @@ $('#loginCard').addEventListener('submit', async e => {
       st.pinHash = h; await Store.saveStudent(st);
     }
     st.owned = st.owned || []; st.ok = st.ok || {}; st.temas = st.temas || {}; st.stats = st.stats || {}; st.badges = st.badges || []; st.res = st.res || {}; st.city = st.city || []; st.bosses = st.bosses || {}; st.lessons = st.lessons || {}; st.comp = st.comp || {}; st.evals = st.evals || {}; st.rec = st.rec || {};
-    try { const bk = JSON.parse(localStorage.getItem(bkKey(id)) || 'null'); if (bk && bk.id === id && (bk.updated || 0) > (st.updated || 0) && (!st.pinHash || bk.pinHash === st.pinHash)) { const keep = st.pinHash; st = Object.assign(st, bk); st.pinHash = keep; S.bkRecov = true; } } catch (e) {}
+    try { const bk = JSON.parse(localStorage.getItem(bkKey(id)) || 'null'); if (bk && bk.id === id && (bk.updated || 0) > (st.updated || 0) && (bk.updated || 0) < pnow() + 300000 && (!st.pinHash || bk.pinHash === st.pinHash)) { const keep = st.pinHash; st = Object.assign(st, bk); st.pinHash = keep; S.bkRecov = true; } } catch (e) {}
     if (st.bit) st.bit = st.bit.map(bitRow);
     ensureWeek(st); S.me = st; setPlayerAvatar(st.avatar); if (S.bkRecov) { S.bkRecov = false; setTimeout(() => { persist(true); toast('💾 Recuperamos tu progreso guardado en este equipo.'); }, 1500); } S.bim = allowedBim(st.bim); applyWorld(S.bim);
     pinReset();
@@ -2332,6 +2363,23 @@ $('#loginCard').addEventListener('submit', async e => {
   finally { btn.disabled = false; }
 });
 $('#btnDocente').addEventListener('click', openDocenteLogin);
+/* Busca cuentas parecidas cuando el nombre no coincide (evita que el estudiante cree, sin querer,
+   una cuenta nueva y crea que «perdió» su progreso). */
+async function loginSugerir(ape, nom, grado, sec) {
+  const box = $('#pinSug'); if (!box) return;
+  const a1 = norm(ape).split(' ')[0], n1 = norm(nom).split(' ')[0];
+  let list = [];
+  try {
+    if (Store.mode === 'online') { const sn = await Store.db.collection('students').where('grado', '==', grado).get(); list = sn.docs.map(d => d.data()); const sn2 = await Store.db.collection('students').where('apellidos', '>=', titleCase(a1)).where('apellidos', '<=', titleCase(a1) + '').get().catch(() => null); if (sn2) sn2.docs.forEach(d => { const x = d.data(); if (!list.some(y => y.id === x.id)) list.push(x); }); }
+    else list = Object.values(Store._get('ms_students', {}));
+  } catch (e) { console.warn(e); return; }
+  const sim = list.filter(x => { const xa = norm(x.apellidos || ''), xn = norm(x.nombres || ''); return (xa.split(' ')[0] === a1 && (xn.split(' ')[0] === n1 || x.seccion === sec)) || (xn.split(' ')[0] === n1 && xa.includes(a1.slice(0, 4))); }).slice(0, 4);
+  if (!sim.length || !$('#pinSug')) return;
+  box.innerHTML = '<div style="margin-top:6px">¿Eres tú? Toca tu nombre:</div>' + sim.map(x => `<button type="button" class="btn sm alt" style="margin:4px 4px 0 0" data-sug="${esc(x.id)}">${esc(x.apellidos)}, ${esc(x.nombres)} · ${x.grado}.° ${esc(x.seccion)} · nivel ${levelOf(x.xp || 0)}</button>`).join('');
+  box.onclick = e => { const b = e.target.closest('[data-sug]'); if (!b) return; const x = sim.find(y => y.id === b.dataset.sug); if (!x) return;
+    $('#inApe').value = x.apellidos; $('#inNom').value = x.nombres; $('#inGrado').value = String(x.grado); $('#inSec').value = x.seccion; pinReset(); toast('Escribe tu PIN y pulsa «Entrar al mundo».'); $('#inPin').focus(); };
+}
+
 
 function enterPlay() {
   S.mode = 'play'; S.snap = true;
@@ -2788,7 +2836,7 @@ function printReport() {
 async function tResetPin(id) {
   const st = (T.list || []).find(x => x.id === id); if (!st) return;
   if (!confirm('¿Reiniciar el PIN de ' + st.apellidos + ', ' + st.nombres + '?\n\nEl estudiante creará un PIN nuevo la próxima vez que entre.')) return;
-  try { delete st.pinHash; await Store.saveStudent(st); Store._allc = null; toast('PIN reiniciado.'); tProgreso(); }
+  try { const fr = (await Store.getStudent(id)) || st; delete fr.pinHash; await Store.saveStudent(fr); Store._allc = null; toast('PIN reiniciado.'); tProgreso(); }
   catch (e) { console.error(e); toast('No se pudo reiniciar el PIN.'); }
 }
 async function tResetProg(kind, id) {
@@ -2799,7 +2847,8 @@ async function tResetProg(kind, id) {
   if (list.length > 1 && kind !== 'sem' && prompt('Para confirmar escribe REINICIAR') !== 'REINICIAR') { toast('Cancelado.'); return; }
   let n = 0;
   try {
-    for (const st of list) {
+    for (const st0 of list) {
+      const st = (await Store.getStudent(st0.id).catch(() => null)) || st0;   // datos frescos: no pisar el progreso reciente con una copia vieja de la lista
       let f = st;
       if (kind === 'all') { f = newStudent(st.apellidos, st.nombres, st.grado, st.seccion, st.id); ['avatar', 'owned', 'pinHash', 'team', 'created'].forEach(k => { if (st[k] !== undefined) f[k] = st[k]; }); }
       else if (kind === 'xp') { f.xp = 0; }
@@ -2829,6 +2878,7 @@ function tDatos() {
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Mundos por bimestre</h3><p class="mute" style="margin:0">Elige el bimestre en curso. Los estudiantes pueden viajar al mundo de ese bimestre y de los anteriores.</p><div class="row" style="align-items:end"><div><label for="cfgBim">Bimestre actual</label><select id="cfgBim">${[1, 2, 3, 4].map(b => `<option value="${b}" ${S.config.bimestreActual === b ? 'selected' : ''}>${ROMAN[b]} bimestre</option>`).join('')}</select></div><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" id="cfgAll" ${S.config.abrirTodos ? 'checked' : ''} style="width:auto"> Abrir todos los mundos</label><button class="btn sm mint" data-m="tcfg" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Evaluación de entrada y de salida</h3><p class="mute" style="margin:0">Abre la evaluación que quieres que rindan los estudiantes. Usa las mismas preguntas en ambas, sin mostrar las respuestas, y una sola vez por área. Así puedes medir cuánto mejoraron.</p><div class="row" style="align-items:end"><div><label for="cfgEv">Evaluación abierta</label><select id="cfgEv">${[['', 'Cerrada'], ['entrada', 'Entrada (diagnóstico)'], ['salida', 'Salida (final)']].map(([v, n]) => `<option value="${v}" ${(S.config.evalFase || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="cfgEvN">Preguntas por área</label><select id="cfgEvN">${[5, 8, 10, 12, 15].map(n => `<option ${(S.config.evalN || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><button class="btn sm mint" data-m="tev" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Áreas abiertas para los estudiantes</h3><p class="mute" style="margin:0">Marca las áreas a las que SÍ pueden entrar. Las desmarcadas quedan con 🔒 en la plaza, el obby, la arena, los duelos, las batallas y la evaluación. Los estudiantes ven el cambio la próxima vez que entren o actualicen la página.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${AREAS.map(a => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="arOn" value="${a.id}" ${areaOpen(a.id) ? 'checked' : ''} style="width:auto"> ${a.emoji} ${esc(a.nombre)}</label>`).join('')}</div><div class="row"><button class="btn sm mint" data-m="tareas">Guardar</button><button class="btn sm alt" data-m="tareasAll" data-v="1">Abrir todas</button><button class="btn sm alt" data-m="tareasAll" data-v="0">Cerrar todas</button></div></div>
+    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">🎮 Zona de juegos</h3><p class="mute" style="margin:0">Los juegos están <b>bloqueados</b> hasta que los habilites aquí. Marca los que SÍ pueden jugar.${TP.role === 'admin' ? '' : ' <b>Solo el administrador puede cambiar esta opción.</b>'}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${JZ_LIST.map(g => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="jzOn" value="${g.k}" ${jzOn(g.k) ? 'checked' : ''} ${TP.role === 'admin' ? '' : 'disabled'} style="width:auto"> ${g.e} ${g.n}</label>`).join('')}</div>${TP.role === 'admin' ? '<div class="row"><button class="btn sm mint" data-m="tjuegos">Guardar</button><button class="btn sm alt" data-m="tjuegosAll" data-v="1">Habilitar todos</button><button class="btn sm alt" data-m="tjuegosAll" data-v="0">Bloquear todos</button></div>' : ''}</div>
     <div class="grid2" style="margin-top:12px">
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Respaldo de retos</h3><p class="mute" style="margin:0">Descarga todos los retos en un archivo o carga los de otro docente o equipo.</p><button class="btn sm" data-m="texp">Descargar retos (JSON)</button><input type="file" id="tImp" accept=".json,application/json" aria-label="Cargar retos desde un archivo JSON"></div>
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Para activar el modo en línea</h3><p class="mute" style="margin:0">Crea un proyecto de Firebase con Firestore y pega su configuración en la constante CONFIG.firebase, al inicio del código de este archivo. La clave docente también se cambia ahí (CONFIG.claveDocente).</p></div>
@@ -2998,7 +3048,7 @@ $('#modalCard').addEventListener('click', e => {
       break;
     case 'mundo': chooseWorld(+d.b); break;
     case 'arena': startArena(d.f || $('#arenaSel').value); break;
-    case 'tcfg': S.config = { bimestreActual: +$('#cfgBim').value, abrirTodos: $('#cfgAll').checked, evalFase: S.config.evalFase || '', evalN: S.config.evalN || 10, areasOff: S.config.areasOff || [], chat: S.config.chat }; Store.saveConfig(S.config).then(() => toast('Configuración guardada.')).catch(() => toast('No se pudo guardar.')); break;
+    case 'tcfg': S.config = { bimestreActual: +$('#cfgBim').value, abrirTodos: $('#cfgAll').checked, evalFase: S.config.evalFase || '', evalN: S.config.evalN || 10, areasOff: S.config.areasOff || [], juegosOn: S.config.juegosOn || [], chat: S.config.chat }; Store.saveConfig(S.config).then(() => toast('Configuración guardada.')).catch(() => toast('No se pudo guardar.')); break;
     case 'boss': startBoss(d.a, d.t); break;
     case 'leido': { const k = tkey(d.a, d.t); if (!S.me.lessons[k]) { S.me.lessons[k] = 1; S.me.xp += 5; persist(); updateHUD(); S.dirty = true; } startPractica(d.a, d.t); break; }
     case 'goto': { const sp = areaSpaces[+d.i]; if (sp) { closeModal(); player.position.set(sp.front.x, 0, sp.front.z); S.snap = true; } break; }
@@ -3034,6 +3084,8 @@ $('#modalCard').addEventListener('click', e => {
     case 'timpGo': impGo(); break;
     case 'timpBack': T.imp = null; tRetos(); break;
     case 'tareasAll': $$('.arOn').forEach(c => { c.checked = d.v === '1'; }); break;
+    case 'tjuegosAll': $$('.jzOn').forEach(c => { c.checked = d.v === '1'; }); break;
+    case 'tjuegos': if (TP.role !== 'admin') { toast('Solo el administrador puede habilitar los juegos.'); break; } S.config.juegosOn = $$('.jzOn').filter(c => c.checked).map(c => c.value); Store.saveConfig(S.config).then(() => toast(S.config.juegosOn.length ? 'Juegos habilitados: ' + S.config.juegosOn.length + ' de ' + JZ_LIST.length + '.' : 'Todos los juegos quedan bloqueados.')).catch(() => toast('No se pudo guardar.')); break;
     case 'tareas': S.config.areasOff = $$('.arOn').filter(c => !c.checked).map(c => c.value); Store.saveConfig(S.config).then(() => toast(S.config.areasOff.length ? 'Guardado: ' + S.config.areasOff.length + ' área(s) cerrada(s).' : 'Guardado: todas las áreas abiertas.')).catch(() => toast('No se pudo guardar.')); break;
     case 'tconMute': sancOpen('mute', d.id, d.n); break;
     case 'tconKick': sancOpen('kick', d.id, d.n); break;
@@ -5093,7 +5145,7 @@ function liveStop() {
 }
 
 /* ---------- panel docente: seguridad y chat ---------- */
-const TIPO_ALERTA = { ayuda: '🙋 Pide ayuda', insulto: 'Palabras no permitidas', contacto: 'Datos de contacto', amenaza: 'Amenaza', riesgo: '⚠️ Posible riesgo emocional' };
+const TIPO_ALERTA = { guardado: '💾 No se pudo guardar su progreso', ayuda: '🙋 Pide ayuda', insulto: 'Palabras no permitidas', contacto: 'Datos de contacto', amenaza: 'Amenaza', riesgo: '⚠️ Posible riesgo emocional' };
 async function tConectados() {
   const box = $('#tBody'); if (!box) return;
   const f = S.config.chat || {};
@@ -5272,7 +5324,29 @@ async function permCheck() {
   box.innerHTML = `<div class="panel" style="padding:12px;display:grid;gap:8px;${all ? 'background:#e3f8ee' : 'background:#fff7e6'}"><b>🔑 Permisos de Realtime Database (tu cuenta)</b>
     <div>${ok(isAdm)} <b>adminsRt</b> — permite dar permisos a los docentes · ${ok(isStaff)} <b>staff</b> — permite sacar del juego, leer alertas y reportes</div>
     ${all ? '<div class="mute">Todo en orden.</div>' : `<ol style="margin:0;padding-left:20px;font-weight:700;display:grid;gap:3px"><li>Abre la consola de Firebase → <b>Realtime Database</b> → pestaña <b>Datos</b>.</li>${isAdm ? '' : `<li>En la raíz pulsa <b>+</b>: nombre <code>adminsRt</code>; dentro, agrega la clave <code style="user-select:all">${esc(uid)}</code> con el valor <code>true</code>.</li>`}${isStaff ? '' : `<li>En la raíz pulsa <b>+</b>: nombre <code>staff</code>; dentro, agrega la clave <code style="user-select:all">${esc(uid)}</code> con el valor <code>true</code>.</li>`}<li>Vuelve aquí y pulsa <b>Revisar de nuevo</b>.</li></ol>`}
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm alt" data-m="permRe">↻ Revisar de nuevo</button>${isAdm ? '<button class="btn sm mint" data-m="permSync">Dar permiso a todos los docentes activos</button>' : ''}<button class="btn sm alt" data-m="monCopy" data-v="${esc(uid)}">Copiar mi UID</button></div><div id="permMsg" class="mute"></div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm alt" data-m="permRe">↻ Revisar de nuevo</button>${isAdm ? '<button class="btn sm mint" data-m="permSync">Dar permiso a todos los docentes activos</button>' : ''}<button class="btn sm alt" data-m="monCopy" data-v="${esc(uid)}">Copiar mi UID</button><button class="btn sm" data-m="saveTest">🧪 Probar guardado de estudiantes</button></div><div id="permMsg" class="mute"></div></div>`;
+}
+/* Prueba real: guarda un estudiante de prueba con progreso, bitácora, mascotas y sesiones,
+   lo vuelve a leer y lo borra. Muestra el error exacto si Firestore lo rechaza. */
+async function saveTest() {
+  const msg = $('#permMsg'); const say = (t, ok) => { if (msg) { msg.innerHTML = t; msg.style.color = ok ? '#047857' : '#b91c1c'; } };
+  if (Store.mode !== 'online') return say('⚠️ El juego está en <b>modo local</b>: no hay conexión con Firebase en esta computadora.');
+  say('Probando…', true);
+  const id = 'zz_prueba_' + Date.now().toString(36);
+  const t = { id, apellidos: 'PRUEBA', nombres: 'Guardado', grado: 4, seccion: 'Z', pinHash: 'x', xp: 123, nivel: 3, coins: 50, updated: Date.now(),
+    bit: [{ t: Date.now(), e: 'login', d: 'prueba', s: 'plaza' }], pets: [{ id: 'p1', tipo: 'perro', nombre: 'Max', ham: 80 }],
+    ses: { sistema: { teo: 1, ret: { a: 1 }, ans: { a: [1, 2] }, sal: { c: 8, t: 10, nota: 16 } } }, prog: { mat: { ok: 5 } } };
+  try {
+    const via = await Store.saveStudent(t);
+    const back = await Store.getStudent(id);
+    if (!back || back.xp !== 123) throw new Error('se guardó pero no se pudo leer de nuevo');
+    try { await Store.deleteStudent(id); } catch (e) {}
+    if (via === 'rt') { const c = String((Store.fsErr && (Store.fsErr.code || '') + ' ' + (Store.fsErr.message || '')) || ''); say('⚠️ <b>Firestore rechaza el guardado</b> (<code>' + esc(c.slice(0, 160)) + '</code>), pero la <b>copia de respaldo funciona</b>: los estudiantes ya no pierden su progreso. Para que la bitácora también se guarde, revisa las reglas de Firestore de la colección <code>students</code>.', true); }
+    else say('✅ Guardado correcto: Firestore acepta y devuelve el progreso de los estudiantes (y también la copia de respaldo).', true);
+  } catch (e) {
+    const c = String((e && (e.code || '')) + ' ' + (e && e.message || e));
+    say('❌ Firestore rechazó el guardado: <code>' + esc(c.slice(0, 200)) + '</code>' + (/permission/i.test(c) ? '<br>Las <b>reglas de Firestore</b> no permiten escribir en <code>students</code>. Copia tus reglas (Firestore Database → Reglas) y envíalas para revisarlas.' : ''));
+  }
 }
 async function permSync() {
   const msg = $('#permMsg'); if (msg) msg.textContent = 'Sincronizando…';
@@ -5282,7 +5356,7 @@ async function permSync() {
     if (msg) msg.textContent = '✅ Listo: ' + okN + ' docente(s) sincronizados' + (bad ? ' · ' + bad + ' con error' : '') + '.'; permCheck();
   } catch (e) { if (msg) msg.textContent = 'No se pudo: ' + (e.code || e.message); }
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'permRe') permCheck(); else if (b.dataset.m === 'permSync') permSync(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'permRe') permCheck(); else if (b.dataset.m === 'permSync') permSync(); else if (b.dataset.m === 'saveTest') saveTest(); });
 
 /* =====================================================================
    SANCIONES: sacar del juego y silenciar (sin ventanas del navegador)
@@ -5965,6 +6039,7 @@ async function dueloJoin(id) {
     if (r.error) { toast(r.error === 'No existe.' ? 'No existe un duelo con ese código.' : r.error); return; }
   } catch (e) { console.error(e); toast('No se pudo entrar al duelo.'); return; }
   let dd = null; try { dd = await Store.dGet('battles', id); } catch (e) { console.warn(e); }
+  if (dd && dd.ctf && !jzOn('ctf')) { toast('🔒 Captura la bandera está bloqueada por ahora.'); return; }
   if (dd && dd.ctf) ctfStart(id); else if (dd && dd.royale) royaleStart(id); else if (dd && dd.carrera) carreraStart(id); else btStart(id);
 }
 async function tBatallasInfo(box) {
@@ -6900,7 +6975,7 @@ function bitEventos(st, desde) {
   }));
   /* alertas del filtro que no quedaron en su bitácora (por ejemplo, versiones antiguas del juego) */
   const yaBlk = out.filter(x => x.e === 'blk' || x.e === 'riesgo').map(x => x.t);
-  Object.values(D.alerts || {}).forEach(a => { if (a && a.i === st.id && a.t >= desde && a.tipo !== 'ayuda' && !yaBlk.some(t => Math.abs(t - a.t) < 5000)) out.push({ t: a.t, e: a.tipo === 'riesgo' ? 'riesgo' : 'alerta', d: (a.tipo === 'riesgo' ? '' : (BIT_TIPO[a.tipo] || a.tipo) + ': ') + '«' + a.x + '»' }); });
+  Object.values(D.alerts || {}).forEach(a => { if (a && a.i === st.id && a.t >= desde && a.tipo !== 'ayuda' && a.tipo !== 'guardado' && !yaBlk.some(t => Math.abs(t - a.t) < 5000)) out.push({ t: a.t, e: a.tipo === 'riesgo' ? 'riesgo' : 'alerta', d: (a.tipo === 'riesgo' ? '' : (BIT_TIPO[a.tipo] || a.tipo) + ': ') + '«' + a.x + '»' }); });
   return out.sort((a, b) => a.t - b.t);
 }
 function bitResumen(st, ev) {
@@ -7398,14 +7473,38 @@ $('#modalCard').addEventListener('click', e => {
 const JZW = new Set(['lava', 'mision', 'ctf']);
 let JZ = null;
 const JZ_COL = ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'];
-function jzQs(sel, n) {
-  if (sel && sel !== 'all') return mgQs(sel, n);
-  const all = []; AREAS_ON().forEach(a => { try { mgQs(a.id, 4).forEach(q => all.push(q)); } catch (e) {} });
-  return shuffle(all).slice(0, n);
+/* Preguntas para los juegos: retos del grado del estudiante (primero de su bimestre y los
+   anteriores; si no alcanzan, también de los demás bimestres). Las de respuesta numérica
+   se convierten en opción múltiple para que también sirvan en los juegos. */
+function jzToMcq(r) {
+  if (r.tipo === 'mcq' || r.tipo === 'vf') return r;
+  if (r.tipo !== 'num') return null; const c = Number(r.correcta); if (!isFinite(c)) return null;
+  const st = Number.isInteger(c) ? Math.max(1, Math.round(Math.abs(c) * 0.1)) : 0.5, cand = [c + st, c - st, c + 2 * st, c - 2 * st, c * 2, c + 10, c - 1, c + 1].map(v => Math.round(v * 100) / 100);
+  const ds = []; cand.forEach(v => { if (v !== c && !ds.includes(v) && ds.length < 3) ds.push(v); });
+  const ops = shuffle([c, ...ds]); return Object.assign({}, r, { tipo: 'mcq', opciones: ops.map(String), correcta: ops.indexOf(c) });
 }
+function jzPool(areaIds, allBim) {
+  const g = S.me.grado, ids = new Set(areaIds);
+  return S.retos.filter(r => ids.has(r.area) && (r.grados || []).includes(g) && (allBim || (r.bimestre || 1) <= S.bim))
+    .map(r => jzToMcq({ id: r.id, area: r.area, tema: r.tema, tipo: r.tipo, enunciado: r.enunciado, opciones: r.opciones || null, correcta: r.correcta, explicacion: r.explicacion || '', dificultad: r.dificultad || 1 })).filter(Boolean);
+}
+function jzQs(sel, n) {
+  const areas = sel && sel !== 'all' ? [sel] : AREAS_ON().map(a => a.id);
+  let pool = jzPool(areas, false); if (pool.length < n) { const ids = new Set(pool.map(q => q.id)); pool = pool.concat(jzPool(areas, true).filter(q => !ids.has(q.id))); }
+  if (sel === 'all' || !sel) {   // mezcla equilibrada entre áreas
+    const by = {}; shuffle(pool).forEach(q => { (by[q.area] = by[q.area] || []).push(q); }); const out = []; let k = 0;
+    while (out.length < n && Object.values(by).some(l => l.length)) { const l = Object.values(by)[k++ % Object.keys(by).length]; if (l.length) out.push(l.shift()); }
+    return out;
+  }
+  return shuffle(pool).slice(0, n);
+}
+const jzFalta = sel => toast(sel && sel !== 'all' ? 'Aún no hay suficientes retos de ' + jzAreaName(sel) + ' para ' + S.me.grado + '.° grado. Elige «🌈 Todas las áreas».' : 'Aún no hay suficientes retos para ' + S.me.grado + '.° grado.');
 const jzAreaFor = sel => sel && sel !== 'all' ? sel : ((AREAS_ON()[0] || {}).id || 'mat');
 const jzAreaName = sel => sel && sel !== 'all' ? (areaById(sel) || {}).nombre || sel : 'todas las áreas';
-const jzAreaSel = (id, val) => `<select id="${id}"><option value="all">🌈 Todas las áreas</option>${AREAS_ON().map(a => `<option value="${a.id}" ${val === a.id ? 'selected' : ''}>${a.emoji} ${esc(a.nombre)}</option>`).join('')}</select>`;
+const JZ_LIST = [{ k: 'lava', e: '🌋', n: 'El piso es lava' }, { k: 'torre', e: '🏢', n: 'Torre del Saber' }, { k: 'mision', e: '🪂', n: 'Misión Isla' }, { k: 'ctf', e: '🚩', n: 'Captura la bandera' }];
+const jzOn = k => ((S.config || {}).juegosOn || []).includes(k);
+/* selector de área: cada área es un botón independiente (y la mezcla, al final) */
+const jzAreaSel = (id, val) => `<input type="hidden" id="${id}" value="${val || ''}"><div class="jzAreas">${AREAS_ON().map(a => `<button type="button" class="jzA ${val === a.id ? 'on' : ''}" data-m="jzArea" data-v="${a.id}" style="--ac:${a.color || '#ffd166'}"><span>${a.emoji}</span>${esc(a.nombre)}</button>`).join('')}<button type="button" class="jzA ${val === 'all' ? 'on' : ''}" data-m="jzArea" data-v="all"><span>🌈</span>Mezcla de todas</button></div>`;
 function jzRec() { const me = S.me; me.jz = me.jz || {}; return me.jz; }
 /* recompensa con tope diario por juego (5 partidas con premio completo) */
 function jzReward(kind, stars) {
@@ -7466,8 +7565,8 @@ function jzWalk(dt, sp, obs, cx, bound) {
 /* =========================== 🌋 EL PISO ES LAVA =========================== */
 const LV_CX = 2400, LV_ROUNDS = 10, LV_HP = 3, LV_SECS = 14;
 function startLava(sel) {
-  if (!player || !S.me) return; const qs = jzQs(sel, LV_ROUNDS + 4).filter(q => q.tipo === 'mcq' || q.tipo === 'vf');
-  if (qs.length < 5) { toast('Todavía no hay suficientes retos para tu grado y bimestre.'); return; }
+  if (!player || !S.me) return; const qs = jzQs(sel, LV_ROUNDS + 4);
+  if (qs.length < 3) { jzFalta(sel); return; }
   jzEnter('lava', '#ffd7b5', ['jzjump']);
   const root = new THREE.Group(); root.position.set(LV_CX, 0, 0); scene.add(root);
   const lava = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshBasicMaterial({ color: '#ff5a1f' })); lava.rotation.x = -Math.PI / 2; root.add(lava);
@@ -7585,7 +7684,7 @@ function torreBuild(areaId) {
   O.par = Math.round(O.len / 5 + FL * 14); return O;
 }
 function startTorre(sel) {
-  const qs = jzQs(sel, 12).filter(q => q.tipo === 'mcq' || q.tipo === 'vf'); if (qs.length < 6) { toast('Todavía no hay suficientes retos para tu grado y bimestre.'); return; }
+  const qs = jzQs(sel, 12); if (qs.length < 3) { jzFalta(sel); return; }
   S.jzTorreSel = sel; startObby(jzAreaFor(sel), { qs, build: torreBuild, kind: 'torre' });
   if (typeof bitLog === 'function') bitLog('jzIn', '🏢 Torre del Saber · ' + jzAreaName(sel));
 }
@@ -7606,7 +7705,7 @@ function miDrone(root) {
   root.add(g); return { g, body, eye, pr };
 }
 function startMision(sel) {
-  if (!player || !S.me) return; const qs = jzQs(sel, 16).filter(q => q.tipo === 'mcq' || q.tipo === 'vf'); if (qs.length < 6) { toast('Todavía no hay suficientes retos para tu grado y bimestre.'); return; }
+  if (!player || !S.me) return; const qs = jzQs(sel, 16); if (qs.length < 3) { jzFalta(sel); return; }
   jzEnter('mision', '#bde4ff', ['jzshoot']);
   const R = rng(Date.now() & 0xffff), root = new THREE.Group(); root.position.set(MI_CX, 0, 0); scene.add(root);
   const isl = new THREE.Mesh(new THREE.CylinderGeometry(MI_R + 1.5, MI_R + 3, 1.4, 56), lam('#7ccf6a')); isl.position.y = -0.7; root.add(isl);
@@ -7720,7 +7819,7 @@ const CT_T = { R: { n: 'Rojo', c: '#ef4444', e: '🔴', bx: -26 }, A: { n: 'Azul
 const ctOther = tm => tm === 'R' ? 'A' : 'R';
 async function ctfCrear(sel) {
   const me = S.me; sel = sel || ($('#jzSel') || {}).value || 'all';
-  const qs = jzQs(sel, 24).filter(q => q.tipo === 'mcq' || q.tipo === 'vf'); if (qs.length < 6) { toast('No hay suficientes retos para tu grado y bimestre.'); return; }
+  const qs = jzQs(sel, 24); if (qs.length < 4) { jzFalta(sel); return; }
   let id, tries = 0;
   try { do { id = genCode(); tries++; } while (tries < 6 && await Store.dGet('battles', id));
     await Store.dSet('battles', id, { id, area: sel, estado: 'esperando', creado: Date.now(), host: me.id, grado: me.grado, seccion: me.seccion, royale: true, ctf: true, max: 20, pregs: qs, t0: 0, A: { id: me.id, n: shortName(me), g: me.grado, s: me.seccion }, B: null, players: { [me.id]: { n: shortName(me), g: me.grado, s: me.seccion } } });
@@ -7859,10 +7958,12 @@ jzExit = function () {
 
 /* =========================== menú de juegos =========================== */
 function openJuegos() {
-  const me = S.me; if (!me) return; const r = jzRec(), sel = (S.jzLast && S.jzLast.sel) || 'all';
-  const card = (e, t, d, rec, btn) => `<div class="jzcard"><div class="jzce">${e}</div><div style="min-width:0"><h3>${t}</h3><div class="mute">${d}</div>${rec ? `<div class="tag" style="margin-top:4px">${rec}</div>` : ''}</div><div>${btn}</div></div>`;
-  openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say">Juegos al estilo Roblox, Free Fire y Fortnite, pero ¡aquí se gana sabiendo! Elige de qué área serán las preguntas:</div>
-    <div><label for="jzSel">Preguntas de</label>${jzAreaSel('jzSel', sel)}</div>
+  const me = S.me; if (!me) return;
+  if (!JZ_LIST.some(g => jzOn(g.k))) { openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say" style="text-align:center;font-size:18px">🔒 Los juegos están bloqueados por ahora.<br><span class="mute">Tu docente los habilitará pronto. Mientras tanto, ¡sigue con los retos de las áreas!</span></div><div class="row"><button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffe8b0' }); return; }
+  const r = jzRec(), sel = (S.jzLast && S.jzLast.sel) || '';
+  const card = (e, t, d, rec, btn) => `<div class="jzcard"><div class="jzce">${e}</div><div style="min-width:0"><h3>${t}</h3><div class="mute">${d}</div>${rec ? `<div class="tag" style="margin-top:4px">${rec}</div>` : ''}</div><div>${(m => m && !jzOn(m[1]) ? '<span class="tag" style="background:#e5e7eb">🔒 Bloqueado</span>' : btn)(/data-k="(\w+)"/.exec(btn))}</div></div>`;
+  openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say">Juegos al estilo Roblox, Free Fire y Fortnite, pero ¡aquí se gana sabiendo! Primero <b>elige el área</b> de las preguntas y luego el juego:</div>
+    <div><b>1. Área de las preguntas</b>${jzAreaSel('jzSel', sel)}<div id="jzSelTxt" class="mute" style="margin-top:4px">${sel ? 'Elegiste: <b>' + esc(jzAreaName(sel)) + '</b>' : 'Toca un área.'}</div></div><b>2. Elige el juego</b>
     ${card('🌋', 'El piso es lava', 'La lava sube: salta a la isla con la respuesta correcta antes de que se acabe el tiempo. 10 rondas, 3 ❤. Salta con ESPACIO o ⤒.', r.lava ? '🏅 Récord: ' + r.lava.best + ' aciertos' : '', '<button class="btn coral" data-m="jzGo" data-k="lava">¡Jugar!</button>')}
     ${card('🏢', 'Torre del Saber', 'Sube 8 pisos saltando de bloque en bloque. Cada piso tiene una puerta que solo se abre respondiendo bien.', r.torre && r.torre.best != null ? '🏅 Mejor tiempo: ' + obFmt(r.torre.best) : '', '<button class="btn" data-m="jzGo" data-k="torre">¡Subir!</button>')}
     ${card('🪂', 'Misión Isla', 'Salta en paracaídas, abre cofres ❓ para conseguir pintura mágica 🎨 y repara a los drones del desorden antes de que la tormenta cierre la isla. Pinta con F, ESPACIO o 🎨.', r.mision ? '🏅 Récord: ' + r.mision.best + ' puntos' : '', '<button class="btn mint" data-m="jzGo" data-k="mision">¡Saltar!</button>')}
@@ -7871,7 +7972,9 @@ function openJuegos() {
     <div class="row"><button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffe8b0' });
 }
 function jzGo(k, sel) {
-  sel = sel || ($('#jzSel') || {}).value || 'all'; S.jzLast = { k, sel };
+  if (!jzOn(k)) { toast('🔒 Este juego está bloqueado. Tu docente lo habilitará.'); return; }
+  sel = sel || ($('#jzSel') || {}).value || ''; if (!sel) { toast('👆 Primero elige el área de las preguntas.'); const b = document.querySelector('.jzAreas'); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return; }
+  S.jzLast = { k, sel };
   if (sel !== 'all' && !areaOpen(sel)) { toast('🔒 Esa área está cerrada por ahora.'); return; }
   if (k === 'lava') startLava(sel); else if (k === 'torre') startTorre(sel); else if (k === 'mision') startMision(sel); else if (k === 'ctf') ctfCrear(sel);
 }
@@ -7880,6 +7983,7 @@ document.addEventListener('click', e => {
   switch (d.m) {
     case 'jzOpt': jzAnswer(d.v); break;
     case 'jzGo': jzGo(d.k); break;
+    case 'jzArea': { const i = $('#jzSel'); if (i) i.value = d.v; $$('.jzA').forEach(x => x.classList.toggle('on', x.dataset.v === d.v)); const t = $('#jzSelTxt'); if (t) t.innerHTML = 'Elegiste: <b>' + esc(jzAreaName(d.v)) + '</b>'; break; }
     case 'jzHub': openJuegos(); break;
     case 'jzSalas': openDuelo(); break;
     case 'jzAgain': if (S.jzLast) jzGo(S.jzLast.k, S.jzLast.sel); break;
@@ -7906,13 +8010,51 @@ logout = (fn => function () { if (JZ) jzExit(); return fn.apply(this, arguments)
 Object.assign(BIT_EV, { jzIn: ['🎮', 'Entró a un juego'], jz: ['🎮', 'Terminó un juego'] });
 
 /* =====================================================================
+   GUARDADO SEGURO
+   · Si Firebase no carga, el juego ya no entra en silencio al modo local
+     (ahí el progreso quedaba solo en esa computadora y parecía «reiniciarse»).
+   · Indicador ☁️ en pantalla, guardado al salir esperando la respuesta y
+     aviso al docente (Monitor de chat) si un guardado falla.
+   ===================================================================== */
+function offlineBanner(on) {
+  let b = $('#offBanner'); const form = $('#btnEnter') && $('#btnEnter').closest('form');
+  if (!on) { if (b) b.remove(); if ($('#btnEnter')) $('#btnEnter').disabled = false; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'offBanner'; b.className = 'offban'; (form || document.body).prepend(b); }
+  b.innerHTML = `<b>⚠️ Sin conexión con el servidor del colegio</b><span>Si entras así, tu progreso se guardará solo en esta computadora y no aparecerá en otras.</span><div class="row" style="margin:0"><button type="button" class="btn sm mint" id="offRetry">🔄 Reintentar conexión</button><button type="button" class="btn sm alt" id="offLocal">Jugar solo en esta computadora</button></div>`;
+  $('#btnEnter').disabled = true;
+  $('#offRetry').onclick = async () => { const bt = $('#offRetry'); bt.disabled = true; bt.textContent = 'Conectando…'; await Store.init(); if (Store.mode === 'online') { offlineBanner(false); toast('✅ ¡Conectado! Ya puedes entrar.'); } else { bt.disabled = false; bt.textContent = '🔄 Reintentar conexión'; toast('Todavía sin conexión. Revisa el internet.'); } };
+  $('#offLocal').onclick = () => { offlineBanner(false); S.offOk = true; toast('Modo local: tu progreso solo se guarda en esta computadora.'); };
+}
+function saveChip(st) {
+  let c = $('#saveChip'); if (!c) { c = document.createElement('div'); c.id = 'saveChip'; $('#hud').appendChild(c); }
+  if (!S.me) { c.hidden = true; return; } c.hidden = false;
+  if (Store.mode !== 'online') { c.textContent = '💻 Solo en esta computadora'; c.className = 'warn'; return; }
+  c.className = st === 'err' ? 'err' : ''; c.textContent = st === 'busy' ? '⏳ Guardando…' : st === 'err' ? '⚠️ Sin guardar · reintentando' : (Store.lastVia === 'rt' ? '☁️ Guardado (copia de respaldo) ' : '☁️ Guardado ') + hhmm(Date.now());
+}
+function saveErrReport(me, e) {
+  try { if (Live.on && me) Live.push('alerts', { t: pnow(), n: shortName(me), g: me.grado, s: me.seccion, i: me.id, tipo: 'guardado', x: String((e && (e.code || e.message)) || e).slice(0, 140) }).catch(() => {}); } catch (x) {}
+}
+/* al pulsar «Salir»: esperar a que el progreso se guarde */
+logout = (fn => function () {
+  const me = S.me, args = arguments, self = this;
+  if (!me || S.noSave || Store.mode !== 'online' || S.loggingOut) { saveChip(); return fn.apply(self, args); }
+  S.loggingOut = true; clearTimeout(persistTimer); persistTimer = null; toast('💾 Guardando tu progreso…');
+  const p = Promise.resolve(Store.saveStudent(me)); bkSave(me);
+  Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('tiempo')), 9000))])
+    .then(() => { S.loggingOut = false; fn.apply(self, args); toast('✅ Progreso guardado. ¡Hasta pronto!'); saveChip(); })
+    .catch(e => { console.warn(e); S.loggingOut = false; saveErrReport(me, e); fn.apply(self, args); toast('⚠️ No se pudo confirmar el guardado: queda una copia en esta computadora.'); saveChip(); });
+})(logout);
+enterPlay = (fn => function () { const r = fn.apply(this, arguments); saveChip(Store.mode === 'online' ? 'ok' : 'local'); return r; })(enterPlay);
+
+/* =====================================================================
    INICIO
    ===================================================================== */
 (async function init() {
   resize(); buildWorld(); buildPlazaProps(); buildCityScene(); applyWorld(1); gfxInit(); tick();
   $('#colegioName').textContent = CONFIG.colegio;
   await Store.init();
-  if (CONFIG.firebase && Store.mode === 'local') toast('No se pudo conectar con Firebase: el juego funciona en modo local en esta computadora.');
+  if (CONFIG.firebase && Store.mode === 'local') { for (let k = 0; k < 2 && Store.mode === 'local'; k++) { await new Promise(r => setTimeout(r, 2500)); await Store.init(); } }
+  if (CONFIG.firebase && Store.mode === 'local') offlineBanner(true);
   try { const c = await Store.loadContent(); S.retos = c.retos; S.lecciones = c.lecciones; S.config = c.config; S.juegos = c.juegos; }
   catch (e) { console.warn(e); S.retos = SEED.slice(); toast('Sin conexión con la base de datos: se muestran retos de ejemplo.'); }
 })();
