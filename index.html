@@ -231,6 +231,7 @@ body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-h
 .offban{display:grid;gap:6px;background:#fff3c4;border:3px solid #b45309;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:700}
 #saveChip{position:absolute;left:14px;bottom:14px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:4px 10px;font-weight:900;font-size:12px;z-index:6}#saveChip.err{background:#ffd6d6}#saveChip.warn{background:#fff3c4}#saveChip[hidden]{display:none}
 .jzAreas{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:6px}.jzA{display:flex;gap:6px;align-items:center;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:7px 8px;font-weight:800;font-size:13px;cursor:pointer;text-align:left}.jzA span{font-size:18px}.jzA.on{background:var(--ac,#ffd166);box-shadow:0 0 0 3px #1d4ed8}.jzAreas.shake{animation:jzsh .4s}@keyframes jzsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#askBox{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:9999;padding:16px}#askBox .askc{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:16px;max-width:440px;width:100%;display:grid;gap:12px;box-shadow:0 8px 0 var(--ink)}#askBox .askm{font-weight:800;font-size:15px;line-height:1.4}#askBox input{width:100%}
 #jzHud{position:absolute;left:50%;top:86px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:14px;padding:6px 10px;font-weight:900;max-width:94vw;z-index:5}
 #jzHud[hidden],#jzQ[hidden]{display:none}
 #jzQ{position:absolute;left:50%;top:142px;transform:translateX(-50%);width:min(680px,94vw);background:#fff;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px;pointer-events:none;z-index:5;overflow:hidden}
@@ -2108,7 +2109,7 @@ function obbyFinish() {
   exitObby(); closeModal();
   miniResult(g, '🏁', 'Obby del saber', stars, [`Tiempo: <b>${obFmt(time)}</b> (referencia ${obFmt(par)}) · ${falls} caída(s) · ${ok}/4 puertas abiertas a la primera.`, nuevo ? '🏅 ¡Nuevo récord personal!' : 'Tu mejor tiempo en esta área: <b>' + obFmt(best) + '</b>.']);
 }
-$('#obExit').addEventListener('click', () => { if (!OB) return; if (OB.race && !OB.done && !confirm('¿Abandonar la carrera? Tu rival ganará.')) return; exitObby(); });
+$('#obExit').addEventListener('click', async () => { if (!OB) return; if (OB.race && !OB.done && !(await askOk('¿Abandonar la carrera? Tu rival ganará.'))) return; if (!OB) return; exitObby(); });
 $('#obCp').addEventListener('click', () => { if (OB && !OB.done) { OB.pen += 3; obRespawn(false); } });
 $('#btnJump').addEventListener('pointerdown', e => { e.preventDefault(); if (OB) OB.jumpReq = true; });
 
@@ -2796,7 +2797,7 @@ async function tdAction(m, id) {
     if (m === 'tdAct') { await Store.saveTeacher(id, { activo: t.activo === false }); toast(t.activo === false ? 'Docente activado.' : 'Docente desactivado.'); }
     if (m === 'tdMail') { await Store.teacherResetMail(t.email); toast('Se envió un correo a ' + t.email + ' para cambiar la clave.'); return; }
     if (m === 'tdDel') {
-      if (!confirm('¿Quitar a ' + t.nombre + '?\n\nYa no podrá entrar al panel. Su cuenta de correo seguirá existiendo en Firebase, pero sin ningún permiso.')) return;
+      if (!(await askOk('¿Quitar a ' + t.nombre + '?\n\nYa no podrá entrar al panel. Su cuenta de correo seguirá existiendo en Firebase, pero sin ningún permiso.', { danger: true }))) return;
       await Store.deleteTeacher(id); toast('Docente quitado.');
     }
     tDocentes();
@@ -2835,7 +2836,7 @@ function printReport() {
 }
 async function tResetPin(id) {
   const st = (T.list || []).find(x => x.id === id); if (!st) return;
-  if (!confirm('¿Reiniciar el PIN de ' + st.apellidos + ', ' + st.nombres + '?\n\nEl estudiante creará un PIN nuevo la próxima vez que entre.')) return;
+  if (!(await askOk('¿Reiniciar el PIN de ' + st.apellidos + ', ' + st.nombres + '?\n\nEl estudiante creará un PIN nuevo la próxima vez que entre.'))) return;
   try { const fr = (await Store.getStudent(id)) || st; delete fr.pinHash; await Store.saveStudent(fr); Store._allc = null; toast('PIN reiniciado.'); tProgreso(); }
   catch (e) { console.error(e); toast('No se pudo reiniciar el PIN.'); }
 }
@@ -2843,8 +2844,8 @@ async function tResetProg(kind, id) {
   const list = id ? (T.list || []).filter(x => x.id === id) : (T.list || []); if (!list.length) { toast('No hay estudiantes en la lista.'); return; }
   const que = { sem: 'el ranking SEMANAL (el XP de esta semana vuelve a 0)', xp: 'el XP y el nivel (el ranking general vuelve a 0; se conservan monedas, retos, insignias y avatar)', all: 'TODO el progreso (XP, monedas, retos, evaluaciones, insignias, ciudad…). Se conservan nombre, aula, PIN, avatar y equipo' }[kind]; if (!que) return;
   const quien = id ? list[0].apellidos + ', ' + list[0].nombres : list.length + ' estudiante(s) de la lista actual (' + (T.pg ? T.pg + '°' : 'todos los grados') + ' ' + (T.ps || 'todas las secciones') + ')';
-  if (!confirm('¿Reiniciar ' + que + ' de ' + quien + '?\n\nNo se puede deshacer. Si alguien está jugando, se le cerrará la sesión.')) return;
-  if (list.length > 1 && kind !== 'sem' && prompt('Para confirmar escribe REINICIAR') !== 'REINICIAR') { toast('Cancelado.'); return; }
+  if (!(await askOk('¿Reiniciar ' + que + ' de ' + quien + '?\n\nNo se puede deshacer. Si alguien está jugando, se le cerrará la sesión.', { danger: true }))) return;
+  if (list.length > 1 && kind !== 'sem' && String(await askText('Para confirmar escribe REINICIAR', '', { ph: 'REINICIAR', ok: 'Reiniciar', danger: true }) || '').trim().toUpperCase() !== 'REINICIAR') { toast('Cancelado.'); return; }
   let n = 0;
   try {
     for (const st0 of list) {
@@ -2862,7 +2863,7 @@ async function tResetProg(kind, id) {
 }
 async function tDeleteStudent(id) {
   const st = (T.list || []).find(x => x.id === id); if (!st) return;
-  if (!confirm('¿Eliminar a ' + st.apellidos + ', ' + st.nombres + ' (' + st.grado + '° ' + st.seccion + ')?\n\nSe borrarán su avance (XP, retos y avatar) y saldrá de su equipo. Esta acción no se puede deshacer.')) return;
+  if (!(await askOk('¿Eliminar a ' + st.apellidos + ', ' + st.nombres + ' (' + st.grado + '° ' + st.seccion + ')?\n\nSe borrarán su avance (XP, retos y avatar) y saldrá de su equipo. Esta acción no se puede deshacer.', { danger: true }))) return;
   try {
     if (st.team) { try { await Store._teamMut(st.team, t => { t.miembros = t.miembros.filter(m => m.id !== st.id); if (!t.miembros.length) return { delete: true }; if (t.creador === st.id) t.creador = t.miembros[0].id; }); } catch (e) { console.warn(e); } }
     await Store.deleteStudent(st.id); toast('Estudiante eliminado.'); tProgreso();
@@ -3018,7 +3019,8 @@ $('#modalCard').addEventListener('click', e => {
     case 'sgDelReport': Live.remove('reports/' + d.id).then(tSeguridad); break;
     case 'sgDelMsg': Live.remove('chat/' + d.ch + '/' + d.mid).then(() => d.id ? Live.remove('reports/' + d.id) : null).then(() => { toast('Mensaje borrado.'); if (d.id) tSeguridad(); else sgView(); }); break;
     case 'sgView': sgView(); break;
-    case 'sgClean': if (confirm('¿Borrar los mensajes de más de 3 días?')) sgClean().then(tSeguridad); break;
+    case 'sgClean': askOk('¿Borrar los mensajes de más de 3 días?').then(ok => ok && sgClean().then(tSeguridad)); break;
+    case 'sgCleanAll': chatBorrarTodo().then(r => r && tSeguridad()); break;
     case 'tmCrear': teamCreate(); break;
     case 'tmUnir': teamJoin(); break;
     case 'tmSalir': teamLeave(); break;
@@ -3029,7 +3031,8 @@ $('#modalCard').addEventListener('click', e => {
     case 'tmNext': teamNext(); break;
     case 'tmBack': S.team.seenEnd = S.team.data.partida.id; renderTeam(); break;
     case 'tmReset': Store.teamPatch(S.team.code, { partida: null }); break;
-    case 'tmDel': if (confirm('¿Disolver este equipo?')) Store.teamDelete(d.c).then(() => { toast('Equipo disuelto.'); tEquipos(); }).catch(() => toast('No se pudo disolver.')); break;
+    case 'tmDelAll': equiposDisolverTodos(); break;
+    case 'tmDel': askOk('¿Disolver este equipo?', { danger: true, ok: 'Disolver' }).then(ok => ok && Store.teamDelete(d.c).then(() => { toast('Equipo disuelto.'); tEquipos(); }).catch(e => { console.error(e); toast('No se pudo disolver: ' + ((e && e.code) || 'error')); })); break;
     case 'mgL': S.mg.sel = +d.i; renderPares(); break;
     case 'crOpt': crAnswer(d.v); break;
     case 'qsA': questAnswer(+d.v); break;
@@ -3044,7 +3047,7 @@ $('#modalCard').addEventListener('click', e => {
     case 'jcancel': tJuegos(); break;
     case 'jsave': saveJuegoForm(); break;
     case 'jdel':
-      if (confirm('¿Borrar este juego?')) Store.deleteJuego(d.id).then(() => { S.juegos = S.juegos.filter(j => j.id !== d.id); toast('Juego borrado.'); tJuegos(); }).catch(() => toast('No se pudo borrar.'));
+      askOk('¿Borrar este juego?', { danger: true }).then(ok => ok && Store.deleteJuego(d.id).then(() => { S.juegos = S.juegos.filter(j => j.id !== d.id); toast('Juego borrado.'); tJuegos(); }).catch(() => toast('No se pudo borrar.')));
       break;
     case 'mundo': chooseWorld(+d.b); break;
     case 'arena': startArena(d.f || $('#arenaSel').value); break;
@@ -3057,7 +3060,7 @@ $('#modalCard').addEventListener('click', e => {
     case 'lcancel': tLecciones(); break;
     case 'lsave': saveLeccionForm(); break;
     case 'ldel':
-      if (confirm('¿Borrar esta lección?')) Store.deleteLeccion(d.id).then(() => { S.lecciones = S.lecciones.filter(l => l.id !== d.id); toast('Lección borrada.'); tLecciones(); }).catch(() => toast('No se pudo borrar.'));
+      askOk('¿Borrar esta lección?', { danger: true }).then(ok => ok && Store.deleteLeccion(d.id).then(() => { S.lecciones = S.lecciones.filter(l => l.id !== d.id); toast('Lección borrada.'); tLecciones(); }).catch(() => toast('No se pudo borrar.')));
       break;
     case 'ans': answer(d.v); break;
     case 'numok': answer($('#numAns').value); break;
@@ -3094,9 +3097,9 @@ $('#modalCard').addEventListener('click', e => {
     case 'tcancel': tRetos(); break;
     case 'tsave': saveRetoForm(); break;
     case 'tdel':
-      if (confirm('¿Borrar este reto? No se puede deshacer.')) {
+      askOk('¿Borrar este reto? No se puede deshacer.', { danger: true }).then(ok => { if (!ok) return;
         Store.deleteReto(d.id, (S.retos.find(r => r.id === d.id) || {}).area).then(() => { S.retos = S.retos.filter(r => r.id !== d.id); toast('Reto borrado.'); tRetos(); }).catch(() => toast('No se pudo borrar.'));
-      } break;
+      }); break;
     case 'texp': download('retos-mundosaber.json', JSON.stringify(S.retos, null, 2)); break;
     case 'tev': S.config.evalFase = $('#cfgEv').value; S.config.evalN = +$('#cfgEvN').value || 10; Store.saveConfig(S.config).then(() => { toast('Evaluación guardada.'); evalBtn(); }).catch(() => toast('No se pudo guardar.')); break;
     case 'tcsv': {
@@ -3778,6 +3781,7 @@ function buildAreaWorld(areaId) {
     areaSpaces.push({ tema: t, unlocked: unl, front: { x: mid.x - dir.x * 3, z: mid.z - dir.z * 3 } });
   });
   buildPark(root, areaId, a, blds);
+  if (typeof buildIneSal === 'function') buildIneSal(root, areaId, a, blds);
   // ambiente temático
   const R = rng(areaId.length * 977 + areaId.charCodeAt(0) * 31);
   for (let i = 0; i < 34; i++) {
@@ -4783,6 +4787,7 @@ async function tEquipos() {
   list = list.filter(t => TP.aulas === null || (t.miembros || []).some(m => aulaOk(m.g, m.s)));
   list.sort((a, b) => (b.creado || 0) - (a.creado || 0));
   box.innerHTML = `<p class="mute">Los equipos solo usan frases rápidas, así que no hay texto libre que moderar. Aquí puedes ver quién forma cada equipo y disolverlo si hace falta.</p>
+    ${list.length ? `<div class="row" style="margin:0 0 10px"><button class="btn sm coral" data-m="tmDelAll">💥 Disolver todos los equipos (${list.length})</button></div>` : ''}
     <div class="list">${list.map(t => `<div class="rcard"><div><p>${esc(t.nombre)} · <span class="mute">código ${esc(t.code)}</span></p>
       <span class="mute">${(t.miembros || []).map(m => esc(m.n) + ' (' + m.g + '° ' + esc(m.s) + ')').join(', ')}</span><br>
       <span class="tag">${(t.miembros || []).length} integrantes</span><span class="tag">${t.partida ? (t.partida.estado === 'jugando' ? 'jugando un reto' : 'último reto terminado') : 'sin reto'}</span>
@@ -5080,6 +5085,24 @@ function presenceLeave() {
 }
 const PRES_MAX = 30;
 const pnow = () => Date.now() + (window.__srvOff || 0);
+/* Diálogos propios: dentro de Google Sites el navegador bloquea confirm(), prompt() y alert()
+   (devuelven «cancelar» sin mostrar nada), por eso los botones de borrar/disolver no hacían nada. */
+function askDlg(msg, opt) {
+  opt = opt || {};
+  return new Promise(res => {
+    const old = $('#askBox'); if (old) old.remove();
+    const w = document.createElement('div'); w.id = 'askBox';
+    w.innerHTML = `<div class="askc" role="dialog" aria-modal="true"><div class="askm">${esc(msg).replace(/\n/g, '<br>')}</div>${opt.input != null ? `<input id="askIn" maxlength="${opt.max || 40}" value="${esc(opt.input)}" placeholder="${esc(opt.ph || '')}">` : ''}<div class="row" style="margin:0;justify-content:flex-end"><button class="btn sm alt" data-a="0">${opt.cancel || 'Cancelar'}</button>${opt.alert ? '' : `<button class="btn sm ${opt.danger ? 'coral' : 'mint'}" data-a="1">${opt.ok || 'Aceptar'}</button>`}</div></div>`;
+    document.body.appendChild(w);
+    const done = v => { w.remove(); res(v); };
+    w.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; e.stopPropagation(); if (b.dataset.a === '1') done(opt.input != null ? ($('#askIn').value || '') : true); else done(opt.input != null ? null : false); });
+    const inp = $('#askIn'); if (inp) { inp.focus(); inp.select(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(inp.value || ''); }); }
+  });
+}
+const askOk = (m, o) => askDlg(m, Object.assign({ ok: 'Sí, continuar' }, o || {}));
+const askText = (m, v, o) => askDlg(m, Object.assign({ input: v || '' }, o || {}));
+const askAlert = m => askDlg(m, { alert: true, cancel: 'Entendido' });
+
 function presenceWarn(e) { console.warn(e); if (!Pres.warned) { Pres.warned = true; toast('No se pudo activar «verse en vivo». Revisa Realtime Database (URL y reglas).'); } }
 setInterval(() => { if (Pres.path) Live.update(Pres.path, { t: pnow() }).catch(() => {}); }, 15000);
 async function presenceSwitch() {
@@ -5127,7 +5150,7 @@ let liveOn = false;
 function ctlHandle(v) {
   const me = S.me; if (!me || !v) return; const now = pnow();
   if (v.a === 'kick' && v.until > now) { const m = Math.max(1, Math.ceil((v.until - now) / 60000)); logout(); const pm = $('#pinMsg'); if (pm) { pm.hidden = false; pm.textContent = '🚪 Tu docente te sacó del juego por unos ' + (m >= 1440 ? Math.round(m / 1440) + ' día(s)' : m + ' minuto(s)') + (v.motivo ? ' (motivo: ' + v.motivo + ')' : '') + '. Conversa con él o ella.'; } toast('🚪 Tu docente te sacó del juego por un tiempo.'); }
-  else if (v.a === 'reset' && v.t > (S.ctlT || 0)) { try { localStorage.removeItem(bkKey(me.id)); } catch (e) {} S.noSave = true; logout(); S.noSave = false; alert('Tu docente reinició tu progreso. Vuelve a entrar con tu PIN para empezar de nuevo.'); }
+  else if (v.a === 'reset' && v.t > (S.ctlT || 0)) { try { localStorage.removeItem(bkKey(me.id)); } catch (e) {} S.noSave = true; logout(); S.noSave = false; askAlert('Tu docente reinició tu progreso. Vuelve a entrar con tu PIN para empezar de nuevo.'); }
 }
 function liveStart() {
   if (liveOn || !S.me) return;
@@ -5191,7 +5214,7 @@ async function tSeguridad() {
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:14px"><h3 style="font-size:20px">Ver un chat</h3>
       <div class="row" style="align-items:end"><div><label for="sgGr">Grado</label><select id="sgGr">${[1, 2, 3, 4, 5].map(g => `<option>${g}</option>`).join('')}</select></div><div><label for="sgSec">Sección</label><select id="sgSec"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div><div><label for="sgTipo">Canal</label><select id="sgTipo"><option value="sec">Sección</option><option value="gr">Grado</option><option value="col">Colegio</option><option value="eq">Equipo (código)</option></select></div><div><label for="sgCod">Código de equipo</label><input id="sgCod" maxlength="6" placeholder="Solo para equipo"></div><button class="btn sm" data-m="sgView" style="flex:0 0 auto">Ver</button></div>
       <div id="sgChat" class="list"></div></div>
-    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:14px"><h3 style="font-size:20px">Mantenimiento</h3><p class="mute" style="margin:0">Estudiantes silenciados ahora: ${muted}. Borra mensajes de más de 3 días para mantener el chat liviano.</p><div><button class="btn sm coral" data-m="sgClean">Borrar mensajes de más de 3 días</button></div></div>`;
+    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:14px"><h3 style="font-size:20px">Mantenimiento</h3><p class="mute" style="margin:0">Estudiantes silenciados ahora: ${muted}. Borra mensajes de más de 3 días para mantener el chat liviano.</p><div><button class="btn sm coral" data-m="sgClean">Borrar mensajes de más de 3 días</button><button class="btn sm coral" data-m="sgCleanAll">🗑️ Borrar TODOS los mensajes</button></div></div>`;
 }
 function sgChannel() {
   const t = $('#sgTipo').value;
@@ -5204,6 +5227,34 @@ async function sgView() {
   const ch = sgChannel(), box = $('#sgChat'); box.innerHTML = '<p class="mute">Cargando…</p>';
   const data = (await Live.get('chat/' + ch)) || {}, list = Object.entries(data).sort((a, b) => (a[1].t || 0) - (b[1].t || 0)).slice(-50);
   box.innerHTML = list.map(([k, m]) => `<div class="rcard"><div><b>${esc(m.n)}</b> <span class="mute">(${m.g}° ${esc(m.s)}) · ${hhmm(m.t)}${(m.rp || 0) ? ' · ' + m.rp + ' reportes' : ''}</span><div>${esc(m.x)}</div></div><div><button class="btn sm coral" data-m="sgDelMsg" data-ch="${esc(ch)}" data-mid="${esc(k)}" data-id="">Borrar</button></div></div>`).join('') || '<p class="mute">No hay mensajes en este canal.</p>';
+}
+/* Borrar TODO el chat (todos los canales) o solo un canal. La bitácora de cada estudiante se conserva. */
+async function chatBorrarTodo() {
+  if (!Live.on) { toast('El chat necesita Realtime Database.'); return false; }
+  let all = {}; try { all = (await Live.get('chat')) || {}; } catch (e) { toast('No se pudo leer el chat: ' + ((e && e.code) || 'error')); return false; }
+  const chs = Object.keys(all), n = chs.reduce((s, c) => s + Object.keys(all[c] || {}).length, 0);
+  if (!n) { toast('No hay mensajes que borrar.'); return false; }
+  const vis = chs.filter(c => TP.aulas === null || Object.values(all[c] || {}).some(m => aulaOk(m.g, m.s)));
+  const txt = TP.aulas === null ? '¿Borrar los ' + n + ' mensajes de TODOS los canales del chat?' : '¿Borrar los mensajes de los canales de tus aulas (' + vis.length + ' canal(es))?';
+  if (!(await askOk(txt + '\n\nLos estudiantes dejarán de verlos. No se puede deshacer. (La bitácora de cada estudiante se conserva.)', { danger: true, ok: 'Borrar todo' }))) return false;
+  try {
+    if (TP.aulas === null) await Live.remove('chat');
+    else { const patch = {}; vis.forEach(c => { patch[c] = null; }); await Live.update('chat', patch); }
+    toast('🗑️ Mensajes borrados.'); if (typeof bitLog === 'function' && S.me) {} return true;
+  } catch (e) { console.error(e); toast('No se pudo borrar: ' + ((e && e.code) || 'revisa los permisos')); return false; }
+}
+/* Disolver todos los equipos visibles para el docente. Cada estudiante sale de su equipo al entrar. */
+async function equiposDisolverTodos() {
+  let list = []; try { list = await Store.teamsAll(); } catch (e) { toast('No se pudo leer los equipos.'); return; }
+  list = list.filter(t => TP.aulas === null || (t.miembros || []).some(m => aulaOk(m.g, m.s)));
+  if (!list.length) { toast('No hay equipos.'); return; }
+  if (!(await askOk('¿Disolver los ' + list.length + ' equipos?\n\nLos estudiantes podrán crear o unirse a equipos nuevos.', { danger: true, ok: 'Disolver todos' }))) return;
+  let ok = 0, err = null;
+  for (const t of list) { try { await Store.teamDelete(t.code); ok++; } catch (e) { err = e; } }
+  // limpiar también el canal de chat de cada equipo
+  if (Live.on) { const patch = {}; list.forEach(t => { patch['eq_' + t.code] = null; }); try { await Live.update('chat', patch); } catch (e) {} }
+  toast(err ? 'Se disolvieron ' + ok + ' de ' + list.length + '. Error: ' + ((err && err.code) || err) : '💥 ' + ok + ' equipos disueltos.');
+  tEquipos();
 }
 async function sgClean() {
   const all = (await Live.get('chat')) || {}, limit = Date.now() - 3 * 86400000, patch = {}; let n = 0;
@@ -5234,7 +5285,7 @@ async function tMonitor() {
         <div><label for="monDias">Periodo</label><select id="monDias"><option value="1">Hoy</option><option value="3">Últimos 3 días</option><option value="7">Últimos 7 días</option></select></div>
         <div style="flex:2 1 200px"><label for="monQ">Buscar estudiante o palabra</label><input id="monQ" placeholder="Ej. Quispe o «tarea»"></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="monRep" style="width:auto"> Solo reportados</label><button class="btn sm alt" data-m="monPausa" id="monPausaBtn">⏸ Pausar</button><button class="btn sm" data-m="monRef">↻ Actualizar</button><button class="btn sm alt" data-m="monLimpiar">Quitar filtros</button><span class="mute" id="monEstado"></span></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="monRep" style="width:auto"> Solo reportados</label><button class="btn sm alt" data-m="monPausa" id="monPausaBtn">⏸ Pausar</button><button class="btn sm" data-m="monRef">↻ Actualizar</button><button class="btn sm alt" data-m="monLimpiar">Quitar filtros</button><button class="btn sm coral" data-m="monBorrarTodo">🗑️ Borrar todos los mensajes</button><span class="mute" id="monEstado"></span></div></div>
       ${TP.role === 'admin' && Store.mode === 'online' ? '<div id="monPerm" style="margin-bottom:12px"></div>' : ''}<div id="monTop"></div><div id="monFeed" class="list"><p class="mute">Cargando mensajes…</p></div>`;
     if ($('#monPerm')) permCheck();
     $('#monCanal').value = MON.canal; $('#monG').value = MON.g; $('#monS').value = MON.s; $('#monDias').value = String(MON.dias); $('#monQ').value = MON.q; $('#monRep').checked = MON.rep;
@@ -5304,7 +5355,8 @@ $('#modalCard').addEventListener('click', e => {
     case 'monLimpiar': Object.assign(MON, { canal: '', g: '', s: '', q: '', rep: false, dias: 1 }); $('#monFeed') && ($('#tBody').innerHTML = ''); tMonitor(); break;
     case 'monVer': MON.q = d.q || ''; MON.dias = 7; if ($('#monQ')) $('#monQ').value = MON.q; if ($('#monDias')) $('#monDias').value = '7'; monDraw(); $('#monFeed').scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
     case 'monCh': monCanalDe(d.ch); break;
-    case 'monDel': if (confirm('¿Borrar este mensaje para todos?')) Live.remove('chat/' + d.ch + '/' + d.mid).then(() => { toast('Mensaje borrado.'); monLoad(); }).catch(() => toast('No se pudo borrar. Revisa los permisos.')); break;
+    case 'monBorrarTodo': chatBorrarTodo().then(r => r && monLoad()); break;
+    case 'monDel': askOk('¿Borrar este mensaje para todos?', { danger: true, ok: 'Borrar' }).then(ok => ok && Live.remove('chat/' + d.ch + '/' + d.mid).then(() => { toast('Mensaje borrado.'); monLoad(); }).catch(() => toast('No se pudo borrar. Revisa los permisos.'))); break;
     case 'monMute': sancOpen('mute', d.id, d.n); break;
     case 'monOk': Promise.all(String(d.ids).split(',').filter(Boolean).map(id => Live.remove('reports/' + id))).then(() => { toast('Reportes descartados.'); monLoad(); }); break;
     case 'monDelAlert': Live.remove('alerts/' + d.id).then(monLoad); break;
@@ -6018,7 +6070,7 @@ function exitRoyale() {
   if (player) { if (S.plazaPos) { player.position.copy(S.plazaPos); S.plazaPos = null; } player.position.y = 0; }
   S.snap = true; $('#roHud').hidden = true; document.body.classList.remove('royale'); presenceSwitch(); royaleStop();
 }
-$('#roExit').addEventListener('click', () => { if (!RO) return; if (!RO.over && RO.al && !confirm('¿Salir de la batalla? Quedarás eliminado.')) return; exitRoyale(); closeModal(); });
+$('#roExit').addEventListener('click', async () => { if (!RO) return; if (!RO.over && RO.al && !(await askOk('¿Salir de la batalla? Quedarás eliminado.'))) return; if (!RO) return; exitRoyale(); closeModal(); });
 $('#roZap').addEventListener('click', () => { if (RO) RO.zapReq = true; });
 $('#btnZap').addEventListener('pointerdown', e => { e.preventDefault(); if (RO) RO.zapReq = true; });
 
@@ -6529,8 +6581,8 @@ $('#modalCard').addEventListener('click', e => {
   const b = e.target.closest('[data-ds]'); if (!b || b.disabled) return;
   const d = b.dataset, s = S.ds; if (d.ses && SESIONES[d.ses]) DSX = SESIONES[d.ses];
   switch (d.ds) {
-    case 'hub': openDisc(d.ses || null); break;
-    case 'teo': { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
+    case 'hub': if (DSX && DSX.soloSal && !d.ses) { closeModal(); break; } openDisc(d.ses || null); break;
+    case 'teo': if (DSX && DSX.soloSal) { openLeccion('mat', INE_TEMA); break; } { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
     case 'teoN': dsTeo(s.i + 1); break;
     case 'teoP': dsTeo(s.i - 1); break;
     case 'teoFin': dsTeoFin(); break;
@@ -6591,7 +6643,7 @@ function sesTeacherBlock(list, X) {
   } finally { DSX = prev; }
 }
 const sesBimOk = X => !X.soloBim || S.bim === X.soloBim;
-const discMapCard = id => { const X = SESIONES[id]; if (!X || !S.me || !dsGradoOk(X) || !sesBimOk(X)) return ''; const d = (S.me.ses || {})[X.id], sal = d && d.sal; return `<div class="tema" style="background:#fff3c4"><div><h3>${X.e} Sesión: ${esc(X.tema)}</h3><span class="mute">${sal ? 'Prueba de salida: ' + sal.nota + '/20 (' + sal.nivel + ')' : 'Teoría con gráficos, actividades, casos y prueba de salida'}</span></div><div style="text-align:right"><button class="btn sm sun" data-ds="hub" data-ses="${X.id}">Abrir sesión</button></div></div>`; };
+const discMapCard = id => { const X = SESIONES[id]; if (!X || X.soloSal || !S.me || !dsGradoOk(X) || !sesBimOk(X)) return ''; const d = (S.me.ses || {})[X.id], sal = d && d.sal; return `<div class="tema" style="background:#fff3c4"><div><h3>${X.e} Sesión: ${esc(X.tema)}</h3><span class="mute">${sal ? 'Prueba de salida: ' + sal.nota + '/20 (' + sal.nivel + ')' : 'Teoría con gráficos, actividades, casos y prueba de salida'}</span></div><div style="text-align:right"><button class="btn sm sun" data-ds="hub" data-ses="${X.id}">Abrir sesión</button></div></div>`; };
 const sesSalLista = X => { const d = S.me && (S.me.ses || {})[X.id]; return !!(X.salAll && d && d.teo && !d.sal && X.ret.every(r => d.ret && d.ret[r.id] != null)); };
 const discSalMapCard = id => { const X = SESIONES[id]; if (!X || !S.me || !dsGradoOk(X) || !sesSalLista(X)) return ''; return `<div class="tema" style="background:#ffe08a"><div><h3>📝 Evaluación de salida · ${esc(X.tema)}</h3><span class="mute">Terminaste todas las actividades: ¡ya puedes rendirla!</span></div><div style="text-align:right"><button class="btn sm sun" data-ds="salgo" data-ses="${X.id}">Ingresar</button></div></div>`; };
 const dsGradoOk = X => !X.grados || (S.me && X.grados.includes(+S.me.grado));
@@ -6737,6 +6789,56 @@ const SIS_SEED = [];
   add('sis12', 'num', 'Resuelve: x + y = 8 ; y = x + 2. ¿Cuánto vale y?', null, 5, 'x + (x + 2) = 8 → 2x = 6 → x = 3 → y = 5.', 2);
 })();
 
+/* =====================================================================
+   MATEMÁTICA · 3.°, 4.° y 5.° · «Inecuaciones» y «Sistemas de inecuaciones»
+   (casitas del área de Matemática, I bimestre)
+   ===================================================================== */
+const INE_TEMA = 'Inecuaciones', SIN_TEMA = 'Sistemas de inecuaciones';
+const INE_SEED = [], INE_LESS = [];
+(() => {
+  const add = (tema, id, gr, tipo, enun, ops, corr, expl, dif) => { const o = Q('mat', gr, tema, tipo, enun, ops, corr, expl, dif || 1); o.id = id; o.bimestre = 1; o.competencia = 'mat2'; INE_SEED.push(o); SEED.push(o); };
+  const G = [3, 4, 5], G45 = [4, 5], I = (...a) => add(INE_TEMA, ...a), Z = (...a) => add(SIN_TEMA, ...a);
+  // ---------- Inecuaciones ----------
+  I('ine01', G, 'mcq', 'Resuelve: 2x + 3 > 11', ['x > 4', 'x < 4', 'x > 7', 'x ≥ 4'], 0, '2x > 11 − 3 → 2x > 8 → x > 4.');
+  I('ine02', G, 'mcq', 'Resuelve: 3x − 5 ≤ 7', ['x ≤ 4', 'x ≥ 4', 'x ≤ 2/3', 'x < 4'], 0, '3x ≤ 12 → x ≤ 4. Se mantiene «≤» porque dividimos entre un número positivo.');
+  I('ine03', G, 'vf', 'x = 5 es solución de la inecuación x + 2 > 6.', null, true, '5 + 2 = 7 y 7 > 6: sí cumple.');
+  I('ine04', G, 'vf', 'x = 1 es solución de la inecuación 4x − 1 ≥ 5.', null, false, '4(1) − 1 = 3 y 3 no es mayor ni igual que 5.');
+  I('ine05', G, 'mcq', 'Resuelve: −2x > 8', ['x < −4', 'x > −4', 'x < 4', 'x > 4'], 0, 'Al dividir entre −2 (un número negativo) el signo se invierte: x < −4.');
+  I('ine06', G, 'num', '¿Cuál es el menor número entero que cumple 2x − 1 > 9?', null, 6, '2x > 10 → x > 5. El menor entero mayor que 5 es 6.');
+  I('ine07', G, 'num', '¿Cuál es el mayor número entero que cumple 3x + 2 < 20?', null, 5, '3x < 18 → x < 6. El mayor entero menor que 6 es 5.');
+  I('ine08', G, 'mcq', '¿Cómo se escribe x ≥ −2 como intervalo?', ['[−2; +∞⟩', '⟨−2; +∞⟩', '⟨−∞; −2]', '⟨−∞; −2⟩'], 0, '«≥» incluye al −2: se usa corchete [ . Hacia +∞ siempre va ⟩.');
+  I('ine09', G, 'mcq', 'Resuelve: 5 − x ≤ 2', ['x ≥ 3', 'x ≤ 3', 'x ≥ −3', 'x ≤ 7'], 0, '−x ≤ −3. Multiplicamos por −1 e invertimos el signo: x ≥ 3.');
+  I('ine10', G, 'num', 'Ana tiene S/ 50 y cada cuaderno cuesta S/ 6. ¿Cuántos cuadernos puede comprar como máximo?', null, 8, '6c ≤ 50 → c ≤ 8,33… Como los cuadernos son enteros, como máximo 8.', 2);
+  I('ine11', G, 'mcq', 'Resuelve: x/3 + 1 ≥ 4', ['x ≥ 9', 'x ≥ 3', 'x ≤ 9', 'x ≥ 15'], 0, 'x/3 ≥ 3 → x ≥ 9.');
+  I('ine12', G, 'mcq', 'Resuelve: 2(x − 1) < x + 3', ['x < 5', 'x > 5', 'x < 1', 'x < 4'], 0, '2x − 2 < x + 3 → 2x − x < 3 + 2 → x < 5.');
+  I('ine13', G, 'num', '¿Cuántos números enteros POSITIVOS cumplen 3x − 4 < 11?', null, 4, '3x < 15 → x < 5. Los enteros positivos son 1, 2, 3 y 4: son 4.', 2);
+  I('ine14', G, 'vf', 'Si −x < 3, entonces x > −3.', null, true, 'Al multiplicar por −1 se invierte el signo: x > −3.');
+  I('ine15', G, 'mcq', 'Un rectángulo mide 10 cm de largo y x cm de ancho. Su perímetro debe ser menor que 32 cm. ¿Qué valores puede tomar x?', ['x < 6', 'x < 22', 'x > 6', 'x < 3,2'], 0, '2(10 + x) < 32 → 10 + x < 16 → x < 6 (y además x > 0).', 2);
+  I('ine16', G45, 'mcq', 'Resuelve: (x + 1)/2 − x/3 > 1', ['x > 3', 'x > 1', 'x < 3', 'x > 9'], 0, 'Multiplica todo por 6: 3(x + 1) − 2x > 6 → 3x + 3 − 2x > 6 → x > 3.', 2);
+  I('ine17', G45, 'mcq', 'Un plan de celular cobra S/ 20 fijos más S/ 0,50 por minuto. ¿Cuántos minutos como máximo se pueden usar para no pasar de S/ 45?', ['50 minutos', '90 minutos', '25 minutos', '130 minutos'], 0, '20 + 0,5m ≤ 45 → 0,5m ≤ 25 → m ≤ 50.', 2);
+  // ---------- Sistemas de inecuaciones ----------
+  Z('sin01', G, 'mcq', 'Resuelve el sistema: x > 2 ; x < 5', ['⟨2; 5⟩', '[2; 5]', '⟨−∞; 5⟩', '⟨2; +∞⟩'], 0, 'Lo común a las dos condiciones es 2 < x < 5: el intervalo abierto ⟨2; 5⟩.');
+  Z('sin02', G, 'mcq', 'Resuelve el sistema: x ≥ −1 ; x < 3', ['[−1; 3⟩', '⟨−1; 3]', '[−1; 3]', '⟨−1; 3⟩'], 0, '−1 sí se incluye (≥) y 3 no se incluye (<): [−1; 3⟩.');
+  Z('sin03', G, 'num', '¿Cuántos números enteros cumplen a la vez x > 2 y x ≤ 6?', null, 4, 'Son 3, 4, 5 y 6: cuatro enteros.');
+  Z('sin04', G, 'vf', 'El sistema x > 4 ; x < 1 tiene solución.', null, false, 'Ningún número es mayor que 4 y a la vez menor que 1: el conjunto solución es vacío (∅).');
+  Z('sin05', G, 'mcq', 'Resuelve el sistema: 2x − 1 > 3 ; x + 2 ≤ 8', ['⟨2; 6]', '[2; 6⟩', '⟨2; 6⟩', '⟨−∞; 6]'], 0, '2x > 4 → x > 2 ; x ≤ 6. Lo común: 2 < x ≤ 6 → ⟨2; 6].');
+  Z('sin06', G, 'mcq', 'Resuelve el sistema: x ≥ 3 ; x ≥ 5', ['[5; +∞⟩', '[3; +∞⟩', '[3; 5]', '∅'], 0, 'Para cumplir las dos, x debe ser al menos 5: [5; +∞⟩.');
+  Z('sin07', G, 'num', 'Halla la suma de los números enteros que cumplen 1 < x < 5.', null, 9, 'Los enteros son 2, 3 y 4. Suma: 2 + 3 + 4 = 9.');
+  Z('sin08', G, 'vf', 'x = 0 cumple el sistema: x > −2 ; x < 1.', null, true, '0 > −2 y 0 < 1: cumple las dos.');
+  Z('sin09', G, 'mcq', 'Resuelve: −3 < 2x + 1 ≤ 7', ['⟨−2; 3]', '[−2; 3⟩', '⟨−1; 4]', '⟨−2; 3⟩'], 0, 'Resta 1: −4 < 2x ≤ 6. Divide entre 2: −2 < x ≤ 3 → ⟨−2; 3].', 2);
+  Z('sin10', G, 'mcq', 'La solución de un sistema de inecuaciones es…', ['la parte común (intersección) de las soluciones de cada inecuación', 'la unión de todas las soluciones', 'solo la solución de la primera inecuación', 'siempre un único número'], 0, 'Un valor es solución del sistema si cumple TODAS las inecuaciones a la vez: es la intersección.');
+  Z('sin11', G, 'num', 'Pienso un número entero: su doble más 3 es mayor que 11 y su triple menos 2 es menor que 16. ¿Qué número es?', null, 5, '2x + 3 > 11 → x > 4 ; 3x − 2 < 16 → x < 6. El único entero es 5.', 2);
+  Z('sin12', G, 'num', 'Los polos cuestan S/ 15. Pedro quiere gastar más de S/ 40 pero como máximo S/ 75. ¿Cuántas cantidades distintas de polos puede comprar?', null, 3, '15p > 40 → p ≥ 3 ; 15p ≤ 75 → p ≤ 5. Puede comprar 3, 4 o 5 polos: 3 cantidades.', 2);
+  Z('sin13', G45, 'mcq', 'Resuelve el sistema: x + 2 > 0 ; 3 − x ≥ 0', ['⟨−2; 3]', '[−2; 3⟩', '⟨−2; 3⟩', '⟨−∞; −2⟩'], 0, 'x > −2 y x ≤ 3 → ⟨−2; 3].', 2);
+  Z('sin14', G45, 'mcq', '¿Qué punto cumple el sistema x + y ≤ 4 ; y > x?', ['(0; 2)', '(3; 1)', '(2; 3)', '(−1; −2)'], 0, '(0; 2): 0 + 2 = 2 ≤ 4 y 2 > 0. Los otros fallan en alguna desigualdad.', 2);
+  Z('sin15', G45, 'vf', 'El punto (1; 1) cumple el sistema x + y < 3 ; x − y ≥ 0.', null, true, '1 + 1 = 2 < 3 y 1 − 1 = 0 ≥ 0: cumple las dos.', 2);
+  Z('sin16', G45, 'mcq', 'En el plano, la región solución de un sistema de inecuaciones con dos variables es…', ['la zona donde se superponen los semiplanos de cada inecuación', 'solo la recta frontera', 'todo el plano', 'un único punto'], 0, 'Cada inecuación marca un semiplano; la solución es la zona común a todos.', 2);
+
+  INE_LESS.push({ id: 'l_ine', area: 'mat', grados: [3, 4, 5], tema: INE_TEMA, contenido: "# ¿Qué es una inecuación?\nEs una desigualdad con una incógnita: usa **<**, **>**, **≤** o **≥**. Su solución no es un solo número, sino **muchos valores** (un intervalo).\n# Cómo se resuelve\nIgual que una ecuación: pasas términos y despejas x.\n> ⚠️ **Regla de oro:** si multiplicas o divides entre un número **negativo**, el signo **se invierte** (< pasa a >).\n# Intervalos\n- **⟨ ⟩** (abierto): el extremo NO se incluye (< o >).\n- **[ ]** (cerrado): el extremo SÍ se incluye (≤ o ≥).\n- Hacia **+∞** o **−∞** siempre va abierto.", ejemplo: "Resuelve 5 − 2x ≥ −3.\n−2x ≥ −8 → divido entre −2 e invierto el signo: **x ≤ 4**.\nIntervalo: ⟨−∞; 4].\nComprobación con x = 0: 5 − 0 = 5 ≥ −3 ✔" });
+  INE_LESS.push({ id: 'l_sin', area: 'mat', grados: [3, 4, 5], tema: SIN_TEMA, contenido: "# Sistema de inecuaciones\nSon dos o más inecuaciones que deben cumplirse **a la vez**.\n# Pasos\n- Resuelve **cada inecuación** por separado.\n- Dibuja las soluciones en la **recta numérica**.\n- La solución del sistema es la **parte común** (intersección).\n> Si no hay parte común, el sistema **no tiene solución**: ∅.\n# Con dos variables (4.° y 5.°)\nCada inecuación como x + y ≤ 4 marca un **semiplano**. La solución es la **zona donde se superponen** los semiplanos.", ejemplo: "Resuelve: 2x − 1 > 3 ; x + 2 ≤ 8\nPrimera: 2x > 4 → x > 2.\nSegunda: x ≤ 6.\nParte común: 2 < x ≤ 6 → **⟨2; 6]**.\nEnteros de la solución: 3, 4, 5 y 6." });
+})();
+LESS_SEED.push(...INE_LESS);
+
 /* ---------- gráficos: plano cartesiano con dos rectas ---------- */
 function sisPlano(l1, l2, sol, o = {}) {   // l = [m, b, color, etiqueta]  (y = m·x + b)
   const W = 300, H = 300, u = 30, ox = 60, oy = 240, X = x => ox + x * u, Y = y => oy - y * u;
@@ -6836,12 +6938,67 @@ const SESIONES = {
     msgNivel: { AD: '¡Excelente! Dominas cómo planificar una canción. ¡A componer!', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la estructura de la canción.', C: 'Aún estás empezando. Repasa la teoría y pide apoyo a tu docente.' } }
 };
 DSX = SESIONES.disc;
+/* ---------- Evaluación de salida · Inecuaciones y sistemas de inecuaciones (3.°, 4.° y 5.°) ----------
+   Edificio grande en el mundo de Matemática (I bimestre). Se desbloquea al vencer al jefe de la
+   última casita («Sistemas de inecuaciones»). Usa el mismo motor de prueba de salida de las sesiones. */
+const INE_SAL = [
+  { id: 'ie1', t: 'mcq', q: 'Resuelve: 3x − 4 > 8', ops: ['x > 4', 'x < 4', 'x > 12', 'x > 4/3'], c: 0, ex: '3x > 12 → x > 4.' },
+  { id: 'ie2', t: 'mcq', q: 'Resuelve: −3x ≤ 12', ops: ['x ≥ −4', 'x ≤ −4', 'x ≥ 4', 'x ≤ 4'], c: 0, ex: 'Al dividir entre −3 se invierte el signo: x ≥ −4.' },
+  { id: 'ie3', t: 'vf', q: 'x = 2 es solución de la inecuación 5x − 3 ≥ 7.', c: true, ex: '5(2) − 3 = 7 y 7 ≥ 7 ✓' },
+  { id: 'ie4', t: 'mcq', q: '¿Cómo se escribe x < 6 como intervalo?', ops: ['⟨−∞; 6⟩', '⟨−∞; 6]', '⟨6; +∞⟩', '[6; +∞⟩'], c: 0, ex: '6 no se incluye (<): ⟨−∞; 6⟩.' },
+  { id: 'ie5', t: 'num', q: '¿Cuál es el mayor número entero que cumple 2x + 5 < 17?', lab: 'x', c: 5, ex: '2x < 12 → x < 6. El mayor entero es 5.' },
+  { id: 'ie6', t: 'fill', q: 'Completa la regla de oro de las inecuaciones.', parts: ['Si multiplico o divido ambos lados entre un número ', 0, ', el signo de la desigualdad se ', 1, '.'], ans: [['negativo'], ['invierte', 'cambia', 'voltea']], bank: ['negativo', 'positivo', 'invierte', 'mantiene'], ex: 'Por ejemplo: −x > 2 → x < −2.' },
+  { id: 'ie7', t: 'mcq', q: 'Resuelve el sistema: x + 1 > 3 ; 2x ≤ 10', ops: ['⟨2; 5]', '[2; 5⟩', '⟨2; 5⟩', '⟨−∞; 5]'], c: 0, ex: 'x > 2 y x ≤ 5 → ⟨2; 5].' },
+  { id: 'ie8', t: 'vf', q: 'El sistema x < −1 ; x > 3 no tiene solución.', c: true, ex: 'Ningún número es menor que −1 y mayor que 3 a la vez: ∅.' },
+  { id: 'ie9', t: 'num', q: '¿Cuántos números enteros cumplen −2 ≤ x < 3?', lab: 'cantidad', c: 5, ex: 'Son −2, −1, 0, 1 y 2: cinco enteros.' },
+  { id: 'ie10', t: 'caso', title: 'Problema: la excursión', emo: '🚌🎒💰', story: 'Para la excursión, el aula alquila un bus por S/ 120 y además paga S/ 8 por cada estudiante. El presupuesto es como máximo S/ 400 y deben viajar más de 25 estudiantes.', subs: [
+    { id: 'ie10a', t: 'num', q: '¿Cuántos estudiantes pueden viajar como máximo? (120 + 8e ≤ 400)', lab: 'máximo', c: 35, ex: '8e ≤ 280 → e ≤ 35.' },
+    { id: 'ie10b', t: 'num', q: '¿Cuántas cantidades distintas de estudiantes cumplen las dos condiciones (más de 25 y como máximo 35)?', lab: 'cantidades', c: 10, ex: 'De 26 a 35: son 10 valores.' }] }
+];
+SESIONES.inecu = { id: 'inecu', area: 'mat', tema: 'Inecuaciones y sistemas', key: 'mat|Inecuaciones y sistemas', comp: 'mat2', e: '📝', hub: 'Matemática · Evaluación de salida', grados: [3, 4, 5], nombre: 'evaluación de inecuaciones',
+  soloSal: true, auto: false, soloBim: 1, salAll: true, salTipos: 'marcar, verdadero o falso, escribir un número, completar y un problema',
+  titulo: 'Evaluación de salida: Inecuaciones y sistemas de inecuaciones',
+  intro: 'Demuestra lo que aprendiste en las casitas de Inecuaciones y Sistemas de inecuaciones.',
+  fuente: 'Matemática · 3.°, 4.° y 5.° de secundaria · Competencia: Resuelve problemas de regularidad, equivalencia y cambio.',
+  hero: () => '', teo: [], ret: [], sal: INE_SAL, seed: INE_SEED, minRet: 0, compId: null, compCol: '',
+  retNombre: '', retTxt: '', msgFin: '¡Dominas las inecuaciones!', donde: 'Edificio grande «Evaluación de salida» en el mundo de Matemática (I bimestre).',
+  msgNivel: { AD: '¡Excelente! Dominas las inecuaciones y sus sistemas.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la regla del signo y los intervalos.', C: 'Aún estás empezando. Repasa las lecciones de las casitas y pide apoyo a tu docente.' } };
+const ineSalUnl = () => !!(S.me && S.me.bosses && bossDone('mat', SIN_TEMA));
+function ineSalSync() { const me = S.me; if (!me || !ineSalUnl() || !SESIONES.inecu.grados.includes(+me.grado)) return; me.ses = me.ses || {}; const d = me.ses.inecu = me.ses.inecu || { teo: 0, ret: {}, ans: {} }; if (!d.teo) { d.teo = 1; persist(); } }
+setInterval(ineSalSync, 3000);
+function ineSalOpen() {
+  if (!ineSalUnl()) { toast('🔒 Termina la última casita («' + SIN_TEMA + '»): vence a su jefe 🏆 y se abrirá tu evaluación de salida.'); return; }
+  ineSalSync(); DSX = SESIONES.inecu; dsSalIntro();
+}
+/* edificio grande en el mundo de Matemática */
+function buildIneSal(root, areaId, a, blds) {
+  if (areaId !== 'mat' || S.bim !== 1 || !S.me || !SESIONES.inecu.grados.includes(+S.me.grado)) return;
+  if (!S.retos.some(r => r.tema === SIN_TEMA && (r.grados || []).includes(+S.me.grado))) return;
+  const unl = ineSalUnl(), d = (S.me.ses || {}).inecu, sal = d && d.sal;
+  // busca un lugar libre entre el parque (r 17) y las casitas
+  let best = 0, bestD = -1;
+  for (let k = 0; k < 72; k++) { const ang = k / 72 * Math.PI * 2, x = Math.cos(ang) * 24, z = Math.sin(ang) * 24; if (z < 0 && Math.abs(x) < 8) continue; const dmin = Math.min(...blds.map(b => Math.hypot(b.x - AREA_CX - x, b.z - z)), ...areaCols.map(c => Math.hypot(c.x - AREA_CX - x, c.z - z) + 3)); if (dmin > bestD) { bestD = dmin; best = ang; } }
+  const x = Math.cos(best) * 24, z = Math.sin(best) * 24, g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); root.add(g);
+  const col = unl ? (sal ? '#22c55e' : '#f59e0b') : '#9ca3af';
+  bx(g, 7, 5.5, 5, unl ? '#fff7e6' : '#d1d5db', 0, 0, 0); pyr(g, 8.2, 6.2, 3, col, 5.5);
+  bx(g, 1.8, 2.8, 0.15, unl ? '#7c2d12' : '#6b7280', 0, 0, 2.55);
+  [-2.4, 2.4].forEach(px => bx(g, 0.6, 6.5, 0.6, col, px, 0, 2.7));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6), new THREE.MeshBasicMaterial({ map: spaceSignTexture('Evaluación de salida', unl ? (sal ? '✅ Nota ' + sal.nota + '/20 · ' + sal.nivel : '✨ ¡Ya puedes rendirla!') : '🔒 Termina la última casita', a.color, !unl) }));
+  sign.position.set(0, 4.1, 2.6); g.add(sign);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: stationTexture(unl ? (sal ? '🏆' : '📝') : '🔒', 'PRUEBA DE SALIDA', !unl) }));
+  sp.scale.set(5, 4.06, 1); sp.position.set(0, 11.6, 0); sp.userData.y0 = 11.6; g.add(sp); areaAnim.push(sp);
+  root.updateMatrixWorld(true);
+  const bp = { x: AREA_CX + x, z }; areaCols.push({ x: bp.x, z: bp.z, r: 4.3 }); blds.push(bp);
+  const door = { x: Math.sin(g.rotation.y) * 4.4, z: Math.cos(g.rotation.y) * 4.4 };
+  areaItems.push({ key: 'inesal', x: bp.x + door.x, z: bp.z + door.z, r: 3.2, label: unl ? (sal ? '🏆 Ver mi evaluación de salida (' + sal.nota + '/20)' : '📝 Rendir la EVALUACIÓN DE SALIDA') : '🔒 Evaluación de salida · termina la última casita', use: ineSalOpen });
+}
+
 const SES_TEMAS = new Set(Object.values(SESIONES).filter(X => !X.soloBim).map(X => X.area + '|' + X.tema));   // visibles en todos los bimestres
 const SES_OPEN = new Set(Object.values(SESIONES).map(X => X.area + '|' + X.tema));   // siempre desbloqueadas
 const sesDeTema = (a, t) => Object.values(SESIONES).find(X => X.area === a && X.tema === t);
 {
   const _lc = Store.loadContent.bind(Store);
-  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = CAN_SEED.concat(SIS_SEED).filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); const sid = new Set(SIS_SEED.map(r => r.id)); c.retos.forEach(r => { if (sid.has(r.id)) { r.tema = SIS_TEMA; r.bimestre = 1; } }); } return c; };
+  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = CAN_SEED.concat(SIS_SEED, INE_SEED).filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); const iid = new Set(INE_SEED.map(r => r.id)); c.retos.forEach(r => { if (iid.has(r.id)) r.bimestre = 1; }); if (Array.isArray(c.lecciones)) { const hl = new Set(c.lecciones.map(l => l.id)); INE_LESS.forEach(l => { if (!hl.has(l.id)) c.lecciones.push(l); }); } const sid = new Set(SIS_SEED.map(r => r.id)); c.retos.forEach(r => { if (sid.has(r.id)) { r.tema = SIS_TEMA; r.bimestre = 1; } }); } return c; };
 }
 /* botón aparte en la barra: aparece solo cuando ya puede rendir la evaluación de salida */
 {
@@ -7276,11 +7433,13 @@ $('#modalCard').addEventListener('click', e => {
     case 'home': openPets(); break;
     case 'buy': {
       const pet = PET_BY[v]; if (!pet || me.coins < pet.c || d.list.length >= PET_MAX || d.list.some(q => q.tipo === v)) return;
-      let nombre = (prompt('¿Cómo se llamará tu ' + pet.n.toLowerCase() + '?', pet.n) || pet.n).trim().slice(0, 16);
+      askText('¿Cómo se llamará tu ' + pet.n.toLowerCase() + '?', pet.n, { max: 16, ok: 'Adoptar' }).then(nm => { if (nm == null) return;
+      let nombre = (nm || pet.n).trim().slice(0, 16) || pet.n;
+      if (!S.me || me.coins < pet.c || d.list.length >= PET_MAX || d.list.some(q => q.tipo === v)) return;
       if (typeof Filtro !== 'undefined' && !Filtro.check(nombre).ok) { toast('Elige un nombre respetuoso.'); nombre = pet.n; }
       me.coins -= pet.c; d.list.push({ tipo: v, nombre, xp: 0, lle: 80, fel: 80, t: Date.now(), born: Date.now() }); d.act = d.list.length - 1;
       if (typeof bitLog === 'function') bitLog('petBuy', pet.e + ' ' + pet.n + ' «' + nombre + '» por ' + pet.c + ' monedas');
-      save(); petSpriteSync(true); beep(true); toast('🐾 ¡Bienvenido, ' + nombre + '!'); openPets(); break;
+      save(); petSpriteSync(true); beep(true); toast('🐾 ¡Bienvenido, ' + nombre + '!'); openPets(); }); break;
     }
     case 'feed': {
       const f = PET_FOOD.find(x => x.id === v); if (!p || !f || me.coins < f.c) return; petNow(p);
@@ -7294,7 +7453,7 @@ $('#modalCard').addEventListener('click', e => {
     case 'walk': { if (!p) return; p.paseo = p.paseo === false; save(); petSpriteSync(true); openPets(); break; }
     case 'gift': { if (!p || !petHappy(p) || p.reg === todayKey()) return; p.reg = todayKey(); me.coins += 5; save(); toast('🎁 ' + p.nombre + ' te regaló 5 monedas.'); openPets(); break; }
     case 'sel': { d.act = +v; save(); petSpriteSync(true); openPets(); break; }
-    case 'ren': { if (!p) return; const n = (prompt('Nuevo nombre para tu mascota:', p.nombre) || '').trim().slice(0, 16); if (!n) return; if (typeof Filtro !== 'undefined' && !Filtro.check(n).ok) { toast('Elige un nombre respetuoso.'); return; } p.nombre = n; save(); openPets(); break; }
+    case 'ren': { if (!p) return; askText('Nuevo nombre para tu mascota:', p.nombre, { max: 16, ok: 'Cambiar' }).then(nm => { const n = String(nm || '').trim().slice(0, 16); if (!n) return; if (typeof Filtro !== 'undefined' && !Filtro.check(n).ok) { toast('Elige un nombre respetuoso.'); return; } p.nombre = n; save(); openPets(); }); break; }
   }
 });
 /* la mascota gana crecimiento cuando el estudiante acierta un reto */
@@ -7997,7 +8156,7 @@ document.addEventListener('click', e => {
   const ro = $('#roHud'), h = document.createElement('div'); h.id = 'jzHud'; h.hidden = true;
   h.innerHTML = '<span id="jzTxt"></span><button class="btn sm mint" id="jzAct" hidden></button><button class="btn sm coral" id="jzExitBtn">Salir</button>'; ro.parentNode.insertBefore(h, ro.nextSibling);
   const qd = document.createElement('div'); qd.id = 'jzQ'; qd.hidden = true; ro.parentNode.insertBefore(qd, h.nextSibling);
-  $('#jzExitBtn').addEventListener('click', () => { if (!JZ) return; if (JZ.kind === 'ctf' && !JZ.over && !confirm('¿Salir de la partida? Tu equipo seguirá sin ti.')) return; const k = JZ.kind; jzExit(); closeModal(); if (k !== 'ctf') toast('Saliste del juego.'); });
+  $('#jzExitBtn').addEventListener('click', async () => { if (!JZ) return; if (JZ.kind === 'ctf' && !JZ.over && !(await askOk('¿Salir de la partida? Tu equipo seguirá sin ti.'))) return; if (!JZ) return; const k = JZ.kind; jzExit(); closeModal(); if (k !== 'ctf') toast('Saliste del juego.'); });
   $('#jzAct').addEventListener('click', () => { if (JZ) JZ.actReq = true; });
   $('#btnJump').addEventListener('pointerdown', e => { if (JZ) { e.preventDefault(); JZ.jumpReq = true; } });
   $('#btnZap').addEventListener('pointerdown', e => { if (JZ) { e.preventDefault(); JZ.actReq = true; } });
@@ -8044,7 +8203,9 @@ logout = (fn => function () {
     .then(() => { S.loggingOut = false; fn.apply(self, args); toast('✅ Progreso guardado. ¡Hasta pronto!'); saveChip(); })
     .catch(e => { console.warn(e); S.loggingOut = false; saveErrReport(me, e); fn.apply(self, args); toast('⚠️ No se pudo confirmar el guardado: queda una copia en esta computadora.'); saveChip(); });
 })(logout);
-enterPlay = (fn => function () { const r = fn.apply(this, arguments); saveChip(Store.mode === 'online' ? 'ok' : 'local'); return r; })(enterPlay);
+enterPlay = (fn => function () { const r = fn.apply(this, arguments); saveChip(Store.mode === 'online' ? 'ok' : 'local');
+  const me = S.me; if (me && me.team) Store.teamGet(me.team).then(t => { if (S.me === me && me.team && (!t || !(t.miembros || []).some(m => m.id === me.id))) { me.team = null; persist(true); toast('Tu equipo fue disuelto. Puedes crear uno nuevo en «Equipo».'); } }).catch(() => {});
+  return r; })(enterPlay);
 
 /* =====================================================================
    INICIO
