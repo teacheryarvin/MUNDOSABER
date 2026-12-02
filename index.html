@@ -310,6 +310,7 @@ body.jzjump #btnJump{display:block}body.jzshoot #btnZap{display:block}
     <div id="pinConfRow" hidden><label for="inPin2">Repite tu PIN</label><input id="inPin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••"></div>
     <div class="priv" id="pinMsg" hidden style="color:var(--ink)"></div>
     <button class="btn" type="submit" id="btnEnter">Entrar al mundo</button>
+    <div class="priv" style="text-align:center;opacity:.75">Versión del juego: <b>v20</b> · 02/12/2026</div>
     <div class="priv">Se guardan tu nombre, grado, sección, tu PIN (cifrado), tu progreso y un registro de tu actividad en el juego (ingresos, actividades y mensajes del chat) que tus docentes pueden revisar para cuidar la convivencia.</div>
   </form>
   <button class="linkbtn" id="btnDocente" type="button">Soy docente</button>
@@ -2879,7 +2880,7 @@ function tDatos() {
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Mundos por bimestre</h3><p class="mute" style="margin:0">Elige el bimestre en curso. Los estudiantes pueden viajar al mundo de ese bimestre y de los anteriores.</p><div class="row" style="align-items:end"><div><label for="cfgBim">Bimestre actual</label><select id="cfgBim">${[1, 2, 3, 4].map(b => `<option value="${b}" ${S.config.bimestreActual === b ? 'selected' : ''}>${ROMAN[b]} bimestre</option>`).join('')}</select></div><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" id="cfgAll" ${S.config.abrirTodos ? 'checked' : ''} style="width:auto"> Abrir todos los mundos</label><button class="btn sm mint" data-m="tcfg" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Evaluación de entrada y de salida</h3><p class="mute" style="margin:0">Abre la evaluación que quieres que rindan los estudiantes. Usa las mismas preguntas en ambas, sin mostrar las respuestas, y una sola vez por área. Así puedes medir cuánto mejoraron.</p><div class="row" style="align-items:end"><div><label for="cfgEv">Evaluación abierta</label><select id="cfgEv">${[['', 'Cerrada'], ['entrada', 'Entrada (diagnóstico)'], ['salida', 'Salida (final)']].map(([v, n]) => `<option value="${v}" ${(S.config.evalFase || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="cfgEvN">Preguntas por área</label><select id="cfgEvN">${[5, 8, 10, 12, 15].map(n => `<option ${(S.config.evalN || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><button class="btn sm mint" data-m="tev" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Áreas abiertas para los estudiantes</h3><p class="mute" style="margin:0">Marca las áreas a las que SÍ pueden entrar. Las desmarcadas quedan con 🔒 en la plaza, el obby, la arena, los duelos, las batallas y la evaluación. Los estudiantes ven el cambio la próxima vez que entren o actualicen la página.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${AREAS.map(a => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="arOn" value="${a.id}" ${areaOpen(a.id) ? 'checked' : ''} style="width:auto"> ${a.emoji} ${esc(a.nombre)}</label>`).join('')}</div><div class="row"><button class="btn sm mint" data-m="tareas">Guardar</button><button class="btn sm alt" data-m="tareasAll" data-v="1">Abrir todas</button><button class="btn sm alt" data-m="tareasAll" data-v="0">Cerrar todas</button></div></div>
-    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">🎮 Zona de juegos</h3><p class="mute" style="margin:0">Los juegos están <b>bloqueados</b> hasta que los habilites aquí. Marca los que SÍ pueden jugar.${TP.role === 'admin' ? '' : ' <b>Solo el administrador puede cambiar esta opción.</b>'}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${JZ_LIST.map(g => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="jzOn" value="${g.k}" ${jzOn(g.k) ? 'checked' : ''} ${TP.role === 'admin' ? '' : 'disabled'} style="width:auto"> ${g.e} ${g.n}</label>`).join('')}</div>${TP.role === 'admin' ? '<div class="row"><button class="btn sm mint" data-m="tjuegos">Guardar</button><button class="btn sm alt" data-m="tjuegosAll" data-v="1">Habilitar todos</button><button class="btn sm alt" data-m="tjuegosAll" data-v="0">Bloquear todos</button></div>' : ''}</div>
+    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">🎮 Zona de juegos <span class="mute" style="font-size:13px">· versión del juego v20</span></h3><p class="mute" style="margin:0">Los juegos están <b>bloqueados</b> hasta que los habilites aquí. Marca los que SÍ pueden jugar.${TP.role === 'admin' ? '' : ' <b>Solo el administrador puede cambiar esta opción.</b>'}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${JZ_LIST.map(g => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="jzOn" value="${g.k}" ${jzOn(g.k) ? 'checked' : ''} ${TP.role === 'admin' ? '' : 'disabled'} style="width:auto"> ${g.e} ${g.n}</label>`).join('')}</div>${TP.role === 'admin' ? '<div class="row"><button class="btn sm mint" data-m="tjuegos">Guardar</button><button class="btn sm alt" data-m="tjuegosAll" data-v="1">Habilitar todos</button><button class="btn sm alt" data-m="tjuegosAll" data-v="0">Bloquear todos</button></div>' : ''}</div>
     <div class="grid2" style="margin-top:12px">
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Respaldo de retos</h3><p class="mute" style="margin:0">Descarga todos los retos en un archivo o carga los de otro docente o equipo.</p><button class="btn sm" data-m="texp">Descargar retos (JSON)</button><input type="file" id="tImp" accept=".json,application/json" aria-label="Cargar retos desde un archivo JSON"></div>
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Para activar el modo en línea</h3><p class="mute" style="margin:0">Crea un proyecto de Firebase con Firestore y pega su configuración en la constante CONFIG.firebase, al inicio del código de este archivo. La clave docente también se cambia ahí (CONFIG.claveDocente).</p></div>
@@ -8165,7 +8166,7 @@ jzExit = function () {
 /* =========================== menú de juegos =========================== */
 function openJuegos() {
   const me = S.me; if (!me) return;
-  if (!JZ_LIST.some(g => jzOn(g.k))) { openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say" style="text-align:center;font-size:18px">🔒 Los juegos están bloqueados por ahora.<br><span class="mute">Tu docente los habilitará pronto. Mientras tanto, ¡sigue con los retos de las áreas!</span></div><div class="row"><button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffe8b0' }); return; }
+  if (!JZ_LIST.some(g => jzOn(g.k))) { openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say" style="text-align:center;font-size:18px">🔒 Los juegos están bloqueados por ahora.<br><span class="mute">Tu docente los habilitará pronto. Mientras tanto, ¡sigue con los retos de las áreas!</span><br><span class="mute" style="font-size:12px">Versión v20 · configuración revisada ${CFG_AT ? hhmm(CFG_AT) : '—'} ${Store.mode === 'online' ? '(en línea)' : '(solo esta computadora)'}</span></div><div class="row"><button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffe8b0' }); return; }
   const r = jzRec(), sel = (S.jzLast && S.jzLast.sel) || '';
   const card = (e, t, d, rec, btn) => `<div class="jzcard"><div class="jzce">${e}</div><div style="min-width:0"><h3>${t}</h3><div class="mute">${d}</div>${rec ? `<div class="tag" style="margin-top:4px">${rec}</div>` : ''}</div><div>${(m => m && !jzOn(m[1]) ? '<span class="tag" style="background:#e5e7eb">🔒 Bloqueado</span>' : btn)(/data-k="(\w+)"/.exec(btn))}</div></div>`;
   openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say">Juegos al estilo Roblox, Free Fire y Fortnite, pero ¡aquí se gana sabiendo! Primero <b>elige el área</b> de las preguntas y luego el juego:</div>
@@ -8259,9 +8260,9 @@ enterPlay = (fn => function () { const r = fn.apply(this, arguments); saveChip(S
    un juego, los estudiantes conectados lo ven al instante (sin reiniciar).
    ===================================================================== */
 let cfgUnsub = null;
-function cfgWatchStart() {
-  cfgWatchStop(); if (!S.me) return;
-  const apply = raw => {
+let CFG_AT = 0, CFG_SRC = '';
+function cfgApply(raw, src) {
+  {
     if (!S.me || !raw) return; const c = Store._cfgOf(raw), old = S.config || {};
     const offA = new Set(old.areasOff || []), offB = new Set(c.areasOff || []), jzA = new Set(old.juegosOn || []), jzB = new Set(c.juegosOn || []);
     const abiertas = AREAS.filter(a => offA.has(a.id) && !offB.has(a.id)), cerradas = AREAS.filter(a => !offA.has(a.id) && offB.has(a.id));
@@ -8275,18 +8276,34 @@ function cfgWatchStart() {
       if (typeof JZ !== 'undefined' && JZ && jzOff.some(g => g.k === JZ.kind)) { try { jzExit(); closeModal(); } catch (e) {} } }
     if (msgs.length) toast(msgs.join(' · '));
     // si el hub de juegos está abierto, se vuelve a dibujar con los cambios
-    if ((jzNew.length || jzOff.length) && $('#modalCard') && $('#modalCard').innerText.includes('Zona de juegos')) openJuegos();
-  };
+    if ((jzNew.length || jzOff.length) && $('#modalCard') && $('#modalCard').innerText.includes('Zona de juegos')) openJuegosNow();
+  }
+  CFG_AT = Date.now(); CFG_SRC = src || '';
+}
+/* lee la configuración directamente del servidor (respaldo por si la escucha en vivo falla) */
+async function cfgRefresh() {
+  if (!S.me) return;
+  try {
+    if (Store.mode === 'online') { const sn = await Promise.race([Store.db.collection('config').doc('main').get(), new Promise((_, r) => setTimeout(() => r(new Error('tiempo')), 5000))]); cfgApply(sn.exists ? sn.data() : null, 'lectura'); }
+    else cfgApply(JSON.parse(localStorage.getItem('ms_config') || 'null') || S.config, 'local');
+  } catch (e) { console.warn('No se pudo leer la configuración', e); }
+}
+function cfgWatchStart() {
+  cfgWatchStop(); if (!S.me) return;
+  const apply = raw => cfgApply(raw, 'vivo');
   if (Store.mode === 'online') {
-    try { cfgUnsub = Store.db.collection('config').doc('main').onSnapshot(sn => apply(sn.exists ? sn.data() : null), e => console.warn('config en vivo', e)); } catch (e) { console.warn(e); }
+    try { cfgUnsub = Store.db.collection('config').doc('main').onSnapshot(sn => apply(sn.exists ? sn.data() : null), e => { console.warn('config en vivo', e); S.cfgPoll = setInterval(cfgRefresh, 90000); }); } catch (e) { console.warn(e); }
   } else {
     const f = e => { if (!e || e.key === 'ms_config') { try { apply(JSON.parse(localStorage.getItem('ms_config') || 'null')); } catch (x) {} } };
     window.addEventListener('storage', f); cfgUnsub = () => window.removeEventListener('storage', f);
   }
 }
-function cfgWatchStop() { if (cfgUnsub) { try { cfgUnsub(); } catch (e) {} cfgUnsub = null; } }
+function cfgWatchStop() { clearInterval(S.cfgPoll); if (cfgUnsub) { try { cfgUnsub(); } catch (e) {} cfgUnsub = null; } }
 enterPlay = (fn => function () { const r = fn.apply(this, arguments); if (!S.teacher) cfgWatchStart(); return r; })(enterPlay);
 logout = (fn => function () { cfgWatchStop(); return fn.apply(this, arguments); })(logout);
+const openJuegosNow = openJuegos;
+openJuegos = function () { if (!S.me) return; if (Store.mode !== 'online') return openJuegosNow(); toast('🎮 Abriendo la zona de juegos…'); cfgRefresh().finally(() => { if (S.me) openJuegosNow(); }); };
+enterArea = (fn => function (id) { const self = this, args = arguments; if (!S.me || areaOpen(id) || Store.mode !== 'online') return fn.apply(self, args); cfgRefresh().finally(() => fn.apply(self, args)); })(enterArea);
 
 /* =====================================================================
    INICIO
