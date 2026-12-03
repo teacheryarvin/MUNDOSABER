@@ -232,6 +232,7 @@ body.acc-hc #modalCard{background:#fff!important;color:#000!important}body.acc-h
 #saveChip{position:absolute;left:14px;bottom:14px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:4px 10px;font-weight:900;font-size:12px;z-index:6}#saveChip.err{background:#ffd6d6}#saveChip.warn{background:#fff3c4}#saveChip[hidden]{display:none}
 .jzAreas{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:6px}.jzA{display:flex;gap:6px;align-items:center;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:7px 8px;font-weight:800;font-size:13px;cursor:pointer;text-align:left}.jzA span{font-size:18px}.jzA.on{background:var(--ac,#ffd166);box-shadow:0 0 0 3px #1d4ed8}.jzAreas.shake{animation:jzsh .4s}@keyframes jzsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #askBox{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:9999;padding:16px}#askBox .askc{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:16px;max-width:440px;width:100%;display:grid;gap:12px;box-shadow:0 8px 0 var(--ink)}#askBox .askm{font-weight:800;font-size:15px;line-height:1.4}#askBox input{width:100%}
+.pptab td,.pptab th{padding:6px 8px;text-align:left;font-size:14px}.pptab td.ppp{background:#e8fbef;font-weight:900;color:#15803d}
 #jzHud{position:absolute;left:50%;top:86px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);border-radius:14px;padding:6px 10px;font-weight:900;max-width:94vw;z-index:5}
 #jzHud[hidden],#jzQ[hidden]{display:none}
 #jzQ{position:absolute;left:50%;top:142px;transform:translateX(-50%);width:min(680px,94vw);background:#fff;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px;pointer-events:none;z-index:5;overflow:hidden}
@@ -310,7 +311,7 @@ body.jzjump #btnJump{display:block}body.jzshoot #btnZap{display:block}
     <div id="pinConfRow" hidden><label for="inPin2">Repite tu PIN</label><input id="inPin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••"></div>
     <div class="priv" id="pinMsg" hidden style="color:var(--ink)"></div>
     <button class="btn" type="submit" id="btnEnter">Entrar al mundo</button>
-    <div class="priv" style="text-align:center;opacity:.75">Versión del juego: <b>v20</b> · 02/12/2026</div>
+    <div class="priv" style="text-align:center;opacity:.75">Versión del juego: <b>v21</b> · 03/12/2026</div>
     <div class="priv">Se guardan tu nombre, grado, sección, tu PIN (cifrado), tu progreso y un registro de tu actividad en el juego (ingresos, actividades y mensajes del chat) que tus docentes pueden revisar para cuidar la convivencia.</div>
   </form>
   <button class="linkbtn" id="btnDocente" type="button">Soy docente</button>
@@ -2880,7 +2881,7 @@ function tDatos() {
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Mundos por bimestre</h3><p class="mute" style="margin:0">Elige el bimestre en curso. Los estudiantes pueden viajar al mundo de ese bimestre y de los anteriores.</p><div class="row" style="align-items:end"><div><label for="cfgBim">Bimestre actual</label><select id="cfgBim">${[1, 2, 3, 4].map(b => `<option value="${b}" ${S.config.bimestreActual === b ? 'selected' : ''}>${ROMAN[b]} bimestre</option>`).join('')}</select></div><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" id="cfgAll" ${S.config.abrirTodos ? 'checked' : ''} style="width:auto"> Abrir todos los mundos</label><button class="btn sm mint" data-m="tcfg" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Evaluación de entrada y de salida</h3><p class="mute" style="margin:0">Abre la evaluación que quieres que rindan los estudiantes. Usa las mismas preguntas en ambas, sin mostrar las respuestas, y una sola vez por área. Así puedes medir cuánto mejoraron.</p><div class="row" style="align-items:end"><div><label for="cfgEv">Evaluación abierta</label><select id="cfgEv">${[['', 'Cerrada'], ['entrada', 'Entrada (diagnóstico)'], ['salida', 'Salida (final)']].map(([v, n]) => `<option value="${v}" ${(S.config.evalFase || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="cfgEvN">Preguntas por área</label><select id="cfgEvN">${[5, 8, 10, 12, 15].map(n => `<option ${(S.config.evalN || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><button class="btn sm mint" data-m="tev" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Áreas abiertas para los estudiantes</h3><p class="mute" style="margin:0">Marca las áreas a las que SÍ pueden entrar. Las desmarcadas quedan con 🔒 en la plaza, el obby, la arena, los duelos, las batallas y la evaluación. Los estudiantes ven el cambio la próxima vez que entren o actualicen la página.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${AREAS.map(a => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="arOn" value="${a.id}" ${areaOpen(a.id) ? 'checked' : ''} style="width:auto"> ${a.emoji} ${esc(a.nombre)}</label>`).join('')}</div><div class="row"><button class="btn sm mint" data-m="tareas">Guardar</button><button class="btn sm alt" data-m="tareasAll" data-v="1">Abrir todas</button><button class="btn sm alt" data-m="tareasAll" data-v="0">Cerrar todas</button></div></div>
-    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">🎮 Zona de juegos <span class="mute" style="font-size:13px">· versión del juego v20</span></h3><p class="mute" style="margin:0">Los juegos están <b>bloqueados</b> hasta que los habilites aquí. Marca los que SÍ pueden jugar.${TP.role === 'admin' ? '' : ' <b>Solo el administrador puede cambiar esta opción.</b>'}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${JZ_LIST.map(g => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="jzOn" value="${g.k}" ${jzOn(g.k) ? 'checked' : ''} ${TP.role === 'admin' ? '' : 'disabled'} style="width:auto"> ${g.e} ${g.n}</label>`).join('')}</div>${TP.role === 'admin' ? '<div class="row"><button class="btn sm mint" data-m="tjuegos">Guardar</button><button class="btn sm alt" data-m="tjuegosAll" data-v="1">Habilitar todos</button><button class="btn sm alt" data-m="tjuegosAll" data-v="0">Bloquear todos</button></div>' : ''}</div>
+    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">🎮 Zona de juegos <span class="mute" style="font-size:13px">· versión del juego v21</span></h3><p class="mute" style="margin:0">Los juegos están <b>bloqueados</b> hasta que los habilites aquí. Marca los que SÍ pueden jugar.${TP.role === 'admin' ? '' : ' <b>Solo el administrador puede cambiar esta opción.</b>'}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${JZ_LIST.map(g => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="jzOn" value="${g.k}" ${jzOn(g.k) ? 'checked' : ''} ${TP.role === 'admin' ? '' : 'disabled'} style="width:auto"> ${g.e} ${g.n}</label>`).join('')}</div>${TP.role === 'admin' ? '<div class="row"><button class="btn sm mint" data-m="tjuegos">Guardar</button><button class="btn sm alt" data-m="tjuegosAll" data-v="1">Habilitar todos</button><button class="btn sm alt" data-m="tjuegosAll" data-v="0">Bloquear todos</button></div>' : ''}</div>
     <div class="grid2" style="margin-top:12px">
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Respaldo de retos</h3><p class="mute" style="margin:0">Descarga todos los retos en un archivo o carga los de otro docente o equipo.</p><button class="btn sm" data-m="texp">Descargar retos (JSON)</button><input type="file" id="tImp" accept=".json,application/json" aria-label="Cargar retos desde un archivo JSON"></div>
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Para activar el modo en línea</h3><p class="mute" style="margin:0">Crea un proyecto de Firebase con Firestore y pega su configuración en la constante CONFIG.firebase, al inicio del código de este archivo. La clave docente también se cambia ahí (CONFIG.claveDocente).</p></div>
@@ -6995,12 +6996,129 @@ function buildIneSal(root, areaId, a, blds) {
   areaItems.push({ key: 'inesal', x: bp.x + door.x, z: bp.z + door.z, r: 3.2, label: unl ? (sal ? '🏆 Ver mi evaluación de salida (' + sal.nota + '/20)' : '📝 Rendir la EVALUACIÓN DE SALIDA') : '🔒 Evaluación de salida · termina la última casita', use: ineSalOpen });
 }
 
+/* =====================================================================
+   SESIÓN DE INGLÉS · 4.° de secundaria · I bimestre
+   «Past participle» · dos niveles: 🟢 Nivel 1 (verbos regulares) y
+   🔵 Nivel 2 (verbos irregulares y present perfect).
+   Teoría → actividades (marcar, completar y responder) → evaluación de salida.
+   ===================================================================== */
+const PP_TEMA = 'Past participle';
+const PP_SEED = [];
+(() => {
+  const add = (id, tipo, enun, ops, corr, expl, dif) => { const o = Q('ing', [4], PP_TEMA, tipo, enun, ops, corr, expl, dif || 1); o.id = id; o.bimestre = 1; o.competencia = 'ing3'; PP_SEED.push(o); SEED.push(o); };
+  add('pp01', 'mcq', 'What is the past participle of «play»?', ['played', 'plaied', 'playing', 'plays'], 0, 'Regular verb: play + ed = played.');
+  add('pp02', 'mcq', 'What is the past participle of «study»?', ['studied', 'studyed', 'studing', 'studies'], 0, 'Consonante + y → ied: study → studied.');
+  add('pp03', 'mcq', 'What is the past participle of «live»?', ['lived', 'liveed', 'living', 'lives'], 0, 'Si termina en «e», solo agregamos «d»: lived.');
+  add('pp04', 'mcq', 'What is the past participle of «stop»?', ['stopped', 'stoped', 'stopping', 'stopt'], 0, 'Consonante-vocal-consonante: se duplica la última letra: stopped.');
+  add('pp05', 'mcq', 'What is the past participle of «go»?', ['gone', 'went', 'goed', 'going'], 0, 'Irregular: go – went – gone.');
+  add('pp06', 'mcq', 'What is the past participle of «eat»?', ['eaten', 'ate', 'eated', 'eating'], 0, 'Irregular: eat – ate – eaten.');
+  add('pp07', 'mcq', 'What is the past participle of «see»?', ['seen', 'saw', 'seed', 'seeing'], 0, 'Irregular: see – saw – seen.');
+  add('pp08', 'mcq', 'What is the past participle of «write»?', ['written', 'wrote', 'writed', 'writing'], 0, 'Irregular: write – wrote – written.');
+  add('pp09', 'vf', 'The past participle of «buy» is «bought».', null, true, 'buy – bought – bought (el pasado y el participio son iguales).');
+  add('pp10', 'vf', 'The past participle of «take» is «took».', null, false, '«took» es el pasado. El participio es «taken».');
+  add('pp11', 'vf', 'The past participle of «cut» is «cut».', null, true, 'cut – cut – cut: las tres formas son iguales.');
+  add('pp12', 'mcq', 'Choose the correct sentence.', ['She has finished her homework.', 'She have finished her homework.', 'She has finish her homework.', 'She finished has her homework.'], 0, 'He / She / It → has + past participle.', 2);
+  add('pp13', 'mcq', 'Complete: «We have ___ to Cusco twice.»', ['been', 'be', 'was', 'being'], 0, 'be – was/were – been. Present perfect: have + been.', 2);
+  add('pp14', 'mcq', 'Complete: «I have ___ that movie.» (see)', ['seen', 'saw', 'see', 'seeing'], 0, 'Después de have/has va el past participle: seen.', 2);
+  add('pp15', 'vf', 'In the sentence «They have played football», the past participle is «played».', null, true, 'have + played: «played» es el participio.', 2);
+  add('pp16', 'mcq', 'Which verb is IRREGULAR?', ['speak', 'clean', 'visit', 'watch'], 0, 'speak – spoke – spoken. Los otros agregan -ed.');
+})();
+
+const PP_G = {
+  hero: () => svgWrap('0 0 640 210', 'Las tres formas del verbo: base, pasado y past participle', `<rect x="2" y="2" width="636" height="206" rx="18" fill="#eaf6ff"/>
+    ${svgT(320, 30, 'The 3 forms of the verb · Las 3 formas del verbo', { fs: 19, fw: 900 })}
+    ${svgBox(24, 56, 170, 64, '#ffffff', ['BASE FORM', 'forma base'], { fs: 15 })}
+    ${svgBox(235, 56, 170, 64, '#fff3c4', ['PAST SIMPLE', 'pasado'], { fs: 15 })}
+    ${svgBox(446, 56, 170, 64, '#c9f2d8', ['PAST PARTICIPLE', 'participio'], { fs: 15 })}
+    ${svgArrow(196, 88, 231, 88, { w: 4 })}${svgArrow(407, 88, 442, 88, { w: 4 })}
+    ${svgT(109, 146, 'play · eat · go', { fs: 17, fw: 900, fill: '#2563eb' })}${svgT(320, 146, 'played · ate · went', { fs: 17, fw: 900, fill: '#b45309' })}${svgT(531, 146, 'played · eaten · gone', { fs: 17, fw: 900, fill: '#15803d' })}
+    ${svgT(320, 186, 'En español: jugado · comido · ido  (terminan en -ado / -ido)', { fs: 14, fw: 800, fill: '#475569' })}`),
+  pres: () => svgWrap('0 0 640 150', 'Present perfect: sujeto + have o has + past participle', `<rect x="2" y="2" width="636" height="146" rx="18" fill="#f3efff"/>
+    ${svgBox(20, 30, 150, 56, '#fff', ['I / You / We / They'], { fs: 14 })}${svgBox(190, 30, 110, 56, '#ffd6e0', ['have'], { fs: 20 })}${svgBox(320, 30, 150, 56, '#c9f2d8', ['past participle'], { fs: 15 })}${svgBox(490, 30, 130, 56, '#fff', ['…'], { fs: 20 })}
+    ${svgT(320, 108, 'He / She / It  +  has  +  past participle', { fs: 17, fw: 900, fill: '#7c3aed' })}
+    ${svgT(320, 132, 'I have eaten ceviche.  ·  She has visited Arequipa.', { fs: 15, fw: 800, fill: '#334155' })}`)
+};
+const ppTab = (head, rows) => `<div class="tbl" style="margin:6px 0"><table class="pptab"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i === 2 ? ' class="ppp"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const PP_TEO = [
+  { e: '📘', t: '¿Qué es el past participle?', h: () => PP_G.hero()
+    + dsP('Todo verbo en inglés tiene <b>3 formas</b>: la <b>forma base</b> (play), el <b>pasado simple</b> (played) y el <b>past participle</b> o participio pasado (played).')
+    + dsP('El <b>past participle</b> es como nuestras palabras terminadas en <b>-ado / -ido</b>: <i>jugado, comido, ido, visto</i>.')
+    + dsTip('Hoy trabajarás en <b>2 niveles</b>: 🟢 <b>Nivel 1</b> con verbos regulares y 🔵 <b>Nivel 2</b> con verbos irregulares y el present perfect.') },
+  { e: '🟢', t: 'Nivel 1 · Verbos regulares: agregamos -ed', h: () =>
+    dsP('En los <b>verbos regulares</b> el pasado y el past participle son <b>iguales</b>: se forman agregando <b>-ed</b>.')
+    + ppTab(['Regla', 'Base', 'Past participle', 'Significado'], [
+      ['Regla general: <b>+ ed</b>', 'play · work · clean', 'play<b>ed</b> · work<b>ed</b> · clean<b>ed</b>', 'jugado · trabajado · limpiado'],
+      ['Termina en <b>e</b>: solo <b>+ d</b>', 'live · dance · use', 'live<b>d</b> · dance<b>d</b> · use<b>d</b>', 'vivido · bailado · usado'],
+      ['Consonante + <b>y</b> → <b>ied</b>', 'study · cry · try', 'stud<b>ied</b> · cr<b>ied</b> · tr<b>ied</b>', 'estudiado · llorado · intentado'],
+      ['Vocal + <b>y</b>: solo <b>+ ed</b>', 'play · stay', 'play<b>ed</b> · stay<b>ed</b>', 'jugado · quedado'],
+      ['Consonante-vocal-consonante: <b>doblamos</b>', 'stop · plan', 'stop<b>ped</b> · plan<b>ned</b>', 'detenido · planeado']])
+    + dsTip('<b>Truco:</b> si el verbo es regular, ¡el past participle es igual al pasado! <i>visit → visited → visited</i>.') },
+  { e: '🔵', t: 'Nivel 2 · Verbos irregulares: ¡hay que aprenderlos!', h: () =>
+    dsP('Los <b>verbos irregulares</b> no usan -ed: cambian su forma. Estos son los más usados:')
+    + ppTab(['Base', 'Past simple', 'Past participle', 'Español'], [
+      ['be', 'was / were', 'been', 'sido / estado'], ['go', 'went', 'gone', 'ido'], ['eat', 'ate', 'eaten', 'comido'], ['see', 'saw', 'seen', 'visto'],
+      ['do', 'did', 'done', 'hecho'], ['write', 'wrote', 'written', 'escrito'], ['take', 'took', 'taken', 'tomado'], ['speak', 'spoke', 'spoken', 'hablado'],
+      ['drink', 'drank', 'drunk', 'bebido'], ['buy', 'bought', 'bought', 'comprado'], ['make', 'made', 'made', 'hecho'], ['lose', 'lost', 'lost', 'perdido'],
+      ['cut', 'cut', 'cut', 'cortado'], ['put', 'put', 'put', 'puesto']])
+    + dsTiles([['🟰', 'A – A – A', 'cut – cut – cut'], ['👯', 'A – B – B', 'buy – bought – bought'], ['🔀', 'A – B – C', 'go – went – gone']])
+    + dsTip('<b>¡Cuidado!</b> No confundas el pasado con el participio: <i>went</i> es pasado, <b>gone</b> es participio.') },
+  { e: '💬', t: '¿Para qué sirve? El present perfect', h: () => PP_G.pres()
+    + dsP('Usamos el past participle con <b>have / has</b> para hablar de <b>experiencias</b> o de acciones que <b>ya hicimos</b> (present perfect).')
+    + dsUl(['<b>I have visited</b> Lima. → He visitado Lima.', '<b>She has eaten</b> anticuchos. → Ella ha comido anticuchos.', '<b>We have finished</b> the project. → Hemos terminado el proyecto.', '<b>Have you ever seen</b> the sea? → <i>Yes, I have.</i> / <i>No, I haven\'t.</i>'])
+    + dsTip('<b>Fórmula:</b> I / You / We / They + <b>have</b> · He / She / It + <b>has</b> + <b>past participle</b>.') }
+];
+const N1 = t => '🟢 Nivel 1 · ' + t, N2 = t => '🔵 Nivel 2 · ' + t;
+const PP_RETOS = [
+  // 🟢 Nivel 1 · verbos regulares
+  { id: 'n1a', t: 'mcq', tag: N1('Marca'), q: 'What is the past participle of «clean»?', ops: ['cleaned', 'cleaning', 'cleans', 'cleant'], c: 0, ex: 'Regular: clean + ed = cleaned (limpiado).' },
+  { id: 'n1b', t: 'mcq', tag: N1('Marca'), q: 'What is the past participle of «study»?', ops: ['studied', 'studyed', 'studing', 'studies'], c: 0, ex: 'Consonante + y → ied: studied.' },
+  { id: 'n1c', t: 'fill', tag: N1('Completa'), q: 'Complete with the past participle.', parts: ['work → worked → ', 0, '   ·   live → lived → ', 1, '   ·   visit → visited → ', 2], ans: [['worked'], ['lived'], ['visited']], bank: ['worked', 'lived', 'visited', 'liveed', 'visitted'], ex: 'En los regulares el pasado y el participio son iguales.' },
+  { id: 'n1d', t: 'fill', tag: N1('Completa'), q: 'Complete with the past participle. ¡Ojo con la ortografía!', parts: ['cry → ', 0, '   ·   plan → ', 1, '   ·   dance → ', 2], ans: [['cried'], ['planned'], ['danced']], bank: ['cried', 'cryed', 'planned', 'planed', 'danced', 'danceed'], ex: 'cry → cried (y → ied) · plan → planned (se dobla la n) · dance → danced (+ d).' },
+  { id: 'n1e', t: 'clasif', tag: N1('Clasifica'), q: 'Is the verb regular (-ed) or irregular?', cats: ['Regular (-ed)', 'Irregular'], items: [['watch', 0], ['go', 1], ['help', 0], ['eat', 1], ['play', 0], ['write', 1]], ex: 'watch, help y play agregan -ed. go, eat y write cambian: gone, eaten, written.' },
+  { id: 'n1f', t: 'txt', tag: N1('Responde'), q: 'Write the past participle of the verb «finish».', groups: [['finished']], need: 1, max: 40, rows: 1, ph: 'Escribe una palabra', model: 'finished', ex: 'finish + ed = finished (terminado).' },
+  // 🔵 Nivel 2 · verbos irregulares y present perfect
+  { id: 'n2a', t: 'mcq', tag: N2('Marca'), q: 'What is the past participle of «go»?', ops: ['gone', 'went', 'goed', 'going'], c: 0, ex: 'go – went – gone. «went» es el pasado.' },
+  { id: 'n2b', t: 'fill', tag: N2('Completa'), q: 'Complete the irregular verbs.', parts: ['see – saw – ', 0, '   ·   write – wrote – ', 1, '   ·   buy – bought – ', 2], ans: [['seen'], ['written'], ['bought']], bank: ['seen', 'saw', 'written', 'wrote', 'bought', 'buyed'], ex: 'see – saw – seen · write – wrote – written · buy – bought – bought.' },
+  { id: 'n2c', t: 'mcq', tag: N2('Marca'), q: 'Choose the correct sentence.', ops: ['She has finished her homework.', 'She have finished her homework.', 'She has finish her homework.', 'She finished has her homework.'], c: 0, ex: 'He / She / It → has + past participle (finished).' },
+  { id: 'n2d', t: 'fill', tag: N2('Completa'), q: 'Complete with the past participle of the verb in brackets.', parts: ['I have ', 0, ' (see) that movie.   ·   They have ', 1, ' (go) to Cusco.   ·   We have ', 2, ' (eat) ceviche.'], ans: [['seen'], ['gone'], ['eaten']], bank: ['seen', 'saw', 'gone', 'went', 'eaten', 'ate'], ex: 'Después de have/has siempre va el past participle: seen, gone, eaten.' },
+  { id: 'n2e', t: 'txt', tag: N2('Responde'), q: 'Write the past participle of «write».', groups: [['written']], need: 1, max: 40, rows: 1, ph: 'Escribe una palabra', model: 'written', ex: 'write – wrote – written (con doble t).' },
+  { id: 'n2f', t: 'txt', tag: N2('Responde'), q: 'Answer the question: «Have you ever eaten ceviche?» (Yes, I have. / No, I haven\'t.)', groups: [['i have', 'i haven']], need: 1, max: 80, rows: 2, ph: 'Yes, I have. / No, I haven\'t.', model: 'Yes, I have. (o No, I haven\'t.)', ex: 'Respondemos con have: Yes, I have. / No, I haven\'t.' },
+  { id: 'n2g', t: 'caso', tag: N2('Lectura'), title: 'Reading: Sofía\'s summer', emo: '🏖️🐟☀️', story: 'This summer Sofía has visited Máncora with her family. She has eaten fresh fish, she has swum in the sea and she has taken a lot of photos. She has never seen such a beautiful beach!', subs: [
+    { id: 'n2g1', t: 'mcq', q: 'Where has Sofía been?', ops: ['Máncora', 'Cusco', 'Arequipa', 'Lima'], c: 0, ex: '«Sofía has visited Máncora».' },
+    { id: 'n2g2', t: 'vf', q: 'Sofía has taken a lot of photos.', c: true, ex: '«she has taken a lot of photos» ✓' },
+    { id: 'n2g3', t: 'mcq', q: 'Which word in the text is a past participle?', ops: ['eaten', 'summer', 'beach', 'family'], c: 0, ex: 'eaten es el participio de eat (también visited, swum, taken, seen).' }] },
+  { id: 'n2h', t: 'abierta', tag: N2('Escribe'), q: 'Write 2 sentences about things you have done this year. Use have + past participle.', min: 15, rows: 3, ph: 'I have learned… / I have visited…', model: 'Ejemplo: I have learned new English words. I have played football with my friends.' }
+];
+const PP_SAL = [
+  { id: 'ps1', t: 'mcq', q: 'What is the past participle of «watch»?', ops: ['watched', 'watching', 'watchet', 'watches'], c: 0, ex: 'Regular: watch + ed.' },
+  { id: 'ps2', t: 'mcq', q: 'What is the past participle of «take»?', ops: ['taken', 'took', 'taked', 'taking'], c: 0, ex: 'take – took – taken.' },
+  { id: 'ps3', t: 'vf', q: 'The past participle of «buy» is «bought».', c: true, ex: 'buy – bought – bought.' },
+  { id: 'ps4', t: 'vf', q: 'The past participle of «write» is «wrote».', c: false, ex: '«wrote» es el pasado; el participio es «written».' },
+  { id: 'ps5', t: 'fill', q: 'Complete with the past participle.', parts: ['dance → ', 0, '   ·   try → ', 1, '   ·   drink → ', 2], ans: [['danced'], ['tried'], ['drunk']], bank: ['danced', 'tried', 'tryed', 'drunk', 'drank'], ex: 'danced (+d) · tried (y → ied) · drunk (irregular: drink – drank – drunk).' },
+  { id: 'ps6', t: 'mcq', q: 'Complete: «We ___ never ___ to Arequipa.»', ops: ['have … been', 'has … been', 'have … be', 'are … been'], c: 0, ex: 'We + have + been (participio de be).' },
+  { id: 'ps7', t: 'fill', q: 'Complete with the past participle of the verb in brackets.', parts: ['He has ', 0, ' (do) his homework.   ·   I have ', 1, ' (lose) my keys.'], ans: [['done'], ['lost']], bank: ['done', 'did', 'lost', 'losed'], ex: 'do – did – done · lose – lost – lost.' },
+  { id: 'ps8', t: 'clasif', q: 'Is the verb regular (-ed) or irregular?', cats: ['Regular (-ed)', 'Irregular'], items: [['open', 0], ['speak', 1], ['cook', 0], ['see', 1]], ex: 'open y cook agregan -ed. speak → spoken, see → seen.' },
+  { id: 'ps9', t: 'txt', q: 'Write the past participle of «speak».', groups: [['spoken']], need: 1, max: 40, rows: 1, ph: 'Escribe una palabra', model: 'spoken', ex: 'speak – spoke – spoken.' },
+  { id: 'ps10', t: 'caso', title: 'Reading: The school trip', emo: '🏛️🚌📸', story: 'Our class has visited the museum in Lima. We have learned a lot about the Incas and we have taken many photos. Our teacher has said it was a great day.', subs: [
+    { id: 'ps10a', t: 'vf', q: 'The class has visited a park.', c: false, ex: 'They have visited the museum.' },
+    { id: 'ps10b', t: 'mcq', q: 'In the text, «taken» is the past participle of…', ops: ['take', 'talk', 'teach', 'tell'], c: 0, ex: 'take – took – taken.' },
+    { id: 'ps10c', t: 'txt', q: 'Write the past participle of «learn».', groups: [['learned', 'learnt']], need: 1, max: 40, rows: 1, model: 'learned', ex: 'learn + ed = learned.' }] }
+];
+SESIONES.ppart = { id: 'ppart', area: 'ing', tema: PP_TEMA, key: 'ing|' + PP_TEMA, comp: 'ing3', e: '🇬🇧', hub: 'Inglés · Past participle', grados: [4], nombre: 'sesión de past participle',
+  auto: false, soloBim: 1, salAll: true, salTipos: 'marcar, verdadero o falso, completar, clasificar, responder y una lectura',
+  titulo: 'Past participle: regular and irregular verbs (I bimestre)',
+  intro: 'Aprenderás a formar el past participle de los verbos regulares e irregulares y a usarlo con have / has. Trabajarás en dos niveles: 🟢 Nivel 1 y 🔵 Nivel 2. Cuando termines todo, se abrirá tu evaluación de salida.',
+  fuente: 'Inglés · 4.° de secundaria · Competencia: Escribe diversos tipos de textos en inglés como lengua extranjera.',
+  hero: () => PP_G.hero(), teo: PP_TEO, ret: PP_RETOS, sal: PP_SAL, seed: PP_SEED, minRet: PP_RETOS.length, compId: 'n2h', compCol: 'Sus oraciones',
+  retNombre: 'Actividades por niveles', retTxt: '🟢 Nivel 1 y 🔵 Nivel 2: marcar, completar, clasificar, responder y una lectura', msgFin: 'Great job! ¡Dominas el past participle!', donde: 'Está en el mundo de Inglés del I bimestre (4.° grado): casita «Past participle», puesto 📖 Aprende.',
+  msgNivel: { AD: 'Excellent! Dominas el past participle de verbos regulares e irregulares.', A: 'Very good! Lograste lo esperado.', B: 'Good try! Repasa la tabla de verbos irregulares.', C: 'Keep practicing! Vuelve a leer la teoría y pide apoyo a tu docente.' } };
+
 const SES_TEMAS = new Set(Object.values(SESIONES).filter(X => !X.soloBim).map(X => X.area + '|' + X.tema));   // visibles en todos los bimestres
 const SES_OPEN = new Set(Object.values(SESIONES).map(X => X.area + '|' + X.tema));   // siempre desbloqueadas
 const sesDeTema = (a, t) => Object.values(SESIONES).find(X => X.area === a && X.tema === t);
 {
   const _lc = Store.loadContent.bind(Store);
-  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = CAN_SEED.concat(SIS_SEED, INE_SEED).filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); const iid = new Set(INE_SEED.map(r => r.id)); c.retos.forEach(r => { if (iid.has(r.id)) r.bimestre = 1; }); if (Array.isArray(c.lecciones)) { const hl = new Set(c.lecciones.map(l => l.id)); INE_LESS.forEach(l => { if (!hl.has(l.id)) c.lecciones.push(l); }); } const sid = new Set(SIS_SEED.map(r => r.id)); c.retos.forEach(r => { if (sid.has(r.id)) { r.tema = SIS_TEMA; r.bimestre = 1; } }); } return c; };
+  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = CAN_SEED.concat(SIS_SEED, INE_SEED, PP_SEED).filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); const iid = new Set(INE_SEED.concat(PP_SEED).map(r => r.id)); c.retos.forEach(r => { if (iid.has(r.id)) r.bimestre = 1; }); if (Array.isArray(c.lecciones)) { const hl = new Set(c.lecciones.map(l => l.id)); INE_LESS.forEach(l => { if (!hl.has(l.id)) c.lecciones.push(l); }); } const sid = new Set(SIS_SEED.map(r => r.id)); c.retos.forEach(r => { if (sid.has(r.id)) { r.tema = SIS_TEMA; r.bimestre = 1; } }); } return c; };
 }
 /* botón aparte en la barra: aparece solo cuando ya puede rendir la evaluación de salida */
 {
@@ -8166,7 +8284,7 @@ jzExit = function () {
 /* =========================== menú de juegos =========================== */
 function openJuegos() {
   const me = S.me; if (!me) return;
-  if (!JZ_LIST.some(g => jzOn(g.k))) { openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say" style="text-align:center;font-size:18px">🔒 Los juegos están bloqueados por ahora.<br><span class="mute">Tu docente los habilitará pronto. Mientras tanto, ¡sigue con los retos de las áreas!</span><br><span class="mute" style="font-size:12px">Versión v20 · configuración revisada ${CFG_AT ? hhmm(CFG_AT) : '—'} ${Store.mode === 'online' ? '(en línea)' : '(solo esta computadora)'}</span></div><div class="row"><button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffe8b0' }); return; }
+  if (!JZ_LIST.some(g => jzOn(g.k))) { openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say" style="text-align:center;font-size:18px">🔒 Los juegos están bloqueados por ahora.<br><span class="mute">Tu docente los habilitará pronto. Mientras tanto, ¡sigue con los retos de las áreas!</span><br><span class="mute" style="font-size:12px">Versión v21 · configuración revisada ${CFG_AT ? hhmm(CFG_AT) : '—'} ${Store.mode === 'online' ? '(en línea)' : '(solo esta computadora)'}</span></div><div class="row"><button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffe8b0' }); return; }
   const r = jzRec(), sel = (S.jzLast && S.jzLast.sel) || '';
   const card = (e, t, d, rec, btn) => `<div class="jzcard"><div class="jzce">${e}</div><div style="min-width:0"><h3>${t}</h3><div class="mute">${d}</div>${rec ? `<div class="tag" style="margin-top:4px">${rec}</div>` : ''}</div><div>${(m => m && !jzOn(m[1]) ? '<span class="tag" style="background:#e5e7eb">🔒 Bloqueado</span>' : btn)(/data-k="(\w+)"/.exec(btn))}</div></div>`;
   openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say">Juegos al estilo Roblox, Free Fire y Fortnite, pero ¡aquí se gana sabiendo! Primero <b>elige el área</b> de las preguntas y luego el juego:</div>
