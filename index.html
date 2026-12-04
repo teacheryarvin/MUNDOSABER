@@ -311,7 +311,7 @@ body.jzjump #btnJump{display:block}body.jzshoot #btnZap{display:block}
     <div id="pinConfRow" hidden><label for="inPin2">Repite tu PIN</label><input id="inPin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="••••"></div>
     <div class="priv" id="pinMsg" hidden style="color:var(--ink)"></div>
     <button class="btn" type="submit" id="btnEnter">Entrar al mundo</button>
-    <div class="priv" style="text-align:center;opacity:.75">Versión del juego: <b>v21</b> · 03/12/2026</div>
+    <div class="priv" style="text-align:center;opacity:.75">Versión del juego: <b>v23</b> · 04/12/2026</div>
     <div class="priv">Se guardan tu nombre, grado, sección, tu PIN (cifrado), tu progreso y un registro de tu actividad en el juego (ingresos, actividades y mensajes del chat) que tus docentes pueden revisar para cuidar la convivencia.</div>
   </form>
   <button class="linkbtn" id="btnDocente" type="button">Soy docente</button>
@@ -2628,10 +2628,10 @@ async function docenteLogin() {
 function openDocente(tab) {
   if (tab) T.tab = tab;
   const adm = TP.role === 'admin';
-  const tabs = [['bitacora', '📋 Bitácora'], ['notas', '📊 Calificaciones'], ['monitor', '👁️ Monitor de chat'], ['retos', 'Retos por tema'], ['lecciones', 'Lecciones'], ['juegos', 'Juegos'], ['equipos', 'Equipos'], ...(adm ? [['seguridad', 'Seguridad y chat']] : []), ['conectados', 'Conectados ahora'], ['progreso', 'Progreso de estudiantes'], ...(adm && Store.mode === 'online' ? [['docentes', 'Docentes']] : []), ...(adm ? [['datos', 'Datos y respaldo']] : [])];
+  const tabs = [['bitacora', '📋 Bitácora'], ['notas', '📊 Calificaciones'], ['salidas', '📝 Pruebas de salida'], ['monitor', '👁️ Monitor de chat'], ['retos', 'Retos por tema'], ['lecciones', 'Lecciones'], ['juegos', 'Juegos'], ['equipos', 'Equipos'], ...(adm ? [['seguridad', 'Seguridad y chat']] : []), ['conectados', 'Conectados ahora'], ['progreso', 'Progreso de estudiantes'], ...(adm && Store.mode === 'online' ? [['docentes', 'Docentes']] : []), ...(adm ? [['datos', 'Datos y respaldo']] : [])];
   if (!tabs.some(t => t[0] === T.tab)) T.tab = 'retos';
   openModal(`${mhead('👩‍🏫', 'Panel docente')}<div class="mbody"><div class="tabs">${tabs.map(([id, n]) => `<button class="chip ${T.tab === id ? 'on' : ''}" data-m="ttab" data-t="${id}">${n}</button>`).join('')}</div><div id="tBody"></div></div>`, { wide: true, color: '#c7e9ff' });
-  if (T.tab === 'bitacora') tBitacora(); else if (T.tab === 'notas') tNotas(); else if (T.tab === 'monitor') tMonitor(); else if (T.tab === 'retos') tRetos(); else if (T.tab === 'lecciones') tLecciones(); else if (T.tab === 'juegos') tJuegos(); else if (T.tab === 'equipos') tEquipos(); else if (T.tab === 'seguridad') tSeguridad(); else if (T.tab === 'conectados') tConectados(); else if (T.tab === 'progreso') tProgreso(); else if (T.tab === 'docentes') tDocentes(); else tDatos();
+  if (T.tab === 'bitacora') tBitacora(); else if (T.tab === 'notas') tNotas(); else if (T.tab === 'salidas') tSalidas(); else if (T.tab === 'monitor') tMonitor(); else if (T.tab === 'retos') tRetos(); else if (T.tab === 'lecciones') tLecciones(); else if (T.tab === 'juegos') tJuegos(); else if (T.tab === 'equipos') tEquipos(); else if (T.tab === 'seguridad') tSeguridad(); else if (T.tab === 'conectados') tConectados(); else if (T.tab === 'progreso') tProgreso(); else if (T.tab === 'docentes') tDocentes(); else tDatos();
 }
 const tipoName = { mcq: 'Opción múltiple', vf: 'Verdadero / falso', num: 'Respuesta numérica' };
 function tRetos() {
@@ -2710,6 +2710,65 @@ async function saveRetoForm() {
     toast('Reto guardado.'); tRetos();
   } catch (e) { console.error(e); toast('No se pudo guardar el reto.'); }
 }
+/* =====================================================================
+   PANEL DOCENTE · 📝 Pruebas de salida por área
+   Elige un área y ve sus evaluaciones de salida: las preguntas con sus
+   respuestas correctas (vista previa, no guarda nada) y los resultados.
+   ===================================================================== */
+async function tSalidas() {
+  const box = $('#tBody'); if (!box) return;
+  const conSal = AREAS.filter(a => Object.values(SESIONES).some(X => X.area === a.id && X.sal && X.sal.length));
+  if (!T.salA || !AREAS.some(a => a.id === T.salA)) T.salA = (conSal[0] || AREAS[0]).id;
+  const ar = areaById(T.salA), lista = Object.values(SESIONES).filter(X => X.area === T.salA && X.sal && X.sal.length);
+  box.innerHTML = `<div style="display:grid;gap:12px">
+    <div><b>Elige el área</b> <span class="mute">(las que tienen 📝 ya tienen evaluación de salida)</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${AREAS.map(a => { const n = Object.values(SESIONES).filter(X => X.area === a.id && X.sal && X.sal.length).length; return `<button class="chip ${T.salA === a.id ? 'on' : ''}" data-m="salArea" data-v="${a.id}">${a.emoji} ${esc(a.nombre)}${n ? ' · 📝 ' + n : ''}</button>`; }).join('')}</div></div>
+    <h3 style="font-size:22px;margin:0">${ar.emoji} ${esc(ar.nombre)} · evaluaciones de salida</h3>
+    ${lista.length ? lista.map(X => { const nq = X.sal.length, pts = dsPoints(X.sal); return `<div class="panel" style="padding:14px;display:grid;gap:8px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b style="font-size:17px">${X.e} ${esc(X.titulo || X.tema)}</b><div class="mute">${X.grados ? 'Para ' + X.grados.join('.°, ') + '.° grado' : 'Para todos los grados'} · ${nq} preguntas (${pts} puntos calificables) · ${esc(X.salTipos || '')}</div><div class="mute" style="font-size:13px">📍 ${esc(X.donde || '')}</div></div><div class="row" style="margin:0"><button class="btn sm mint" data-m="salVer" data-v="${X.id}">👁️ Ver la prueba</button><button class="btn sm alt" data-m="salRes" data-v="${X.id}">📊 Resultados</button></div></div><div id="salRes_${X.id}"></div></div>`; }).join('')
+      : `<div class="say">Esta área todavía no tiene evaluaciones de salida. Las áreas que ya tienen son: <b>${conSal.map(a => a.emoji + ' ' + esc(a.nombre)).join(', ') || '—'}</b>.</div>`}
+  </div>`;
+}
+/* vista previa de la prueba: preguntas + respuesta correcta + explicación (no guarda nada) */
+function salPreview(id) {
+  const X = SESIONES[id]; if (!X) return; const prev = DSX; DSX = X;
+  const item = (it, n) => {
+    let body = '';
+    if (it.t === 'caso') body = `<div class="dscase"><div class="dscase-h"><span class="dscase-e">${it.emo || '📄'}</span><h3>${n}. ${esc(it.title)}</h3></div><p>${esc(it.story)}</p></div>` + it.subs.map((s, j) => `<div class="dssub" style="margin-left:10px">${item(s, n + '.' + (j + 1))}</div>`).join('');
+    else {
+      const tipo = { num: 'Escribe un número', xy: 'Resuelve x e y', mcq: 'Marca', vf: 'Verdadero o falso', txt: 'Respuesta corta', abierta: 'Respuesta libre (no se califica)', tabla: 'Completa la tabla', fill: 'Completa', clasif: 'Clasifica', orden: 'Ordena' }[it.t] || it.t;
+      const head = `<div class="mute" style="font-size:13px">${tipo}</div><div style="font-weight:900;font-size:16px">${n}. ${esc(it.q)}</div>${it.sis ? dsSis(it.sis) : ''}${it.fig ? it.fig() : ''}`;
+      let ans = '';
+      if (it.t === 'mcq') ans = `<div style="display:grid;gap:4px">${it.ops.map((o, i) => `<div style="padding:6px 10px;border-radius:10px;border:2px solid ${i === it.c ? '#16a34a' : '#d1d5db'};background:${i === it.c ? '#dcfce7' : '#fff'};font-weight:${i === it.c ? 900 : 600}">${'abcd'[i]}) ${esc(o)} ${i === it.c ? '✅' : ''}</div>`).join('')}</div>`;
+      else if (it.t === 'fill') ans = `<div>${it.parts.map(x => typeof x === 'number' ? `<b style="background:#dcfce7;border-radius:6px;padding:1px 6px">${esc(it.ans[x][0])}</b>` : esc(x)).join('')}</div>${it.bank ? `<div class="mute" style="font-size:13px">Banco: ${it.bank.map(esc).join(' · ')}</div>` : ''}${it.ans.some(a => a.length > 1) ? `<div class="mute" style="font-size:13px">También se aceptan: ${it.ans.map(a => a.slice(1).join(', ')).filter(Boolean).map(esc).join(' · ')}</div>` : ''}`;
+      else if (it.t === 'txt') ans = `<div>✅ Respuesta modelo: <b>${esc(it.model || '')}</b></div><div class="mute" style="font-size:13px">Se acepta si menciona: ${it.groups.map(g => g.map(esc).join(' / ')).join(' + ')}${it.need && it.need < it.groups.length ? ' (al menos ' + it.need + ' idea(s))' : ''}</div>`;
+      else if (it.t === 'abierta') ans = `<div class="mute">Respuesta libre (mínimo ${it.min || 5} letras). ${esc(it.model || '')}</div>`;
+      else ans = `<div>✅ ${dsRightHtml(it)}</div>`;
+      body = head + ans + (it.ex ? `<div class="mute" style="font-size:13px">💡 ${esc(it.ex)}</div>` : '');
+    }
+    return `<div class="panel" style="padding:10px 12px;display:grid;gap:6px;margin-bottom:8px">${body}</div>`;
+  };
+  try {
+    openModal(`${mhead('👁️', 'Vista previa · ' + (X.titulo || X.tema))}<div class="mbody"><div class="say" style="margin:0">Vista del docente: aquí ves <b>las preguntas con sus respuestas correctas</b>. No se guarda ninguna nota. ${X.grados ? 'Para ' + X.grados.join('.°, ') + '.° grado.' : ''} Puntos calificables: <b>${dsPoints(X.sal)}</b>.</div>
+      ${X.sal.map((it, i) => item(it, i + 1)).join('')}
+      <div class="row"><button class="btn alt" data-m="salVolver">← Volver a las pruebas de salida</button><button class="btn" data-m="salPrint">🖨️ Imprimir</button></div></div>`, { wide: true, color: areaById(X.area).color });
+  } finally { DSX = prev; }
+}
+async function salResultados(id) {
+  const X = SESIONES[id], box = $('#salRes_' + id); if (!X || !box) return;
+  if (box.innerHTML) { box.innerHTML = ''; return; }
+  box.innerHTML = '<p class="mute">Cargando…</p>';
+  let all = []; try { all = await Store.allStudents(); } catch (e) { box.innerHTML = '<p>No se pudo leer el progreso.</p>'; return; }
+  const list = all.filter(x => aulaOk(x.grado, x.seccion)).sort((a, b) => a.apellidos.localeCompare(b.apellidos));
+  box.innerHTML = sesTeacherBlock(list, X) || '<p class="mute">Todavía ningún estudiante ha iniciado esta evaluación.</p>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-m="salArea"],[data-m="salVer"],[data-m="salRes"],[data-m="salVolver"],[data-m="salPrint"]'); if (!b) return;
+  e.stopPropagation(); const m = b.dataset.m;
+  if (m === 'salArea') { T.salA = b.dataset.v; tSalidas(); }
+  else if (m === 'salVer') salPreview(b.dataset.v);
+  else if (m === 'salRes') salResultados(b.dataset.v);
+  else if (m === 'salVolver') { T.tab = 'salidas'; openDocente('salidas'); }
+  else if (m === 'salPrint') { const w = window.open('', '_blank'); if (!w) { toast('Tu navegador bloqueó la ventana de impresión.'); return; } w.document.write('<html><head><title>Prueba de salida</title><style>body{font-family:Arial,sans-serif;padding:20px}.panel{border:1px solid #999;border-radius:8px;margin:8px 0;padding:8px}svg{max-width:420px}</style></head><body>' + $('#modalCard .mbody').innerHTML + '</body></html>'); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
+}, true);
 async function tProgreso() {
   const box = $('#tBody'); box.innerHTML = '<p class="mute">Cargando…</p>';
   let all = []; try { all = await Store.allStudents(); } catch (e) { box.innerHTML = '<p>No se pudo leer el progreso.</p>'; return; }
@@ -2881,7 +2940,7 @@ function tDatos() {
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Mundos por bimestre</h3><p class="mute" style="margin:0">Elige el bimestre en curso. Los estudiantes pueden viajar al mundo de ese bimestre y de los anteriores.</p><div class="row" style="align-items:end"><div><label for="cfgBim">Bimestre actual</label><select id="cfgBim">${[1, 2, 3, 4].map(b => `<option value="${b}" ${S.config.bimestreActual === b ? 'selected' : ''}>${ROMAN[b]} bimestre</option>`).join('')}</select></div><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" id="cfgAll" ${S.config.abrirTodos ? 'checked' : ''} style="width:auto"> Abrir todos los mundos</label><button class="btn sm mint" data-m="tcfg" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Evaluación de entrada y de salida</h3><p class="mute" style="margin:0">Abre la evaluación que quieres que rindan los estudiantes. Usa las mismas preguntas en ambas, sin mostrar las respuestas, y una sola vez por área. Así puedes medir cuánto mejoraron.</p><div class="row" style="align-items:end"><div><label for="cfgEv">Evaluación abierta</label><select id="cfgEv">${[['', 'Cerrada'], ['entrada', 'Entrada (diagnóstico)'], ['salida', 'Salida (final)']].map(([v, n]) => `<option value="${v}" ${(S.config.evalFase || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="cfgEvN">Preguntas por área</label><select id="cfgEvN">${[5, 8, 10, 12, 15].map(n => `<option ${(S.config.evalN || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><button class="btn sm mint" data-m="tev" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Áreas abiertas para los estudiantes</h3><p class="mute" style="margin:0">Marca las áreas a las que SÍ pueden entrar. Las desmarcadas quedan con 🔒 en la plaza, el obby, la arena, los duelos, las batallas y la evaluación. Los estudiantes ven el cambio la próxima vez que entren o actualicen la página.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${AREAS.map(a => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="arOn" value="${a.id}" ${areaOpen(a.id) ? 'checked' : ''} style="width:auto"> ${a.emoji} ${esc(a.nombre)}</label>`).join('')}</div><div class="row"><button class="btn sm mint" data-m="tareas">Guardar</button><button class="btn sm alt" data-m="tareasAll" data-v="1">Abrir todas</button><button class="btn sm alt" data-m="tareasAll" data-v="0">Cerrar todas</button></div></div>
-    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">🎮 Zona de juegos <span class="mute" style="font-size:13px">· versión del juego v21</span></h3><p class="mute" style="margin:0">Los juegos están <b>bloqueados</b> hasta que los habilites aquí. Marca los que SÍ pueden jugar.${TP.role === 'admin' ? '' : ' <b>Solo el administrador puede cambiar esta opción.</b>'}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${JZ_LIST.map(g => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="jzOn" value="${g.k}" ${jzOn(g.k) ? 'checked' : ''} ${TP.role === 'admin' ? '' : 'disabled'} style="width:auto"> ${g.e} ${g.n}</label>`).join('')}</div>${TP.role === 'admin' ? '<div class="row"><button class="btn sm mint" data-m="tjuegos">Guardar</button><button class="btn sm alt" data-m="tjuegosAll" data-v="1">Habilitar todos</button><button class="btn sm alt" data-m="tjuegosAll" data-v="0">Bloquear todos</button></div>' : ''}</div>
+    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">🎮 Zona de juegos <span class="mute" style="font-size:13px">· versión del juego v23</span></h3><p class="mute" style="margin:0">Los juegos están <b>bloqueados</b> hasta que los habilites aquí. Marca los que SÍ pueden jugar.${TP.role === 'admin' ? '' : ' <b>Solo el administrador puede cambiar esta opción.</b>'}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${JZ_LIST.map(g => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="jzOn" value="${g.k}" ${jzOn(g.k) ? 'checked' : ''} ${TP.role === 'admin' ? '' : 'disabled'} style="width:auto"> ${g.e} ${g.n}</label>`).join('')}</div>${TP.role === 'admin' ? '<div class="row"><button class="btn sm mint" data-m="tjuegos">Guardar</button><button class="btn sm alt" data-m="tjuegosAll" data-v="1">Habilitar todos</button><button class="btn sm alt" data-m="tjuegosAll" data-v="0">Bloquear todos</button></div>' : ''}</div>
     <div class="grid2" style="margin-top:12px">
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Respaldo de retos</h3><p class="mute" style="margin:0">Descarga todos los retos en un archivo o carga los de otro docente o equipo.</p><button class="btn sm" data-m="texp">Descargar retos (JSON)</button><input type="file" id="tImp" accept=".json,application/json" aria-label="Cargar retos desde un archivo JSON"></div>
       <div class="panel" style="padding:14px;display:grid;gap:8px"><h3 style="font-size:20px">Para activar el modo en línea</h3><p class="mute" style="margin:0">Crea un proyecto de Firebase con Firestore y pega su configuración en la constante CONFIG.firebase, al inicio del código de este archivo. La clave docente también se cambia ahí (CONFIG.claveDocente).</p></div>
@@ -6585,7 +6644,7 @@ $('#modalCard').addEventListener('click', e => {
   const d = b.dataset, s = S.ds; if (d.ses && SESIONES[d.ses]) DSX = SESIONES[d.ses];
   switch (d.ds) {
     case 'hub': if (DSX && DSX.soloSal && !d.ses) { closeModal(); break; } openDisc(d.ses || null); break;
-    case 'teo': if (DSX && DSX.soloSal) { openLeccion('mat', INE_TEMA); break; } { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
+    case 'teo': if (DSX && DSX.soloSal) { if (DSX.id === 'tut4') openLeccion('tut', T4A); else openLeccion('mat', INE_TEMA); break; } { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
     case 'teoN': dsTeo(s.i + 1); break;
     case 'teoP': dsTeo(s.i - 1); break;
     case 'teoFin': dsTeoFin(); break;
@@ -6966,18 +7025,25 @@ SESIONES.inecu = { id: 'inecu', area: 'mat', tema: 'Inecuaciones y sistemas', ke
   hero: () => '', teo: [], ret: [], sal: INE_SAL, seed: INE_SEED, minRet: 0, compId: null, compCol: '',
   retNombre: '', retTxt: '', msgFin: '¡Dominas las inecuaciones!', donde: 'Edificio grande «Evaluación de salida» en el mundo de Matemática (I bimestre).',
   msgNivel: { AD: '¡Excelente! Dominas las inecuaciones y sus sistemas.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa la regla del signo y los intervalos.', C: 'Aún estás empezando. Repasa las lecciones de las casitas y pide apoyo a tu docente.' } };
-const ineSalUnl = () => !!(S.me && S.me.bosses && bossDone('mat', SIN_TEMA));
-function ineSalSync() { const me = S.me; if (!me || !ineSalUnl() || !SESIONES.inecu.grados.includes(+me.grado)) return; me.ses = me.ses || {}; const d = me.ses.inecu = me.ses.inecu || { teo: 0, ret: {}, ans: {} }; if (!d.teo) { d.teo = 1; persist(); } }
+/* edificios de evaluación de salida: se abren al vencer al jefe de la última casita */
+const SAL_BLDS = [
+  { ses: 'inecu', area: 'mat', bim: 1, last: () => SIN_TEMA, ok: () => S.retos.some(r => r.tema === SIN_TEMA && (r.grados || []).includes(+S.me.grado)) },
+  { ses: 'tut4', area: 'tut', bim: 0, last: () => T4B, ok: () => +S.me.grado === 4 }
+];
+const salBldUnl = B => !!(S.me && S.me.bosses && bossDone(B.area, B.last()));
+const ineSalUnl = () => salBldUnl(SAL_BLDS[0]);
+function ineSalSync() { const me = S.me; if (!me) return; SAL_BLDS.forEach(B => { const X = SESIONES[B.ses]; if (!X || !X.grados.includes(+me.grado) || !salBldUnl(B)) return; me.ses = me.ses || {}; const d = me.ses[B.ses] = me.ses[B.ses] || { teo: 0, ret: {}, ans: {} }; if (!d.teo) { d.teo = 1; persist(); } }); }
 setInterval(ineSalSync, 3000);
-function ineSalOpen() {
-  if (!ineSalUnl()) { toast('🔒 Termina la última casita («' + SIN_TEMA + '»): vence a su jefe 🏆 y se abrirá tu evaluación de salida.'); return; }
-  ineSalSync(); DSX = SESIONES.inecu; dsSalIntro();
+function salBldOpen(B) {
+  if (!salBldUnl(B)) { toast('🔒 Termina la última casita («' + B.last() + '»): vence a su jefe 🏆 y se abrirá tu evaluación de salida.'); return; }
+  ineSalSync(); DSX = SESIONES[B.ses]; dsSalIntro();
 }
+const ineSalOpen = () => salBldOpen(SAL_BLDS[0]);
 /* edificio grande en el mundo de Matemática */
 function buildIneSal(root, areaId, a, blds) {
-  if (areaId !== 'mat' || S.bim !== 1 || !S.me || !SESIONES.inecu.grados.includes(+S.me.grado)) return;
-  if (!S.retos.some(r => r.tema === SIN_TEMA && (r.grados || []).includes(+S.me.grado))) return;
-  const unl = ineSalUnl(), d = (S.me.ses || {}).inecu, sal = d && d.sal;
+  if (!S.me) return;
+  const B = SAL_BLDS.find(b => b.area === areaId && (!b.bim || b.bim === S.bim) && SESIONES[b.ses].grados.includes(+S.me.grado) && b.ok()); if (!B) return;
+  const unl = salBldUnl(B), d = (S.me.ses || {})[B.ses], sal = d && d.sal;
   // busca un lugar libre entre el parque (r 17) y las casitas
   let best = 0, bestD = -1;
   for (let k = 0; k < 72; k++) { const ang = k / 72 * Math.PI * 2, x = Math.cos(ang) * 24, z = Math.sin(ang) * 24; if (z < 0 && Math.abs(x) < 8) continue; const dmin = Math.min(...blds.map(b => Math.hypot(b.x - AREA_CX - x, b.z - z)), ...areaCols.map(c => Math.hypot(c.x - AREA_CX - x, c.z - z) + 3)); if (dmin > bestD) { bestD = dmin; best = ang; } }
@@ -6993,7 +7059,7 @@ function buildIneSal(root, areaId, a, blds) {
   root.updateMatrixWorld(true);
   const bp = { x: AREA_CX + x, z }; areaCols.push({ x: bp.x, z: bp.z, r: 4.3 }); blds.push(bp);
   const door = { x: Math.sin(g.rotation.y) * 4.4, z: Math.cos(g.rotation.y) * 4.4 };
-  areaItems.push({ key: 'inesal', x: bp.x + door.x, z: bp.z + door.z, r: 3.2, label: unl ? (sal ? '🏆 Ver mi evaluación de salida (' + sal.nota + '/20)' : '📝 Rendir la EVALUACIÓN DE SALIDA') : '🔒 Evaluación de salida · termina la última casita', use: ineSalOpen });
+  areaItems.push({ key: 'inesal', x: bp.x + door.x, z: bp.z + door.z, r: 3.2, label: unl ? (sal ? '🏆 Ver mi evaluación de salida (' + sal.nota + '/20)' : '📝 Rendir la EVALUACIÓN DE SALIDA') : '🔒 Evaluación de salida · termina la última casita', use: () => salBldOpen(B) });
 }
 
 /* =====================================================================
@@ -7113,12 +7179,61 @@ SESIONES.ppart = { id: 'ppart', area: 'ing', tema: PP_TEMA, key: 'ing|' + PP_TEM
   retNombre: 'Actividades por niveles', retTxt: '🟢 Nivel 1 y 🔵 Nivel 2: marcar, completar, clasificar, responder y una lectura', msgFin: 'Great job! ¡Dominas el past participle!', donde: 'Está en el mundo de Inglés del I bimestre (4.° grado): casita «Past participle», puesto 📖 Aprende.',
   msgNivel: { AD: 'Excellent! Dominas el past participle de verbos regulares e irregulares.', A: 'Very good! Lograste lo esperado.', B: 'Good try! Repasa la tabla de verbos irregulares.', C: 'Keep practicing! Vuelve a leer la teoría y pide apoyo a tu docente.' } };
 
+/* =====================================================================
+   TUTORÍA · 4.° de secundaria: solo DOS casitas sobre los nuevos
+   lineamientos de disciplina escolar (D. S. N.° 021-2026-MINEDU)
+   + edificio grande «Evaluación de salida» (como en Matemática).
+   ===================================================================== */
+const T4A = 'Normas y disciplina escolar', T4B = 'Faltas y medidas', TUT4_TEMAS = [T4A, T4B];
+const TUT4_PAGES = { [T4A]: [0, 1, 5, 7], [T4B]: [2, 3, 4, 6] };   // páginas de la teoría de la sesión de disciplina
+const TUT4_SEED = [];
+(() => {
+  const grp = { [T4A]: ['dsc01', 'dsc02', 'dsc05', 'dsc12', 'dsc14', 'dsc16', 'dsc17', 'dsc18', 'dsc20'], [T4B]: ['dsc03', 'dsc04', 'dsc06', 'dsc07', 'dsc08', 'dsc09', 'dsc10', 'dsc11', 'dsc13', 'dsc15', 'dsc19'] };
+  Object.entries(grp).forEach(([tema, ids]) => ids.forEach(id => { const s = DISC_SEED.find(r => r.id === id); if (!s) return; const o = Object.assign({}, s, { id: 't4' + id.slice(3) + (tema === T4A ? 'a' : 'b'), tema, grados: [4], bimestre: 1 }); TUT4_SEED.push(o); SEED.push(o); }));
+  const add = (id, tema, tipo, enun, ops, corr, expl, dif) => { const o = Q('tut', [4], tema, tipo, enun, ops, corr, expl, dif || 1); o.id = id; o.bimestre = 1; o.competencia = 'tut2'; TUT4_SEED.push(o); SEED.push(o); };
+  add('t4n01', T4A, 'mcq', 'Cuando cometo una falta, la medida que se aplica busca principalmente…', ['que aprenda, asuma mi responsabilidad y repare el daño', 'humillarme delante de mis compañeros', 'que me cambie de colegio', 'que mis padres paguen una multa'], 0, 'Las medidas son formativas: buscan que aprendas y repares el daño, respetando tu dignidad.');
+  add('t4n02', T4A, 'mcq', '¿Cuál de estas es una responsabilidad del estudiante?', ['Respetar a todos los miembros de la comunidad educativa', 'Usar el celular cuando quiera', 'Salir del aula sin permiso', 'Decidir sus propias sanciones'], 0, 'Respetar a compañeros, docentes y personal es parte de lo que se espera de ti.');
+  add('t4n03', T4A, 'vf', 'Las medidas disciplinarias deben respetar siempre la dignidad del estudiante: nadie puede humillarte ni maltratarte.', null, true, 'Verdadero. Está prohibido el castigo físico y el trato humillante.');
+  add('t4n04', T4A, 'mcq', 'Si no estoy de acuerdo con una medida que me aplicaron, puedo…', ['presentar mis descargos o reclamar con respeto por los canales del colegio', 'insultar al docente', 'publicarlo en redes para burlarme', 'no volver al colegio'], 0, 'Tienes derecho a ser escuchado y a reclamar con respeto.');
+  add('t4f01', T4B, 'mcq', 'Las faltas se clasifican como un semáforo en…', ['leves, graves y muy graves', 'buenas y malas', 'pequeñas y grandes', 'de aula y de patio'], 0, 'Leve (verde-amarillo), grave y muy grave: según el daño que causan.');
+  add('t4f02', T4B, 'vf', 'Una medida correctiva, como reparar el daño, es más formativa que una medida disciplinaria.', null, true, 'Verdadero. Las medidas correctivas te ayudan a aprender y reparar; las disciplinarias las aplica la dirección en faltas graves o muy graves.');
+})();
+/* solo las dos casitas para 4.° en Tutoría */
+temasDe = (fn => function (areaId) {
+  if (areaId === 'tut' && S.me && +S.me.grado === 4) {
+    const o = {}; TUT4_TEMAS.forEach(t => { const l = S.retos.filter(r => r.area === 'tut' && r.tema === t && (r.grados || []).includes(4)); if (l.length) o[t] = l; });
+    if (Object.keys(o).length) return o;
+  }
+  return fn.apply(this, arguments);
+})(temasDe);
+/* «📖 Aprende» de cada casita: las páginas ilustradas de la teoría de disciplina */
+function t4Teo(tema, i) {
+  const pages = TUT4_PAGES[tema], n = pages.length; i = Math.max(0, Math.min(n - 1, i)); const p = DISC_TEO[pages[i]], me = S.me, k = tkey('tut', tema), a = areaById('tut');
+  const last = i === n - 1;
+  const fin = last ? (lcBank('tut', tema).length >= 2 ? `<button class="btn mint" data-m="lcStart" data-a="tut" data-t="${esc(tema)}">${me.lessons[k] ? '🧠 Repasar (2 preguntas)' : '✅ Comprobar lo aprendido (2 preguntas)'}</button>${me.lessons[k] ? `<button class="btn" data-m="leido" data-a="tut" data-t="${esc(tema)}">Practicar ahora</button>` : ''}` : `<button class="btn mint" data-m="leido" data-a="tut" data-t="${esc(tema)}">¡Entendido! A practicar</button>`) : '';
+  openModal(`${mhead(p.e, (TUT4_TEMAS.indexOf(tema) + 1) + '.ª casita · ' + p.t)}<div class="mbody"><div class="qhead"><span class="mute">Aprende · ${esc(tema)} · página ${i + 1} de ${n}</span><div class="dots">${pages.map((_, j) => `<i class="${j === i ? 'cur' : j < i ? 'ok' : ''}"></i>`).join('')}</div><button class="btn sm alt" data-ds="speak" title="Escuchar esta página">🔊 Escuchar</button></div>
+    <div class="dsteo">${p.h()}</div>
+    <div class="row">${i ? `<button class="btn alt" data-t4="${i - 1}" data-t="${esc(tema)}">← Anterior</button>` : '<button class="btn alt" data-m="close">Cerrar</button>'}${last ? fin : `<button class="btn mint" data-t4="${i + 1}" data-t="${esc(tema)}">Siguiente →</button>`}</div></div>`, { color: a.color });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-t4]'); if (!b) return; e.stopPropagation(); t4Teo(b.dataset.t, +b.dataset.t4); }, true);
+openLeccion = (fn => function (areaId, tema) { if (areaId === 'tut' && TUT4_PAGES[tema] && S.me && +S.me.grado === 4) { t4Teo(tema, 0); return; } return fn.apply(this, arguments); })(openLeccion);
+/* la sesión general de disciplina deja de mostrarse en 4.° (ahora son las dos casitas) */
+SESIONES.disc.grados = [1, 2, 3, 5];
+SESIONES.tut4 = { id: 'tut4', area: 'tut', tema: 'Evaluación · Disciplina escolar', key: 'tut|Evaluación · Disciplina escolar', comp: 'tut2', e: '⚖️', hub: 'Tutoría · Evaluación de salida', grados: [4], nombre: 'evaluación de disciplina escolar',
+  soloSal: true, auto: false, soloBim: 1, salAll: true, salTipos: 'marcar, verdadero o falso, completar, responder y casos',
+  titulo: 'Evaluación de salida: Disciplina y convivencia escolar',
+  intro: 'Demuestra lo que aprendiste en las casitas «Normas y disciplina escolar» y «Faltas y medidas».',
+  fuente: 'Fuente: Lineamientos para la gestión de la disciplina escolar en la Educación Básica (D. S. N.° 021-2026-MINEDU). Si tienes dudas sobre un caso real, conversa con tu tutora o tutor.',
+  hero: () => '', teo: [], ret: [], sal: DISC_SAL, seed: TUT4_SEED, minRet: 0, compId: SESIONES.disc.compId, compCol: SESIONES.disc.compCol,
+  retNombre: '', retTxt: '', msgFin: '¡Conoces las normas!', donde: 'Edificio grande «Evaluación de salida» en el mundo de Tutoría (4.° grado).',
+  msgNivel: SESIONES.disc.msgNivel };
+
 const SES_TEMAS = new Set(Object.values(SESIONES).filter(X => !X.soloBim).map(X => X.area + '|' + X.tema));   // visibles en todos los bimestres
 const SES_OPEN = new Set(Object.values(SESIONES).map(X => X.area + '|' + X.tema));   // siempre desbloqueadas
 const sesDeTema = (a, t) => Object.values(SESIONES).find(X => X.area === a && X.tema === t);
 {
   const _lc = Store.loadContent.bind(Store);
-  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = CAN_SEED.concat(SIS_SEED, INE_SEED, PP_SEED).filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); const iid = new Set(INE_SEED.concat(PP_SEED).map(r => r.id)); c.retos.forEach(r => { if (iid.has(r.id)) r.bimestre = 1; }); if (Array.isArray(c.lecciones)) { const hl = new Set(c.lecciones.map(l => l.id)); INE_LESS.forEach(l => { if (!hl.has(l.id)) c.lecciones.push(l); }); } const sid = new Set(SIS_SEED.map(r => r.id)); c.retos.forEach(r => { if (sid.has(r.id)) { r.tema = SIS_TEMA; r.bimestre = 1; } }); } return c; };
+  Store.loadContent = async function () { const c = await _lc(); if (c && Array.isArray(c.retos)) { const have = new Set(c.retos.map(r => r.id)), falta = CAN_SEED.concat(SIS_SEED, INE_SEED, PP_SEED, TUT4_SEED).filter(r => !have.has(r.id)); if (falta.length) c.retos = c.retos.concat(falta); const iid = new Set(INE_SEED.concat(PP_SEED, TUT4_SEED).map(r => r.id)); c.retos.forEach(r => { if (iid.has(r.id)) r.bimestre = 1; }); if (Array.isArray(c.lecciones)) { const hl = new Set(c.lecciones.map(l => l.id)); INE_LESS.forEach(l => { if (!hl.has(l.id)) c.lecciones.push(l); }); } const sid = new Set(SIS_SEED.map(r => r.id)); c.retos.forEach(r => { if (sid.has(r.id)) { r.tema = SIS_TEMA; r.bimestre = 1; } }); } return c; };
 }
 /* botón aparte en la barra: aparece solo cuando ya puede rendir la evaluación de salida */
 {
@@ -8284,7 +8399,7 @@ jzExit = function () {
 /* =========================== menú de juegos =========================== */
 function openJuegos() {
   const me = S.me; if (!me) return;
-  if (!JZ_LIST.some(g => jzOn(g.k))) { openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say" style="text-align:center;font-size:18px">🔒 Los juegos están bloqueados por ahora.<br><span class="mute">Tu docente los habilitará pronto. Mientras tanto, ¡sigue con los retos de las áreas!</span><br><span class="mute" style="font-size:12px">Versión v21 · configuración revisada ${CFG_AT ? hhmm(CFG_AT) : '—'} ${Store.mode === 'online' ? '(en línea)' : '(solo esta computadora)'}</span></div><div class="row"><button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffe8b0' }); return; }
+  if (!JZ_LIST.some(g => jzOn(g.k))) { openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say" style="text-align:center;font-size:18px">🔒 Los juegos están bloqueados por ahora.<br><span class="mute">Tu docente los habilitará pronto. Mientras tanto, ¡sigue con los retos de las áreas!</span><br><span class="mute" style="font-size:12px">Versión v23 · configuración revisada ${CFG_AT ? hhmm(CFG_AT) : '—'} ${Store.mode === 'online' ? '(en línea)' : '(solo esta computadora)'}</span></div><div class="row"><button class="btn alt" data-m="close">Cerrar</button></div></div>`, { color: '#ffe8b0' }); return; }
   const r = jzRec(), sel = (S.jzLast && S.jzLast.sel) || '';
   const card = (e, t, d, rec, btn) => `<div class="jzcard"><div class="jzce">${e}</div><div style="min-width:0"><h3>${t}</h3><div class="mute">${d}</div>${rec ? `<div class="tag" style="margin-top:4px">${rec}</div>` : ''}</div><div>${(m => m && !jzOn(m[1]) ? '<span class="tag" style="background:#e5e7eb">🔒 Bloqueado</span>' : btn)(/data-k="(\w+)"/.exec(btn))}</div></div>`;
   openModal(`${mhead('🎮', 'Zona de juegos')}<div class="mbody"><div class="say">Juegos al estilo Roblox, Free Fire y Fortnite, pero ¡aquí se gana sabiendo! Primero <b>elige el área</b> de las preguntas y luego el juego:</div>
