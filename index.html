@@ -3125,6 +3125,7 @@ $('#modalCard').addEventListener('click', e => {
       break;
     case 'ans': answer(d.v); break;
     case 'numok': answer($('#numAns').value); break;
+    case 'cbank': { const inp = $('#numAns'); if (inp && !inp.disabled) { inp.value = d.w; inp.focus(); } break; }
     case 'next': nextReto(); break;
     case 'rk': if (d.w) RK.week = d.w === 'w'; openRanking(d.t || RK.tab); break;
     case 'tlogin': docenteLogin(); break;
@@ -3577,7 +3578,7 @@ function openLeccion(areaId, tema) {
   openModal(`${mhead('📖', 'Aprende · ' + tema)}<div class="mbody">${body}<div class="row">${lcBank(areaId, tema).length >= 2 ? `<button class="btn mint" data-m="lcStart" data-a="${areaId}" data-t="${esc(tema)}">${me.lessons[k] ? '🧠 Repasar (2 preguntas)' : '✅ Comprobar lo aprendido (2 preguntas)'}</button>${me.lessons[k] ? `<button class="btn" data-m="leido" data-a="${areaId}" data-t="${esc(tema)}">Practicar ahora</button>` : ''}` : `<button class="btn mint" data-m="leido" data-a="${areaId}" data-t="${esc(tema)}">${me.lessons[k] ? 'Practicar ahora' : '¡Entendido! A practicar'}</button>`}<button class="btn alt" data-m="close">Seguir explorando</button></div></div>`, { color: a.color });
 }
 /* comprobación corta al final de la lección: 2 preguntas del tema, con retroalimentación */
-const lcBank = (a, t) => (temasDe(a)[t] || []).filter(r => r.tipo === 'mcq' || r.tipo === 'vf');
+const lcBank = (a, t) => (typeof sc2Lc === 'function' && sc2Lc(a, t)) || (temasDe(a)[t] || []).filter(r => r.tipo === 'mcq' || r.tipo === 'vf');
 function lcStart(a, t) {
   const bank = lcBank(a, t); if (bank.length < 2) { S.me.lessons[tkey(a, t)] = 1; startPractica(a, t); return; }
   S.lc = { a, t, qs: shuffle(bank).sort((x, y) => (x.dificultad || 1) - (y.dificultad || 1)).slice(0, 2), i: 0, ok: 0, done: false }; lcRender();
@@ -3934,24 +3935,33 @@ function renderReto() {
   let body = '';
   if (r.tipo === 'mcq') body = `<div class="opts">${s.order.map(i => `<button class="opt" data-m="ans" data-v="${i}">${esc(r.opciones[i])}</button>`).join('')}</div>`;
   else if (r.tipo === 'vf') body = `<div class="opts"><button class="opt" data-m="ans" data-v="true">✔ Verdadero</button><button class="opt" data-m="ans" data-v="false">✘ Falso</button></div>`;
+  else if (r.tipo === 'comp') body = `${(r.opciones || []).length ? `<div class="dsbank"><span class="mute">Banco de palabras:</span> ${r.opciones.map(w => `<button class="chip" data-m="cbank" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : ''}<div class="row"><input id="numAns" autocomplete="off" maxlength="60" placeholder="Escribe la palabra que falta"><button class="btn" data-m="numok" style="flex:0 0 auto">Responder</button></div>`;
+  else if (r.tipo === 'esc') body = `<textarea id="numAns" rows="3" maxlength="240" placeholder="Escribe tu respuesta con tus propias palabras…"></textarea><button class="btn" data-m="numok">Responder</button>`;
   else body = `<div class="row"><input id="numAns" inputmode="decimal" autocomplete="off" placeholder="Escribe tu respuesta"><button class="btn" data-m="numok" style="flex:0 0 auto">Responder</button></div>`;
   openModal(`${mhead(a.emoji, a.nombre + ' · ' + s.tema)}<div class="mbody"><div class="qhead">${top}<span class="mute">${r.gen ? 'reto nuevo' : 'dificultad ' + '★'.repeat(r.dificultad || 1)}</span></div><div class="bar" style="--c:${a.color}"><i style="width:${s.mode === 'arena' ? Math.min(100, s.streak * 10) : Math.round(s.i / s.list.length * 100)}%"></i></div><div class="enun">${esc(r.enunciado)}</div>${body}<div id="fb" style="display:grid;gap:10px"></div></div>`, { color: a.color });
   if (s.mode === 'timed') startTimer();
-  if (r.tipo === 'num') {
+  if (r.tipo === 'esc') { const inp = $('#numAns'); setTimeout(() => inp.focus(), 60); }
+  if (r.tipo === 'num' || r.tipo === 'comp') {
     const inp = $('#numAns'); setTimeout(() => inp.focus(), 60);
     inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); answer(inp.value); } });
   }
 }
 function evalAns(r, v) {
   if (r.tipo === 'num') { const x = parseFloat(String(v).replace(',', '.')); return Math.abs(x - Number(r.correcta)) < 1e-6; }
+  /* completar: la palabra debe coincidir (sin importar tildes ni mayúsculas) · escribir: debe tener las ideas clave */
+  if (r.tipo === 'comp') { const t = norm(v || '').replace(/[.,;:!¡?¿«»"]/g, '').trim(); return (r.correcta || []).some(w => norm(w) === t); }
+  if (r.tipo === 'esc') { const t = norm(v || ''), c = r.correcta || {}; return (c.g || []).filter(g => g.some(w => t.includes(norm(w)))).length >= (c.n || 1); }
   return v === r.correcta;
 }
-const correctText = r => r.tipo === 'mcq' ? r.opciones[r.correcta] : r.tipo === 'vf' ? (r.correcta ? 'Verdadero' : 'Falso') : String(r.correcta);
+const correctText = r => r.tipo === 'mcq' ? r.opciones[r.correcta] : r.tipo === 'vf' ? (r.correcta ? 'Verdadero' : 'Falso') : r.tipo === 'comp' ? (r.correcta || [])[0] : r.tipo === 'esc' ? (r.correcta || {}).m : String(r.correcta);
 function answer(val) {
   const s = S.session; if (!s || s.answered) return;
   const r = s.list[s.i];
   if (r.tipo === 'num' && isNaN(parseFloat(String(val).replace(',', '.')))) { toast('Escribe un número.'); return; }
+  if (r.tipo === 'comp' && !norm(val || '')) { toast('Escribe la palabra que falta o tócala en el banco de palabras.'); return; }
+  if (r.tipo === 'esc' && norm(val || '').length < 4) { toast('Escribe tu respuesta antes de continuar.'); return; }
   s.answered = true;
+  $$('#modalCard [data-m="cbank"]').forEach(b => { b.disabled = true; });
   const v = r.tipo === 'mcq' ? +val : r.tipo === 'vf' ? val === 'true' : val;
   const ok = evalAns(r, v), me = S.me, k = tkey(r.area, r.tema), dif = r.dificultad || 1;
   const first = !r._retry && !s.seen.has(r.id);
@@ -3977,7 +3987,7 @@ function answer(val) {
   if (s.mode === 'timed') { setTimeout(() => { if (S.session === s) nextReto(); }, 450); return; }
   const last = (s.mode !== 'practica' && s.lives <= 0) || (s.mode !== 'arena' && s.i + 1 >= s.list.length);
   const extra = !ok && s.mode === 'practica' && !r._retry ? '<div style="margin-top:6px">🔁 Este reto volverá en unos minutos para reforzarlo.</div>' : '';
-  $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><h3>${ok ? '¡Correcto! +' + gain + ' XP' + (rg ? ' · +' + rg + ' ' + RES[r.area][0] : '') : (s.mode !== 'practica' && s.lives <= 0 ? 'Te quedaste sin vidas' : 'Casi lo logras')}</h3>${ok ? '' : `<div>La respuesta correcta es <b>${esc(correctText(r))}</b>.</div>`}<div style="margin-top:6px">${esc(r.explicacion || '')}</div>${extra}</div><button class="btn mint" data-m="next" style="width:100%">${last ? 'Ver resultado' : 'Siguiente reto'}</button>`;
+  $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><h3>${ok ? '¡Correcto! +' + gain + ' XP' + (rg ? ' · +' + rg + ' ' + RES[r.area][0] : '') : (s.mode !== 'practica' && s.lives <= 0 ? 'Te quedaste sin vidas' : 'Casi lo logras')}</h3>${ok ? '' : `<div>${r.tipo === 'esc' ? 'Una respuesta esperada' : 'La respuesta correcta es'}: <b>${esc(correctText(r))}</b></div>`}<div style="margin-top:6px">${esc(r.explicacion || '')}</div>${extra}</div><button class="btn mint" data-m="next" style="width:100%">${last ? 'Ver resultado' : 'Siguiente reto'}</button>`;
   $('#fb').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function nextReto() {
@@ -6644,7 +6654,7 @@ $('#modalCard').addEventListener('click', e => {
   const d = b.dataset, s = S.ds; if (d.ses && SESIONES[d.ses]) DSX = SESIONES[d.ses];
   switch (d.ds) {
     case 'hub': if (DSX && DSX.soloSal && !d.ses) { closeModal(); break; } openDisc(d.ses || null); break;
-    case 'teo': if (DSX && DSX.soloSal) { if (DSX.id === 'tut4') openLeccion('tut', T4A); else openLeccion('mat', INE_TEMA); break; } { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
+    case 'teo': if (DSX && DSX.soloSal) { if (DSX.id === 'tut4') openLeccion('tut', T4A); else if (DSX.id === 'soc2') openLeccion('soc', SC2A); else openLeccion('mat', INE_TEMA); break; } { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
     case 'teoN': dsTeo(s.i + 1); break;
     case 'teoP': dsTeo(s.i - 1); break;
     case 'teoFin': dsTeoFin(); break;
@@ -7251,6 +7261,276 @@ enterPlay = (fn => function () {
   } catch (e) { console.warn(e); }
   return r;
 })(enterPlay);
+
+
+/* =====================================================================
+   CIENCIAS SOCIALES · 2.° de secundaria · I bimestre
+   Sesión 3: «Pobreza, sobreendeudamiento y desempleo: analizamos los
+   problemas económicos y tomamos decisiones responsables»
+   Igual que Tutoría de 4.°: dos casitas por niveles + edificio grande.
+   · 🟢 Nivel 1: Problemas económicos  (pobreza, desempleo y sobreendeudamiento)
+   · 🔵 Nivel 2: Decisiones responsables (familias, empresas y Estado,
+       presupuesto, ahorro, crédito y fin de año)
+   · Cada casita: 📖 Aprende (teoría con lecturas e imágenes + 2 preguntas
+     de comprobación), 🎯 Practica (10 retos) y 🏆 Jefe (8 retos distintos).
+   · Edificio «Evaluación de salida» (prueba final): se abre al vencer al
+     jefe del Nivel 2.
+   · Ninguna pregunta se repite entre comprobación, práctica, jefe y prueba.
+   · Tipos: marcar (opción múltiple y V/F), completar y escribir.
+   ===================================================================== */
+const SC2A = 'Nivel 1: Problemas económicos', SC2B = 'Nivel 2: Decisiones responsables', SC2_TEMAS = [SC2A, SC2B];
+const sc2On = () => !!(S.me && +S.me.grado === 2 && S.bim === 1);
+/* reto del motor de práctica y jefe · tipos: mcq · vf · comp (completar) · esc (escribir) */
+const sc2Q = (id, tema, tipo, enun, ops, corr, expl, dif) => ({ id: 'sc2' + id, area: 'soc', grados: [2], tema, tipo, enunciado: enun, opciones: ops, correcta: corr, explicacion: expl, dificultad: dif || 1, bimestre: 1, competencia: 'soc3' });
+const sc2E = (grupos, n, modelo) => ({ g: grupos, n, m: modelo });   // respuesta escrita: grupos de ideas clave, cuántas se necesitan y una respuesta modelo
+
+/* ---------- gráficos ---------- */
+const SC2_G = {
+  hero: () => svgWrap('0 0 640 232', 'Pobreza, sobreendeudamiento y desempleo llevan a tomar decisiones financieras responsables', `<rect x="2" y="2" width="636" height="228" rx="18" fill="#f3efff"/>
+    ${svgT(320, 26, 'Analizamos los problemas económicos', { fs: 18, fw: 900 })}
+    ${svgBox(20, 48, 180, 84, '#ffe1e1', ['🏚️', 'POBREZA'], { fs: 17, lh: 32 })}
+    ${svgBox(230, 48, 180, 84, '#fff3c4', ['💳', 'SOBREENDEUDAMIENTO'], { fs: 14, lh: 32 })}
+    ${svgBox(440, 48, 180, 84, '#e0ecff', ['📉', 'DESEMPLEO'], { fs: 17, lh: 32 })}
+    ${svgArrow(110, 136, 220, 166)}${svgArrow(320, 136, 320, 164)}${svgArrow(530, 136, 420, 166)}
+    ${svgBox(110, 170, 420, 50, '#2fbf9b', '✅ Decisiones financieras responsables', { fs: 17, fill: '#fff' })}`),
+  circulo: () => svgWrap('0 0 640 300', 'El círculo de los problemas económicos: desempleo, menos ingresos, préstamos, sobreendeudamiento y pobreza', `<rect x="2" y="2" width="636" height="296" rx="18" fill="#fff7e6"/>
+    ${svgBox(235, 14, 170, 52, '#e0ecff', '📉 Desempleo', { fs: 16 })}
+    ${svgBox(455, 84, 170, 52, '#fde68a', '💸 Menos ingresos', { fs: 16 })}
+    ${svgBox(385, 226, 170, 56, '#ffe1e1', ['💳 Préstamos', 'para sobrevivir'], { fs: 15 })}
+    ${svgBox(85, 226, 170, 56, '#ffd6e0', ['⛓️ Sobre-', 'endeudamiento'], { fs: 15 })}
+    ${svgBox(15, 84, 170, 52, '#efe3ff', '🏚️ Pobreza', { fs: 16 })}
+    ${svgArrow(408, 48, 488, 80)}${svgArrow(540, 140, 492, 220)}${svgArrow(380, 254, 262, 254)}${svgArrow(150, 222, 106, 142)}${svgArrow(150, 80, 230, 48)}
+    ${svgT(320, 140, ['El círculo de los', 'problemas económicos'], { fs: 17, fw: 900 })}
+    ${svgT(320, 186, '¡Las decisiones responsables lo rompen!', { fs: 13, fw: 800, fill: '#15803d' })}`),
+  agentes: () => svgWrap('0 0 640 320', 'Flujo económico entre familias, empresas, Estado y sistema financiero', `<rect x="2" y="2" width="636" height="316" rx="18" fill="#eef4ff"/>
+    ${svgBox(235, 12, 170, 64, '#fff3c4', ['🏛️ ESTADO'], { fs: 18 })}
+    ${svgT(320, 94, 'servicios públicos, leyes y control', { fs: 12, fw: 800, fill: '#5b6686' })}
+    ${svgBox(16, 118, 172, 80, '#dff7ee', ['👨‍👩‍👧', 'FAMILIAS'], { fs: 17, lh: 30 })}
+    ${svgBox(452, 118, 172, 80, '#e0ecff', ['🏭', 'EMPRESAS'], { fs: 17, lh: 30 })}
+    ${svgArrow(192, 140, 446, 140)}${svgT(320, 126, 'trabajo y compras (consumo)', { fs: 13 })}
+    ${svgArrow(448, 180, 194, 180)}${svgT(320, 196, 'salarios, bienes y servicios', { fs: 13 })}
+    ${svgArrow(120, 114, 230, 60, { dash: 1, w: 3 })}${svgArrow(520, 114, 410, 60, { dash: 1, w: 3 })}
+    ${svgT(150, 74, 'impuestos', { fs: 12, fw: 800, anchor: 'end' })}${svgT(490, 74, 'impuestos', { fs: 12, fw: 800, anchor: 'start' })}
+    ${svgBox(215, 238, 210, 66, '#ffe1e1', ['🏦 SISTEMA', 'FINANCIERO'], { fs: 15 })}
+    ${svgArrow(110, 202, 212, 262, { w: 3 })}${svgArrow(428, 262, 530, 202, { w: 3 })}
+    ${svgT(118, 262, 'ahorros', { fs: 13, anchor: 'end' })}${svgT(522, 262, 'créditos', { fs: 13, anchor: 'start' })}`),
+  presupuesto: () => {
+    const F = [['🍲 Alimentación', 900, '#f97316'], ['🏠 Vivienda y servicios', 600, '#8b5cf6'], ['🚌 Transporte', 250, '#0ea5e9'], ['📚 Educación', 200, '#22c55e'], ['💳 Cuotas de deudas', 250, '#ef4444'], ['🐷 Ahorro', 200, '#ca8a04']];
+    let b = `<rect x="2" y="2" width="636" height="262" rx="18" fill="#f0fff4"/>` + svgT(320, 24, 'Presupuesto mensual de la familia Huamán · Ingresos: S/ 2 400', { fs: 16, fw: 900 });
+    F.forEach(([t, v, c], i) => { const y = 46 + i * 34, w = Math.round(v / 900 * 330); b += svgT(22, y + 12, t, { fs: 14, anchor: 'start' }) + `<rect x="210" y="${y}" width="${w}" height="24" rx="6" fill="${c}" stroke="${DS_INK}" stroke-width="2.5"/>` + svgT(218 + w, y + 12, 'S/ ' + v, { fs: 14, anchor: 'start', fw: 900 }); });
+    b += svgT(320, 254, 'Gastos + ahorro = S/ 2 400 → el presupuesto está equilibrado ✅', { fs: 13, fw: 800, fill: '#15803d' });
+    return svgWrap('0 0 640 266', 'Gráfico de barras del presupuesto de la familia Huamán', b);
+  },
+  semaforo: () => svgWrap('0 0 640 180', 'Semáforo de deudas: hasta 30 % zona segura, de 30 % a 40 % cuidado, más de 40 % peligro', `<rect x="2" y="2" width="636" height="176" rx="18" fill="#fff"/>
+    ${svgT(320, 24, '¿Qué parte de tus ingresos se va en cuotas de deudas?', { fs: 16, fw: 900 })}
+    <rect x="40" y="48" width="168" height="54" fill="#22c55e" stroke="${DS_INK}" stroke-width="3"/><rect x="208" y="48" width="56" height="54" fill="#f59e0b" stroke="${DS_INK}" stroke-width="3"/><rect x="264" y="48" width="336" height="54" fill="#ef4444" stroke="${DS_INK}" stroke-width="3"/>
+    ${svgT(124, 75, ['Zona', 'segura'], { fs: 14, fill: '#fff' })}${svgT(236, 75, '⚠️', { fs: 18 })}${svgT(432, 75, 'Peligro: sobreendeudamiento', { fs: 15, fill: '#fff' })}
+    ${svgT(40, 118, '0 %', { fs: 13 })}${svgT(208, 118, '30 %', { fs: 13 })}${svgT(264, 118, '40 %', { fs: 13 })}${svgT(600, 118, '100 %', { fs: 13 })}
+    ${svgT(320, 152, 'Regla práctica: que tus cuotas no pasen del 30 % de lo que ganas.', { fs: 14, fw: 800, fill: '#334155' })}`),
+  fiestas: () => {
+    const T = [['📝', 'Lista y', 'presupuesto'], ['🔍', 'Compara', 'precios'], ['💵', 'Paga al', 'contado'], ['🐷', 'Ahorra parte de', 'la gratificación'], ['🎁', 'Regalos', 'sencillos']];
+    let b = `<rect x="2" y="2" width="636" height="196" rx="18" fill="#fdf2f8"/>` + svgT(320, 26, '🎄 Fiestas de fin de año sin deudas', { fs: 18, fw: 900 });
+    T.forEach(([e, a, c], i) => { const x = 14 + i * 124; b += svgBox(x, 50, 116, 120, ['#fff3c4', '#e0ecff', '#dff7ee', '#ffe1e1', '#efe3ff'][i], '', { fs: 1 }) + svgT(x + 58, 82, e, { fs: 30 }) + svgT(x + 58, 136, [a, c], { fs: 13 }); });
+    return svgWrap('0 0 640 200', 'Cinco consejos para las fiestas de fin de año sin deudas', b);
+  }
+};
+/* lectura destacada */
+const sc2Lec = (titulo, emo, parrafos, pregunta) => `<div class="dscase"><div class="dscase-h"><span class="dscase-e">${emo}</span><h3>📰 Lectura: ${esc(titulo)}</h3></div>${parrafos.map(p => `<p class="dsp">${p}</p>`).join('')}${pregunta ? `<div class="say" style="margin:0">🤔 ${pregunta}</div>` : ''}</div>`;
+const sc2Tab = (head, rows) => `<div class="tbl" style="max-height:none;margin:4px 0"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+/* ---------- teoría de cada casita ---------- */
+const SC2_TEO = {
+  [SC2A]: [
+    { e: '🎯', t: 'Problemas económicos: ¿de qué trata?', h: () => SC2_G.hero()
+      + dsP('En esta casita analizarás tres problemas que afectan a muchas familias peruanas: la <b>pobreza</b>, el <b>desempleo</b> y el <b>sobreendeudamiento</b>. Conocerás sus <b>causas</b> y sus <b>consecuencias</b> en la economía familiar.')
+      + sc2Lec('La historia de la familia Quispe', '👨‍👩‍👦', [
+        'Don Mario trabajaba en una fábrica de textiles en Ate. A inicios de año la fábrica cerró y él se quedó <b>sin empleo</b>. Su esposa, Rosa, vende desayunos en la esquina, pero lo que gana no alcanza para el alquiler, la comida y los útiles de sus hijos.',
+        'Para cubrir los gastos, Don Mario pidió un préstamo a un prestamista que cobra <b>cuotas diarias</b>. Como no podía pagarlo, sacó otro préstamo con su tarjeta. Ahora las deudas se llevan casi la mitad del dinero de la casa.',
+        'Luis, el hijo mayor, está en 2.° de secundaria y piensa dejar el colegio para trabajar y ayudar en casa.'],
+        '¿Qué problemas económicos encuentras en la historia? Al final de esta casita podrás nombrarlos y explicar cómo se conectan.') },
+    { e: '🏚️', t: 'La pobreza', h: () =>
+      dsP('La <b>pobreza</b> es la situación de las personas que <b>no pueden cubrir sus necesidades básicas</b>: alimentación, vivienda, vestido, salud, educación y transporte.')
+      + dsTiles([['🧺', 'Pobreza monetaria', 'El gasto de la persona no alcanza para comprar la canasta básica de consumo (alimentos y otros bienes y servicios).'], ['🍞', 'Pobreza extrema', 'El gasto no alcanza ni siquiera para la canasta básica de alimentos.']])
+      + dsTip('Según el <b>INEI</b> (Instituto Nacional de Estadística e Informática), en 2025 la pobreza monetaria afectó al <b>25,7 %</b> de los peruanos: más de 1 de cada 4 personas. En las zonas rurales la cifra es mayor.')
+      + dsP('<b>Causas</b> de la pobreza:')
+      + dsTiles([['📉', 'Desempleo y bajos ingresos', ''], ['🧾', 'Empleo informal', 'Sin contrato ni beneficios.'], ['🎓', 'Poca educación o capacitación', ''], ['🚰', 'Falta de servicios', 'Agua, salud, caminos.'], ['🌊', 'Desastres y enfermedades', '']])
+      + dsP('<b>Consecuencias</b>: anemia y desnutrición, abandono escolar, trabajo infantil, más enfermedades y menos oportunidades. Si no se atiende, la pobreza puede pasar de padres a hijos.') },
+    { e: '📉', t: 'El desempleo', h: () =>
+      dsP('El <b>desempleo</b> es la situación de las personas que están en edad de trabajar, <b>quieren trabajar y buscan empleo, pero no lo encuentran</b>.')
+      + sc2Tab(['Situación', '¿Qué significa?', 'Ejemplo'], [
+        ['<b>Desempleo</b>', 'Busca trabajo y no lo consigue.', 'Rosa envía su currículum cada semana y no la llaman.'],
+        ['<b>Subempleo</b>', 'Trabaja menos horas de las que quiere o gana menos de lo adecuado.', 'Jorge es técnico, pero solo consigue trabajos de 3 horas al día.'],
+        ['<b>Empleo informal</b>', 'Trabaja sin contrato, sin seguro de salud y sin beneficios.', 'Un ayudante de mecánica sin contrato ni vacaciones pagadas.']])
+      + dsP('<b>Causas</b>: cierre de empresas, crisis económicas, poca inversión, falta de experiencia o capacitación, y máquinas o tecnología que reemplazan algunos puestos.')
+      + dsP('<b>Consecuencias</b>: la familia pierde sus ingresos, se endeuda, aparecen el estrés y los conflictos, algunas personas migran y la pobreza aumenta. El país también pierde: se produce menos y se recaudan menos impuestos.') },
+    { e: '💳', t: 'El sobreendeudamiento', h: () =>
+      dsP('Una <b>deuda</b> no siempre es mala: si se pide con un plan y se paga a tiempo, puede ayudar (por ejemplo, para un negocio). El problema es el <b>sobreendeudamiento</b>: cuando las deudas son <b>mayores de lo que los ingresos permiten pagar</b>.')
+      + SC2_G.semaforo()
+      + dsP('<b>Señales de alerta</b>: pedir un préstamo para pagar otro, pagar una tarjeta con otra tarjeta, no saber cuánto se debe o atrasarse en las cuotas.')
+      + dsTiles([['🛍️', 'Compras impulsivas', 'Comprar sin pensar ni planificar.'], ['💳', 'Tarjetas sin control', ''], ['📢', 'Publicidad', '«Compra ahora, paga después».'], ['🩸', 'Préstamos «gota a gota»', 'Prestamistas informales con cuotas diarias, intereses altísimos y amenazas.'], ['📉', 'Pérdida del empleo', '']])
+      + dsP('<b>Consecuencias</b>: se pagan intereses y moras, la persona es reportada en las <b>centrales de riesgo</b> (luego no le prestan), puede perder sus bienes, y aparecen el estrés y las peleas familiares.') },
+    { e: '🔄', t: 'Tres problemas conectados', h: () => SC2_G.circulo()
+      + dsP('Estos problemas <b>se alimentan entre sí</b>. Vuelve a la historia de los Quispe:')
+      + dsUl(['<b>Desempleo:</b> Don Mario perdió su trabajo cuando cerró la fábrica.', '<b>Menos ingresos:</b> lo que gana Rosa no alcanza para los gastos de la casa.', '<b>Préstamos para sobrevivir:</b> pidió un préstamo de cuotas diarias.', '<b>Sobreendeudamiento:</b> sacó otro préstamo para pagar el primero.', '<b>Pobreza:</b> la familia no cubre sus necesidades y Luis podría dejar el colegio.'])
+      + dsTip('En la siguiente casita (🔵 Nivel 2) aprenderás a <b>romper este círculo</b> con decisiones financieras responsables: presupuesto, ahorro y crédito responsable.') }
+  ],
+  [SC2B]: [
+    { e: '🔄', t: 'Familias, empresas y Estado', h: () => SC2_G.agentes()
+      + dsP('En la economía participan <b>agentes económicos</b> que se necesitan unos a otros:')
+      + dsTiles([['👨‍👩‍👧', 'Familias', 'Ofrecen su trabajo, reciben salarios, compran (consumen) y pagan impuestos.'], ['🏭', 'Empresas', 'Producen bienes y servicios, contratan trabajadores y pagan salarios e impuestos.'], ['🏛️', 'Estado', 'Cobra impuestos, brinda servicios públicos (salud, educación, seguridad) y pone reglas.'], ['🏦', 'Sistema financiero', 'Bancos, cajas y cooperativas: guardan ahorros y prestan dinero.']])
+      + dsP('El Estado también <b>vigila y protege</b>: la <b>SBS</b> (Superintendencia de Banca, Seguros y AFP) supervisa a bancos, cajas y financieras; <b>Indecopi</b> defiende los derechos de los consumidores; y la <b>SUNAT</b> recauda los impuestos.')
+      + dsTip('Si un agente tiene problemas, afecta a los demás: si una empresa cierra, sus trabajadores pierden ingresos, las familias compran menos y el Estado recauda menos.') },
+    { e: '📊', t: 'El presupuesto familiar', h: () => SC2_G.presupuesto()
+      + dsP('El <b>presupuesto</b> es un plan que organiza los <b>ingresos</b> (lo que entra) y los <b>gastos</b> (lo que sale) de la familia en un tiempo determinado, por ejemplo, un mes.')
+      + sc2Tab(['Tipo', '¿Qué es?', 'Ejemplos'], [
+        ['<b>Gastos fijos</b>', 'Se pagan igual cada mes.', 'Alquiler, pensión, servicios, pasajes.'],
+        ['<b>Gastos variables</b>', 'Cambian de un mes a otro.', 'Comida, ropa, medicinas, salidas.'],
+        ['<b>Necesidades</b>', 'Lo que necesitamos para vivir bien.', 'Alimentos, salud, educación, vivienda.'],
+        ['<b>Deseos</b>', 'Lo que nos gustaría tener, pero podemos vivir sin ello.', 'Celular nuevo, zapatillas de marca.']])
+      + dsTip('<b>Orden inteligente:</b> primero las necesidades, luego el ahorro y, al final, los deseos. Si los gastos son mayores que los ingresos, hay que recortar deseos, no endeudarse.') },
+    { e: '🐷', t: 'Ahorro y crédito responsable', h: () =>
+      dsP('<b>Ahorrar</b> es guardar una parte de los ingresos para el futuro: para una meta (estudios, un negocio) o para un <b>fondo de emergencia</b> (una enfermedad, la pérdida del empleo). Quien ahorra no necesita endeudarse ante una emergencia.')
+      + dsP('Un <b>crédito</b> (préstamo) debe pedirse con responsabilidad:')
+      + dsUl(['Pide <b>solo lo que puedas pagar</b>: que tus cuotas no pasen del 30 % de tus ingresos.', 'Compara la <b>TCEA</b> (tasa de costo efectivo anual) entre varias entidades: te dice cuánto pagarás en total, con intereses y comisiones. La TCEA más baja es la más barata.', 'Verifica que la entidad esté <b>supervisada por la SBS</b>.', 'Lee el contrato y paga tus cuotas <b>a tiempo</b> para no pagar moras.', '<b>Nunca</b> aceptes préstamos «gota a gota»: son informales, cobran intereses altísimos y usan amenazas.'])
+      + sc2Lec('Dos amigos, dos decisiones', '🤝', ['Ana y Beto ganan lo mismo. Ana guarda S/ 50 cada mes en una cuenta de ahorros. Beto gasta todo lo que gana.', 'En octubre, a los dos se les malogró el celular. Ana lo reparó con sus ahorros. Beto pidió un préstamo «gota a gota» y en diciembre todavía lo estaba pagando… con intereses.'], '¿Quién tomó la decisión más responsable? ¿Por qué?') },
+    { e: '🎄', t: 'Fin de año sin deudas', h: () => SC2_G.fiestas()
+      + sc2Lec('Diciembre en casa de Camila', '🎁', [
+        'En diciembre, el papá de Camila recibió su <b>gratificación</b> (un pago extra que reciben los trabajadores formales en julio y en diciembre). En la tele y en las redes aparecían ofertas por todas partes: «¡Llévalo hoy y págalo el próximo año!».',
+        'Esta vez la familia se sentó a conversar. Hicieron una <b>lista</b>, pusieron un <b>límite</b> para la cena y los regalos, pagaron primero la deuda que tenían y guardaron una parte para enero, cuando hay que comprar útiles escolares.',
+        'La cena la armaron entre todos los tíos y los regalos fueron sencillos. Fue la Navidad más tranquila en años.'],
+        '¿Qué decisiones responsables tomó la familia de Camila?')
+      + dsP('Las fiestas son un momento de <b>alto riesgo de endeudarse</b>: hay más publicidad, más compras impulsivas y más ofertas de crédito. El <b>consumo responsable</b> es comprar solo lo necesario, pensando antes de gastar, comparando precios y cuidando el ambiente.')
+      + dsTip('Pide siempre tu <b>boleta</b>. Si te venden algo defectuoso o te engañan, puedes usar el <b>Libro de Reclamaciones</b> y acudir a <b>Indecopi</b>: son tus derechos como consumidor.') },
+    { e: '📝', t: 'Mi cuadro de análisis y propuesta', h: () =>
+      dsP('Este es el <b>producto de la sesión</b>: un cuadro que analiza cada problema y propone una decisión responsable. Míralo como modelo y luego piensa en tu propia familia.')
+      + sc2Tab(['Problema', 'Causas', 'Consecuencias', 'Decisión responsable'], [
+        ['🏚️ Pobreza', 'Desempleo, bajos ingresos, empleo informal, poca capacitación.', 'Anemia, abandono escolar, trabajo infantil.', 'Priorizar las necesidades en el presupuesto; seguir estudiando y capacitarse.'],
+        ['📉 Desempleo', 'Cierre de empresas, crisis, falta de experiencia.', 'Pérdida de ingresos, deudas, estrés.', 'Tener un fondo de emergencia; capacitarse para nuevas oportunidades.'],
+        ['💳 Sobreendeudamiento', 'Compras impulsivas, tarjetas sin control, préstamos «gota a gota».', 'Intereses, moras, centrales de riesgo, conflictos.', 'Cuotas de hasta el 30 % de los ingresos; comparar la TCEA; evitar préstamos informales.']])
+      + dsTip('Una buena decisión financiera <b>respeta los derechos de las personas</b>, practica el <b>consumo responsable</b> y busca el <b>bienestar de toda la familia</b>. ¡Ahora practica y vence al jefe para abrir la evaluación de salida!') }
+  ]
+};
+
+/* ---------- 📖 comprobación al final de la teoría (2 preguntas por casita, no se repiten en otra parte) ---------- */
+const SC2_LC = {
+  [SC2A]: [
+    sc2Q('lc1', SC2A, 'mcq', 'Según el INEI, una persona está en pobreza monetaria cuando…', ['su gasto no alcanza para comprar la canasta básica de consumo', 'no tiene auto propio', 'no viaja de vacaciones', 'vive en una ciudad grande'], 0, 'La pobreza monetaria compara el gasto de la persona con el costo de la canasta básica de consumo.'),
+    sc2Q('lc2', SC2A, 'vf', 'Tener una deuda siempre significa estar sobreendeudado.', null, false, 'Falso. Una deuda que se paga a tiempo con un plan no es un problema. El sobreendeudamiento ocurre cuando las deudas superan lo que los ingresos permiten pagar.')
+  ],
+  [SC2B]: [
+    sc2Q('lc3', SC2B, 'mcq', 'En el flujo económico, las familias…', ['ofrecen su trabajo a las empresas y compran bienes y servicios', 'aprueban las leyes del país', 'imprimen los billetes', 'supervisan a los bancos'], 0, 'Las familias trabajan, reciben salarios, consumen y pagan impuestos.'),
+    sc2Q('lc4', SC2B, 'vf', 'Un presupuesto ayuda a planificar los gastos y a separar dinero para el ahorro.', null, true, 'Verdadero. El presupuesto organiza ingresos y gastos para que el dinero alcance y quede algo para ahorrar.')
+  ]
+};
+
+/* ---------- 🎯 Practica (10 retos por casita) ---------- */
+const SC2_PRAC = {
+  [SC2A]: [
+    sc2Q('p01', SC2A, 'mcq', 'El desempleo es la situación de las personas que…', ['quieren trabajar y buscan empleo, pero no lo encuentran', 'estudian en el colegio', 'ya se jubilaron', 'prefieren no trabajar'], 0, 'Para estar desempleado hay que querer trabajar y estar buscando empleo.'),
+    sc2Q('p02', SC2A, 'mcq', '¿Cuál de estas es una CAUSA de la pobreza?', ['Los bajos ingresos y el empleo informal', 'Ahorrar una parte del sueldo cada mes', 'Tener seguro de salud', 'Terminar la secundaria'], 0, 'Los bajos ingresos y el trabajo sin beneficios impiden cubrir las necesidades básicas.'),
+    sc2Q('p03', SC2A, 'mcq', 'Don Mario pidió un préstamo para pagar otro préstamo que ya no podía cubrir. Esto es una señal de…', ['sobreendeudamiento', 'ahorro', 'inversión', 'buena planificación'], 0, 'Pedir prestado para pagar otra deuda es una señal de alerta: las deudas ya superan los ingresos.'),
+    sc2Q('p04', SC2A, 'mcq', 'Una CONSECUENCIA del sobreendeudamiento en la familia es…', ['el estrés y los conflictos familiares por las deudas', 'tener más dinero para la canasta básica', 'ganar intereses en el banco', 'conseguir un empleo formal'], 0, 'Las deudas impagas generan intereses, moras, estrés y peleas en casa.', 2),
+    sc2Q('p05', SC2A, 'vf', 'La pobreza extrema ocurre cuando el gasto de una persona no alcanza ni siquiera para la canasta básica de alimentos.', null, true, 'Verdadero. Es la forma más grave de pobreza monetaria.'),
+    sc2Q('p06', SC2A, 'vf', 'Un trabajador informal tiene contrato, seguro de salud y vacaciones pagadas.', null, false, 'Falso. El empleo informal es justamente el que no tiene contrato, seguro ni beneficios.'),
+    sc2Q('p07', SC2A, 'comp', 'Completa: Una persona que trabaja menos horas de las que quiere, o que gana menos de lo adecuado, está en situación de ________.', ['subempleo', 'desempleo', 'ahorro', 'inversión'], ['subempleo', 'subempleado', 'subempleada', 'subempleo.'], 'Subempleo: sí trabaja, pero menos de lo que quiere o con un ingreso insuficiente.', 2),
+    sc2Q('p08', SC2A, 'comp', 'Completa: La ________ monetaria se mide comparando el gasto de las personas con el costo de la canasta básica.', ['pobreza', 'riqueza', 'deuda', 'inflación'], ['pobreza'], 'El INEI mide la pobreza monetaria comparando el gasto con la canasta básica de consumo.'),
+    sc2Q('p09', SC2A, 'esc', 'Escribe una consecuencia del desempleo para una familia.', null, sc2E([['ingreso', 'dinero', 'plata', 'sueldo', 'deuda', 'endeud', 'prest', 'pobre', 'estres', 'preocup', 'alimenta', 'comida', 'no alcanza', 'no puede pagar', 'no pueden pagar', 'abandon', 'colegio', 'escuela', 'migr', 'pelea', 'conflict', 'necesidad']], 1, 'La familia pierde sus ingresos, no puede cubrir sus necesidades y puede endeudarse.'), 'Sin empleo no hay ingresos: aparecen las deudas, el estrés y la pobreza.'),
+    sc2Q('p10', SC2A, 'esc', 'Escribe una causa del sobreendeudamiento.', null, sc2E([['impuls', 'tarjeta', 'gastar', 'gasta', 'gasto', 'compra', 'presupuesto', 'prestamo', 'prestamista', 'gota', 'interes', 'desemple', 'sin trabajo', 'perder el trabajo', 'publicidad', 'credito', 'antojo', 'capricho', 'planific', 'oferta']], 1, 'Comprar por impulso con la tarjeta de crédito sin hacer un presupuesto.'), 'Compras impulsivas, tarjetas sin control, préstamos informales o la pérdida del empleo.', 2)
+  ],
+  [SC2B]: [
+    sc2Q('q01', SC2B, 'mcq', '¿Qué hace el Estado en el sistema económico?', ['Cobra impuestos y brinda servicios públicos como salud y educación', 'Solo vende productos en los mercados', 'Trabaja para una empresa privada', 'Presta dinero «gota a gota»'], 0, 'El Estado recauda impuestos y los devuelve en servicios públicos; además pone reglas y supervisa.'),
+    sc2Q('q02', SC2B, 'mcq', 'Las empresas…', ['producen bienes y servicios y pagan salarios a sus trabajadores', 'cobran los impuestos del país', 'aprueban las leyes', 'supervisan a los bancos'], 0, 'Las empresas contratan el trabajo de las familias y producen lo que consumimos.'),
+    sc2Q('q03', SC2B, 'mcq', '¿Cuál de estos gastos es una NECESIDAD?', ['Los alimentos de la semana', 'Unas zapatillas de marca nuevas', 'El último modelo de celular', 'Pirotécnicos para Año Nuevo'], 0, 'Los alimentos son necesarios para vivir; lo demás son deseos.'),
+    sc2Q('q04', SC2B, 'mcq', 'Camila quiere un préstamo. ¿Qué debe comparar entre las entidades para saber cuál le cobra menos en total?', ['La TCEA (tasa de costo efectivo anual)', 'El color del local', 'Lo bonita que es su publicidad', 'Cuántos regalos entregan'], 0, 'La TCEA incluye intereses y comisiones: la más baja es la más barata.', 2),
+    sc2Q('q05', SC2B, 'vf', 'Antes de pedir un préstamo es recomendable verificar que la entidad esté supervisada por la SBS.', null, true, 'Verdadero. Así sabes que es una entidad formal y que cumple las reglas.'),
+    sc2Q('q06', SC2B, 'vf', 'Gastar toda la gratificación de diciembre en una sola noche de fiesta es una decisión financiera responsable.', null, false, 'Falso. Lo responsable es pagar deudas, ahorrar una parte y gastar el resto con un presupuesto.'),
+    sc2Q('q07', SC2B, 'comp', 'Completa: El plan que organiza los ingresos y los gastos de una familia se llama ________.', ['presupuesto', 'préstamo', 'impuesto', 'salario'], ['presupuesto', 'presupuesto familiar'], 'El presupuesto ayuda a que el dinero alcance y a evitar deudas.'),
+    sc2Q('q08', SC2B, 'comp', 'Completa: Guardar una parte de los ingresos para el futuro o para emergencias se llama ________.', ['ahorro', 'deuda', 'gasto', 'consumo'], ['ahorro', 'ahorrar'], 'Con un fondo de ahorro puedes enfrentar emergencias sin pedir prestado.'),
+    sc2Q('q09', SC2B, 'esc', 'Escribe un consejo para que una familia no se endeude en las fiestas de fin de año.', null, sc2E([['presupuesto', 'lista', 'plan', 'ahorr', 'compar', 'precio', 'contado', 'no endeud', 'no pedir', 'no prest', 'sin prest', 'evitar', 'impuls', 'necesar', 'sencill', 'hecho a mano', 'compartir', 'gratificacion', 'limite']], 1, 'Hacer una lista y un presupuesto para las fiestas y comprar solo lo necesario, sin pedir préstamos.'), 'Planificar, poner un límite y pagar al contado evita las deudas de enero.'),
+    sc2Q('q10', SC2B, 'esc', '¿Qué es el consumo responsable? Explícalo con tus palabras.', null, sc2E([['necesit', 'necesar', 'pensar', 'piensa', 'planific', 'presupuesto', 'ambiente', 'reutil', 'cuidar', 'cuida', 'desperd', 'compar', 'impuls', 'solo lo', 'consciente']], 1, 'Comprar solo lo que necesitamos, pensando antes de gastar, comparando precios y cuidando el ambiente.'), 'Consumir con responsabilidad protege tu bolsillo y el planeta.', 2)
+  ]
+};
+
+/* ---------- 🏆 Jefe (8 retos distintos a los de la práctica) ---------- */
+const SC2_JEFE = {
+  [SC2A]: [
+    sc2Q('j01', SC2A, 'mcq', 'Luis, de 13 años, dejó el colegio para trabajar y ayudar a su familia pobre. ¿Qué consecuencias de la pobreza muestra este caso?', ['El abandono escolar y el trabajo infantil', 'El ahorro familiar', 'El aumento del empleo formal', 'La inversión en educación'], 0, 'La pobreza empuja a muchos adolescentes a dejar los estudios para trabajar.', 2),
+    sc2Q('j02', SC2A, 'mcq', '¿Qué institución del Estado mide la pobreza y el empleo en el Perú?', ['El INEI', 'La SUNAT', 'La ONPE', 'El RENIEC'], 0, 'El Instituto Nacional de Estadística e Informática (INEI) publica las cifras de pobreza y empleo.'),
+    sc2Q('j03', SC2A, 'vf', 'Cuando una empresa cierra y despide a sus trabajadores, el desempleo puede aumentar.', null, true, 'Verdadero. El cierre de empresas es una de las causas del desempleo.'),
+    sc2Q('j04', SC2A, 'vf', 'Pedir préstamos «gota a gota» es seguro porque no piden papeles.', null, false, 'Falso. Son préstamos informales con intereses altísimos, cuotas diarias y, muchas veces, amenazas.'),
+    sc2Q('j05', SC2A, 'comp', 'Completa: Cuando las deudas son mayores de lo que los ingresos permiten pagar, hay ________.', ['sobreendeudamiento', 'ahorro', 'ganancia', 'empleo'], ['sobreendeudamiento', 'sobre endeudamiento', 'sobrendeudamiento'], 'El sobreendeudamiento es deber más de lo que puedes pagar.'),
+    sc2Q('j06', SC2A, 'comp', 'Completa: El trabajo sin contrato, sin seguro y sin beneficios se llama empleo ________.', ['informal', 'formal', 'público', 'digital'], ['informal'], 'El empleo informal no da protección al trabajador ni a su familia.'),
+    sc2Q('j07', SC2A, 'esc', '¿Cómo se relacionan el desempleo y la pobreza? Explícalo en una oración.', null, sc2E([['desemple', 'sin trabajo', 'sin empleo', 'pierde el trabajo', 'pierde su trabajo', 'perder el trabajo', 'no tiene trabajo', 'no tienen trabajo', 'despid'], ['ingreso', 'dinero', 'plata', 'sueldo', 'pobre', 'necesidad', 'gasto', 'canasta', 'pagar', 'comida', 'alimenta']], 2, 'Si una persona pierde su empleo, deja de recibir ingresos y su familia puede caer en la pobreza.'), 'Sin empleo no hay ingresos, y sin ingresos no se cubren las necesidades básicas.', 2),
+    sc2Q('j08', SC2A, 'esc', 'Menciona una consecuencia de la pobreza para los niños y adolescentes.', null, sc2E([['anemia', 'desnutr', 'salud', 'enferm', 'colegio', 'escuela', 'estudi', 'abandon', 'trabaj', 'alimenta', 'comida', 'hambre', 'educaci', 'oportunidad']], 1, 'Pueden sufrir anemia o desnutrición, o abandonar el colegio para trabajar.'), 'La pobreza afecta la salud, la alimentación y los estudios de niños y adolescentes.')
+  ],
+  [SC2B]: [
+    sc2Q('k01', SC2B, 'mcq', 'La familia Huamán gana S/ 2 400 al mes. Si sigue la regla práctica de que sus cuotas no pasen del 30 % de sus ingresos, ¿cuánto es lo máximo que debería pagar en cuotas?', ['S/ 720', 'S/ 1 200', 'S/ 240', 'S/ 2 400'], 0, '30 % de 2 400 = 0,30 × 2 400 = 720 soles.', 2),
+    sc2Q('k02', SC2B, 'mcq', '¿Qué institución protege los derechos de los consumidores en el Perú?', ['Indecopi', 'La SUNAT', 'El INEI', 'El JNE'], 0, 'Indecopi atiende reclamos cuando un proveedor no respeta tus derechos como consumidor.'),
+    sc2Q('k03', SC2B, 'vf', 'Si una empresa cierra, las familias de sus trabajadores tienen menos ingresos y compran menos: así, el problema de un agente económico afecta a los demás.', null, true, 'Verdadero. Familias, empresas y Estado están conectados.'),
+    sc2Q('k04', SC2B, 'vf', 'Pagar las compras navideñas con tarjeta de crédito en muchas cuotas no tiene ningún costo extra.', null, false, 'Falso. Las cuotas suelen cobrar intereses: al final pagas más de lo que costaba el producto.'),
+    sc2Q('k05', SC2B, 'comp', 'Completa: En el Perú, la institución que supervisa a bancos, cajas y financieras es la ________.', ['SBS', 'SUNAT', 'ONPE', 'RENIEC'], ['sbs', 'superintendencia de banca', 'superintendencia de banca seguros y afp'], 'La SBS es la Superintendencia de Banca, Seguros y AFP.'),
+    sc2Q('k06', SC2B, 'comp', 'Completa: Las cosas que nos gustaría tener, pero sin las cuales podemos vivir, se llaman ________.', ['deseos', 'necesidades', 'impuestos', 'deudas'], ['deseos', 'deseo', 'gustos'], 'En un presupuesto, los deseos van después de las necesidades y del ahorro.'),
+    sc2Q('k07', SC2B, 'esc', 'La familia de Andrés recibió la gratificación de diciembre y tiene deudas pendientes. ¿Qué le recomendarías hacer con ese dinero?', null, sc2E([['pagar', 'deuda', 'ahorr', 'presupuesto', 'plan', 'necesidad', 'guardar', 'emergencia', 'prioriz', 'utiles']], 1, 'Usar una parte para pagar sus deudas, ahorrar otra y gastar el resto con un presupuesto.'), 'Pagar deudas y ahorrar primero evita que las deudas crezcan.', 2),
+    sc2Q('k08', SC2B, 'esc', 'Escribe una decisión responsable que tú puedes tomar con tu propina o tus ahorros.', null, sc2E([['ahorr', 'alcancia', 'guardar', 'guardo', 'presupuesto', 'plan', 'meta', 'necesar', 'compar', 'no gastar', 'pensar', 'pienso', 'lista', 'compartir', 'cuenta']], 1, 'Ahorrar una parte de mi propina cada semana para una meta y gastar solo en lo necesario.'), '¡Las decisiones responsables empiezan desde tu propina!')
+  ]
+};
+
+/* ---------- 📝 Evaluación de salida · prueba final (17 preguntas: marcar, completar y responder) ---------- */
+const SC2_SAL = [
+  { id: 'f1', t: 'mcq', q: '¿Cuál de estas situaciones describe mejor la POBREZA monetaria?', ops: ['El gasto de la familia no alcanza para cubrir la canasta básica de alimentos y otros bienes y servicios.', 'La familia no puede viajar al extranjero.', 'La familia vive lejos del centro de la ciudad.', 'La familia prefiere no comprar ropa de marca.'], c: 0, ex: 'La pobreza monetaria se mide con el costo de la canasta básica de consumo.' },
+  { id: 'f2', t: 'mcq', q: 'Rosa terminó un curso técnico y envía su currículum cada semana, pero hace seis meses que no encuentra trabajo. Rosa está…', ops: ['desempleada', 'subempleada', 'jubilada', 'sobreendeudada'], c: 0, ex: 'Quiere trabajar, busca empleo y no lo encuentra: está desempleada.' },
+  { id: 'f3', t: 'vf', q: 'El sobreendeudamiento ocurre cuando las deudas superan lo que los ingresos permiten pagar.', c: true, ex: 'Verdadero: esa es su definición.' },
+  { id: 'f4', t: 'mcq', q: '¿Qué decisión ayuda a PREVENIR el sobreendeudamiento?', ops: ['Pedir un préstamo solo si las cuotas caben en el presupuesto.', 'Pedir un préstamo para pagar otro.', 'Usar varias tarjetas de crédito a la vez.', 'Aceptar préstamos de prestamistas informales.'], c: 0, ex: 'Antes de endeudarte, comprueba que podrás pagar las cuotas con tus ingresos.' },
+  { id: 'f5', t: 'fill', q: 'Completa el funcionamiento del sistema económico.', parts: ['Las ', 0, ' ofrecen su trabajo y consumen; las ', 1, ' producen bienes y servicios; y el ', 2, ' cobra impuestos y brinda servicios públicos.'], ans: [['familias'], ['empresas'], ['estado']], bank: ['familias', 'empresas', 'Estado', 'bancos', 'alumnos'], ex: 'Familias, empresas y Estado son los agentes económicos.' },
+  { id: 'f6', t: 'vf', q: 'Ahorrar una parte de los ingresos cada mes ayuda a enfrentar emergencias sin endeudarse.', c: true, ex: 'Verdadero: el fondo de emergencia evita pedir préstamos de urgencia.' },
+  { id: 'f7', t: 'mcq', q: 'Las fiestas de fin de año pueden aumentar el riesgo de endeudarse porque…', ops: ['hay más publicidad, ofertas de crédito y compras impulsivas', 'los bancos cierran todo diciembre', 'en diciembre está prohibido ahorrar', 'los precios siempre bajan'], c: 0, ex: 'La publicidad y las ofertas «compra ahora, paga después» invitan a gastar más de lo que se tiene.' },
+  { id: 'f8', t: 'vf', q: 'Los trabajadores con empleo formal reciben gratificación en julio y en diciembre.', c: true, ex: 'Verdadero. Es un beneficio del empleo formal; los trabajadores informales no lo reciben.' },
+  { id: 'f9', t: 'fill', q: 'Completa la regla del presupuesto.', parts: ['Un buen ', 0, ' familiar separa primero el dinero para las ', 1, ', luego el ', 2, ' y al final los deseos.'], ans: [['presupuesto'], ['necesidades'], ['ahorro']], bank: ['presupuesto', 'necesidades', 'ahorro', 'deseos', 'deudas'], ex: 'Necesidades → ahorro → deseos.' },
+  { id: 'f10', t: 'txt', q: 'Escribe DOS causas del desempleo.', groups: [['cierre', 'cierra', 'quiebra', 'quiebran'], ['crisis', 'pandemia', 'desastre', 'fenomeno'], ['capacit', 'estudi', 'experiencia', 'educaci', 'preparaci'], ['tecnolog', 'maquina', 'robot'], ['inversion', 'invierte']], need: 2, model: 'Por ejemplo: el cierre de empresas por una crisis y la falta de capacitación o experiencia.', ex: 'Causas: cierre de empresas, crisis, poca inversión, falta de capacitación o experiencia, tecnología que reemplaza puestos.' },
+  { id: 'f11', t: 'mcq', q: '¿Cuál es una decisión de CONSUMO RESPONSABLE en fin de año?', ops: ['Hacer una lista de compras con presupuesto y comparar precios.', 'Comprar todo lo que está en oferta, aunque no lo necesite.', 'Pedir prestado para hacer una gran fiesta.', 'Comprar pirotécnicos en grandes cantidades.'], c: 0, ex: 'Planificar y comparar es consumir con responsabilidad.' },
+  { id: 'f12', t: 'txt', q: '¿Qué le puede pasar a una persona que no paga sus deudas a tiempo? Escribe una consecuencia.', groups: [['estres', 'preocup', 'angust', 'pelea', 'conflict', 'discusi', 'infocorp', 'central', 'reportad', 'embarg', 'perder', 'pierde', 'interes', 'mora', 'no le prest', 'no le van a prestar', 'amenaz', 'cobr', 'aumenta', 'crece', 'mas deuda']], need: 1, model: 'Paga intereses y moras, la reportan en las centrales de riesgo y luego no le prestan; además, sufre estrés.', ex: 'No pagar a tiempo hace crecer la deuda y daña tu historial crediticio.' },
+  { id: 'f13', t: 'caso', title: 'Caso: la familia Rojas en diciembre', emo: '🎄💳💵', story: 'El papá de Sofía recibió S/ 1 500 de gratificación. La familia debe S/ 600 de la tarjeta de crédito. Un vecino les ofrece un préstamo «gota a gota» para hacer una gran fiesta de Año Nuevo y comprar un televisor nuevo.', subs: [
+    { id: 'f13a', t: 'mcq', q: '¿Qué debería hacer primero la familia con la gratificación?', ops: ['Pagar la deuda de la tarjeta (S/ 600)', 'Comprar el televisor', 'Aceptar el préstamo del vecino', 'Gastarla toda en la fiesta'], c: 0, ex: 'Pagar primero la deuda evita que siga creciendo con intereses.' },
+    { id: 'f13b', t: 'num', q: 'Si pagan la deuda de S/ 600, ¿cuánto dinero les queda de la gratificación?', lab: 'S/', c: 900, ex: '1 500 − 600 = 900 soles.' },
+    { id: 'f13c', t: 'txt', q: '¿Por qué no deberían aceptar el préstamo «gota a gota»?', groups: [['interes', 'informal', 'amenaz', 'riesg', 'peligr', 'ilegal', 'caro', 'alto', 'deuda', 'endeud', 'supervis', 'sbs', 'no podran pagar', 'no pueden pagar']], need: 1, model: 'Porque es un préstamo informal con intereses altísimos y amenazas: los endeudaría todavía más.', ex: 'Solo se debe pedir crédito a entidades supervisadas por la SBS, y solo si se puede pagar.' }] },
+  { id: 'f14', t: 'fill', q: 'Completa con el tipo de gasto.', parts: ['El alquiler y la pensión, que se pagan igual cada mes, son gastos ', 0, '. La comida y la ropa, que cambian de un mes a otro, son gastos ', 1, '.'], ans: [['fijos', 'fijo'], ['variables', 'variable']], bank: ['fijos', 'variables', 'deseos', 'ahorros'], ex: 'Gastos fijos: siempre iguales. Gastos variables: cambian cada mes.' },
+  { id: 'f15', t: 'clasif', q: 'Marca qué problema económico muestra cada situación.', cats: ['Pobreza', 'Desempleo', 'Sobreendeudamiento'], items: [['La familia no tiene dinero suficiente para comer bien ni para los útiles escolares.', 0], ['Pedro busca trabajo desde hace meses y no lo consigue.', 1], ['Ana usa una tarjeta de crédito para pagar otra tarjeta.', 2], ['La fábrica cerró y despidió a 200 trabajadores.', 1], ['Las cuotas de sus préstamos se llevan más de la mitad del sueldo de Luis.', 2], ['Una comunidad no tiene agua potable, posta médica ni ingresos suficientes.', 0]], ex: 'Pobreza: no se cubren las necesidades · Desempleo: no hay trabajo · Sobreendeudamiento: las deudas superan lo que se puede pagar.' },
+  { id: 'f16', t: 'txt', q: 'Explica cómo el desempleo puede llevar al sobreendeudamiento.', groups: [['ingreso', 'dinero', 'sueldo', 'plata', 'trabajo', 'emple'], ['prest', 'deuda', 'endeud', 'credito', 'tarjeta']], need: 2, model: 'Sin empleo no hay ingresos; la familia pide préstamos para cubrir sus gastos y las deudas crecen hasta que no puede pagarlas.', ex: 'Es parte del círculo de los problemas económicos.' },
+  { id: 'f17', t: 'abierta', q: 'Para terminar, escribe tu PROPUESTA: una decisión financiera responsable que tu familia puede tomar en estas fiestas para su bienestar.', min: 15, rows: 3, model: 'Por ejemplo: «Propongo hacer una lista con presupuesto para la cena y los regalos, pagar al contado y ahorrar una parte de la gratificación para los útiles de marzo».' }
+];
+SESIONES.soc2 = { id: 'soc2', area: 'soc', tema: 'Evaluación · Problemas económicos', key: 'soc|Evaluación · Problemas económicos', comp: 'soc3', e: '💰', hub: 'Ciencias Sociales · Evaluación de salida', grados: [2], nombre: 'evaluación de problemas económicos',
+  soloSal: true, auto: false, soloBim: 1, salAll: true, salTipos: 'marcar, verdadero o falso, completar, clasificar, responder y un caso',
+  titulo: 'Evaluación de salida: Pobreza, sobreendeudamiento y desempleo',
+  intro: 'Demuestra lo que aprendiste en las casitas «' + SC2A + '» y «' + SC2B + '».',
+  fuente: 'Ciencias Sociales · 2.° de secundaria · Competencia: Gestiona responsablemente los recursos económicos.',
+  hero: () => '', teo: [], ret: [], sal: SC2_SAL, seed: [], minRet: 0, compId: 'f17', compCol: 'Su propuesta',
+  retNombre: '', retTxt: '', msgFin: '¡Tomas decisiones responsables!', donde: 'Edificio grande «Evaluación de salida» en el mundo de Ciencias Sociales (I bimestre, 2.° grado).',
+  msgNivel: { AD: '¡Excelente! Analizas muy bien los problemas económicos y propones decisiones responsables.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa las causas y consecuencias de cada problema.', C: 'Aún estás empezando. Repasa la teoría de las dos casitas y pide apoyo a tu docente.' } };
+SAL_BLDS.push({ ses: 'soc2', area: 'soc', bim: 1, last: () => SC2B, ok: () => +S.me.grado === 2 });
+
+/* ---------- conexiones con el juego ---------- */
+/* en 2.° grado y en el I bimestre, Ciencias Sociales muestra solo las dos casitas (como Tutoría de 4.°) */
+temasDe = (fn => function (areaId) {
+  if (areaId === 'soc' && sc2On()) return { [SC2A]: SC2_PRAC[SC2A], [SC2B]: SC2_PRAC[SC2B] };
+  return fn.apply(this, arguments);
+})(temasDe);
+/* 🏆 el jefe usa sus propias preguntas (distintas a las de la práctica) */
+startBoss = (fn => function (areaId, tema) {
+  if (areaId === 'soc' && sc2On() && SC2_JEFE[tema]) { S.session = newSession('boss', areaId, tema, shuffle(SC2_JEFE[tema].slice())); renderReto(); return; }
+  return fn.apply(this, arguments);
+})(startBoss);
+/* 🧠 comprobación de la lección: sus dos preguntas propias */
+function sc2Lc(a, t) { return a === 'soc' && sc2On() && SC2_LC[t] ? SC2_LC[t] : null; }
+/* 📖 teoría ilustrada de cada casita */
+function sc2Teo(tema, i) {
+  const pages = SC2_TEO[tema], n = pages.length; i = Math.max(0, Math.min(n - 1, i)); const p = pages[i], me = S.me, k = tkey('soc', tema), a = areaById('soc'), last = i === n - 1;
+  const fin = `<button class="btn mint" data-m="lcStart" data-a="soc" data-t="${esc(tema)}">${me.lessons[k] ? '🧠 Repasar (2 preguntas)' : '✅ Comprobar lo aprendido (2 preguntas)'}</button>${me.lessons[k] ? `<button class="btn" data-m="leido" data-a="soc" data-t="${esc(tema)}">Practicar ahora</button>` : ''}`;
+  openModal(`${mhead(p.e, (SC2_TEMAS.indexOf(tema) ? '🔵' : '🟢') + ' ' + p.t)}<div class="mbody"><div class="qhead"><span class="mute">Aprende · ${esc(tema)} · página ${i + 1} de ${n}</span><div class="dots">${pages.map((_, j) => `<i class="${j === i ? 'cur' : j < i ? 'ok' : ''}"></i>`).join('')}</div><button class="btn sm alt" data-ds="speak" title="Escuchar esta página">🔊 Escuchar</button></div>
+    <div class="dsteo">${p.h()}</div>
+    <div class="row">${i ? `<button class="btn alt" data-sc2="${i - 1}" data-t="${esc(tema)}">← Anterior</button>` : '<button class="btn alt" data-m="close">Cerrar</button>'}${last ? fin : `<button class="btn mint" data-sc2="${i + 1}" data-t="${esc(tema)}">Siguiente →</button>`}</div></div>`, { color: a.color });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-sc2]'); if (!b) return; e.stopPropagation(); sc2Teo(b.dataset.t, +b.dataset.sc2); }, true);
+openLeccion = (fn => function (areaId, tema) { if (areaId === 'soc' && sc2On() && SC2_TEO[tema]) { sc2Teo(tema, 0); return; } return fn.apply(this, arguments); })(openLeccion);
 
 
 /* =====================================================================
