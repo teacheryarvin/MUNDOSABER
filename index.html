@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MundoSaber · IE 0148 Maestro Víctor Raúl Haya de la Torre</title>
+<title>PUKLLATEC 0148 · IE 0148 Maestro Víctor Raúl Haya de la Torre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -289,6 +289,18 @@ body.jzjump #btnJump{display:block}body.jzshoot #btnZap{display:block}
 .btt{font-weight:800;color:var(--mute)}.bte{font-size:18px;line-height:1}
 .dssub{border-left:5px solid var(--c,var(--sun));padding-left:12px}
 @media (max-width:560px){.dsgar{grid-template-columns:1fr}.dsstep{grid-template-columns:40px 1fr}.dsstep>div:last-child{grid-column:1/-1}.dsstep>div:last-child .btn{width:100%}.dsfillp{font-size:16px}}
+
+/* ---------- 🎄 modo Navidad ---------- */
+body.xmas .mhead{position:relative}
+body.xmas .mhead::after{content:"";position:absolute;left:10px;right:10px;bottom:-7px;height:12px;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at 50% 45%,#ef4444 0 3.5px,transparent 4.5px) 0 0/48px 12px,radial-gradient(circle at 50% 45%,#22c55e 0 3.5px,transparent 4.5px) 12px 0/48px 12px,radial-gradient(circle at 50% 45%,#facc15 0 3.5px,transparent 4.5px) 24px 0/48px 12px,radial-gradient(circle at 50% 45%,#3b82f6 0 3.5px,transparent 4.5px) 36px 0/48px 12px}
+body.xmas #coins{box-shadow:inset 0 0 0 3px #facc15}
+body.xmas #screen-login > *{position:relative;z-index:1}
+body.xmas #screen-login::before{content:"";position:fixed;left:0;right:0;top:-120px;bottom:0;pointer-events:none;z-index:0;opacity:.9;
+  background-image:radial-gradient(#fff 1.8px,transparent 2.6px),radial-gradient(#fff 1.2px,transparent 2px);background-size:120px 120px,60px 60px;background-position:0 0,30px 25px;animation:xmsnow 10s linear infinite;will-change:transform}
+body.xmas.xm-lite #screen-login::before{animation:none}
+body.xmas #screen-login::after{content:"🎄  ¡Felices fiestas!  🎄";position:relative;z-index:1;font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 0 #b91c1c,0 0 12px rgba(0,0,0,.35)}
+@keyframes xmsnow{to{transform:translateY(120px)}}
 </style>
 </head>
 <body>
@@ -297,7 +309,7 @@ body.jzjump #btnJump{display:block}body.jzshoot #btnZap{display:block}
 
 <!-- Acceso / registro -->
 <section id="screen-login">
-  <div class="logo">MundoSaber<small id="colegioName">Aprende explorando</small></div>
+  <div class="logo">PUKLLATEC 0148<small id="colegioName">Aprende explorando</small></div>
   <form id="loginCard" class="panel" autocomplete="off">
     <div><label for="inApe">Apellidos</label><input id="inApe" required maxlength="60" placeholder="Ej. Quispe Ramos"></div>
     <div><label for="inNom">Nombres</label><input id="inNom" required maxlength="60" placeholder="Ej. Ana Lucía"></div>
@@ -337,7 +349,8 @@ body.jzjump #btnJump{display:block}body.jzshoot #btnZap{display:block}
     <button class="btn sm mint" data-act="chat" id="btnChat" hidden>Chat<span id="chatBadge"></span></button>
     <button class="btn sm mint" data-act="ciudad">Mi ciudad</button>
     <button class="btn sm" data-act="clima" title="Cambiar hora y clima">🌤️ Clima</button>
-    <button class="btn sm" data-act="gfx" title="Calidad gráfica: baja, media o alta">🎮 Gráficos</button>
+    <button class="btn sm coral" data-act="xmas" id="btnXmas" hidden title="Regalos, chocolatada y música">🎄 Navidad</button>
+    <button class="btn sm" data-act="gfx" title="Calidad gráfica: mínima, baja, media o alta">🎮 Gráficos</button>
     <button class="btn sm" data-act="acc" title="Leer en voz alta, letra grande, alto contraste y más tiempo">♿ Accesibilidad</button>
     <button class="btn sm coral" data-act="plaza" id="btnPlaza" hidden>Volver a la plaza</button>
     <button class="btn sm alt" data-act="avatar">Avatar</button>
@@ -375,7 +388,7 @@ body.jzjump #btnJump{display:block}body.jzshoot #btnZap{display:block}
 <script>
 'use strict';
 /* =====================================================================
-   MUNDOSABER · juego educativo 3D por áreas curriculares
+   PUKLLATEC 0148 · juego educativo 3D por áreas curriculares
    ---------------------------------------------------------------------
    CONFIGURACIÓN RÁPIDA
    · colegio        → nombre que aparece en la portada.
@@ -703,7 +716,7 @@ const Store = {
     this._set('ms_cache', { v: { retos: ver.retos, lecciones: ver.lecciones, juegos: ver.juegos }, retos, lecciones, juegos });
     return { retos, lecciones, juegos, config: this._cfgOf(cfg) };
   },
-  _cfgOf(c) { return { bimestreActual: c.bimestreActual || 1, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: Array.isArray(c.areasOff) ? c.areasOff : [], juegosOn: Array.isArray(c.juegosOn) ? c.juegosOn : [], chat: Object.assign({ seccion: true, grado: true, colegio: false, presencia: true }, c.chat || {}) }; },
+  _cfgOf(c) { return { bimestreActual: c.bimestreActual || 1, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: Array.isArray(c.areasOff) ? c.areasOff : [], juegosOn: Array.isArray(c.juegosOn) ? c.juegosOn : [], chat: Object.assign({ seccion: true, grado: true, colegio: false, presencia: true }, c.chat || {}), navidad: c.navidad || 'auto' }; },
   async _seedOnline(cfg) {
     const col = this.db.collection('contenido'), existing = {};
     if (cfg.seedv) { const all = await col.get(); all.forEach(d => { existing[d.id] = unpackItems(d.data()); }); }
@@ -794,7 +807,7 @@ const Store = {
     const cfg = Object.assign(def, this._get('ms_config', {})); cfg.chat = Object.assign({ seccion: true, grado: true, colegio: false, presencia: true }, cfg.chat || {}); return cfg;
   },
   async saveConfig(c) {
-    if (this.mode === 'online') return this.db.collection('config').doc('main').set({ bimestreActual: c.bimestreActual, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: c.areasOff || [], juegosOn: c.juegosOn || [], chat: c.chat || {} }, { merge: true });
+    if (this.mode === 'online') return this.db.collection('config').doc('main').set({ bimestreActual: c.bimestreActual, abrirTodos: !!c.abrirTodos, evalFase: c.evalFase || '', evalN: c.evalN || 10, areasOff: c.areasOff || [], juegosOn: c.juegosOn || [], chat: c.chat || {}, navidad: c.navidad || 'auto' }, { merge: true });
     this._set('ms_config', c);
   },
 
@@ -985,11 +998,12 @@ function buildAvatar(cfg) {
   legL.position.set(-0.22, 0.9, 0); legR.position.set(0.22, 0.9, 0);
   const fem = cfg.body === 'chica';
   [legL, legR].forEach(l => { mbox(0.36, 0.78, 0.4, fem ? cfg.skin : cfg.pants, 0, -0.39, 0, l); mbox(0.38, 0.16, 0.52, '#222222', 0, -0.82, 0.06, l); g.add(l); });
-  mbox(0.86, 0.95, 0.5, cfg.shirt, 0, 1.38, 0, g);
+  const shirtC = (cfg.acc || []).includes('chompa') ? '#b91c1c' : cfg.shirt;
+  mbox(0.86, 0.95, 0.5, shirtC, 0, 1.38, 0, g);
   if (fem) mbox(1.0, 0.6, 0.64, cfg.pants, 0, 1.02, 0, g);
   const armL = new THREE.Group(), armR = new THREE.Group();
   armL.position.set(-0.62, 1.8, 0); armR.position.set(0.62, 1.8, 0);
-  [armL, armR].forEach(a => { mbox(0.3, 0.7, 0.34, cfg.shirt, 0, -0.35, 0, a); mbox(0.28, 0.24, 0.3, cfg.skin, 0, -0.82, 0, a); g.add(a); });
+  [armL, armR].forEach(a => { mbox(0.3, 0.7, 0.34, shirtC, 0, -0.35, 0, a); mbox(0.28, 0.24, 0.3, cfg.skin, 0, -0.82, 0, a); g.add(a); });
   mbox(0.8, 0.8, 0.8, cfg.skin, 0, 2.25, 0, g);
   mbox(0.1, 0.12, 0.05, '#111111', -0.17, 2.3, 0.41, g); mbox(0.1, 0.12, 0.05, '#111111', 0.17, 2.3, 0.41, g);
   mbox(0.26, 0.05, 0.05, fem ? '#c2185b' : '#7a2e2e', 0, 2.1, 0.41, g);
@@ -1013,6 +1027,12 @@ function buildAvatar(cfg) {
   if (acc.includes('mochila')) mbox(0.62, 0.8, 0.26, '#f59e0b', 0, 1.42, -0.38, g);
   if (acc.includes('capa')) mbox(0.9, 1.2, 0.06, '#dc2626', 0, 1.25, -0.34, g);
   if (acc.includes('corona')) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 0.32, 5), lam('#facc15')); c.position.set(0, 3.05, 0); g.add(c); }
+  /* 🎄 accesorios navideños */
+  const sph = (r, c, x, y, z) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), lam(c)); m.position.set(x, y, z); g.add(m); return m; };
+  if (acc.includes('gorronav')) { mbox(0.94, 0.18, 0.94, '#f8fafc', 0, 2.78, 0, g); const k = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.8, 8), lam('#dc2626')); k.position.set(0, 3.25, -0.08); k.rotation.x = -0.32; g.add(k); sph(0.14, '#f8fafc', 0, 3.6, -0.24); }
+  if (acc.includes('bufanda')) { mbox(0.9, 0.16, 0.58, '#16a34a', 0, 1.88, 0, g); mbox(0.2, 0.55, 0.07, '#16a34a', 0.24, 1.55, 0.29, g); mbox(0.21, 0.07, 0.08, '#f8fafc', 0.24, 1.42, 0.3, g); }
+  if (acc.includes('chompa')) { mbox(0.88, 0.14, 0.52, '#f8fafc', 0, 1.6, 0, g); mbox(0.24, 0.24, 0.03, '#16a34a', 0, 1.2, 0.26, g); mbox(0.14, 0.14, 0.03, '#16a34a', 0, 1.38, 0.26, g); mbox(0.07, 0.07, 0.03, '#facc15', 0, 1.49, 0.27, g); }
+  if (acc.includes('cuernos')) { [-1, 1].forEach(sd => { mbox(0.08, 0.45, 0.08, '#92400e', sd * 0.25, 2.98, 0, g); mbox(0.24, 0.07, 0.07, '#92400e', sd * 0.36, 3.08, 0, g); mbox(0.07, 0.22, 0.07, '#92400e', sd * 0.46, 3.2, 0, g); }); sph(0.09, '#ef4444', 0, 2.2, 0.43); }
   // sombra simple
   const sh = new THREE.Mesh(new THREE.CircleGeometry(0.7, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 }));
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.05; g.add(sh);
@@ -2155,7 +2175,7 @@ accApply();
 
 /* ---------- calidad gráfica (baja · media · alta) ---------- */
 const GFX = { q: 'media', sh: 0, auto: true, fN: 0, fT: 0, drops: 0, dome: null, grass: null };
-const GFX_LV = { baja: { pr: 1, sh: 0, tm: 0, sky: 0, tex: 0 }, media: { pr: 1.5, sh: 1024, tm: 0, sky: 1, tex: 1 }, alta: { pr: 2, sh: 2048, tm: 0, sky: 1, tex: 1 } };
+const GFX_LV = { minima: { pr: 0.75, sh: 0, tm: 0, sky: 0, tex: 0 }, baja: { pr: 1, sh: 0, tm: 0, sky: 0, tex: 0 }, media: { pr: 1.5, sh: 1024, tm: 0, sky: 1, tex: 1 }, alta: { pr: 2, sh: 2048, tm: 0, sky: 1, tex: 1 } };
 const gfxStored = () => { try { const v = localStorage.getItem('ms_gfx'); return GFX_LV[v] ? v : ''; } catch (e) { return ''; } };
 function gfxGrassTex() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
@@ -2200,14 +2220,14 @@ function applyGfx(q, save) {
 }
 function gfxInit() { const st = gfxStored(); GFX.auto = !st; scene.add(sun.target); applyGfx(st || 'media'); setInterval(() => { if (GFX.sh) gfxFlags(); }, 3000); }
 function gfxCycle() {
-  const o = ['baja', 'media', 'alta'], q = o[(o.indexOf(GFX.q) + 1) % 3];
-  applyGfx(q, true); toast('🎮 Gráficos: ' + q + (q === 'baja' ? ' (más fluido)' : q === 'alta' ? ' (sombras suaves y más detalle)' : ' (equilibrado)'));
+  const o = ['minima', 'baja', 'media', 'alta'], q = o[(o.indexOf(GFX.q) + 1) % 4];
+  applyGfx(q, true); toast('🎮 Gráficos: ' + (q === 'minima' ? 'mínima (para computadoras lentas)' : q === 'baja' ? 'baja (más fluido)' : q === 'alta' ? 'alta (sombras suaves y más detalle)' : 'media (equilibrado)'));
 }
 function gfxFps(dt) {   // si el equipo va lento y el estudiante no eligió, baja la calidad solo
-  if (!GFX.auto || GFX.q === 'baja' || dt <= 0) return;
+  if (!GFX.auto || GFX.q === 'minima' || dt <= 0) return;
   GFX.fN++; GFX.fT += dt; if (GFX.fN < 150) return;
   const avg = GFX.fT / GFX.fN; GFX.fN = 0; GFX.fT = 0;
-  if (avg > 0.045 && GFX.drops < 2) { GFX.drops++; applyGfx(GFX.q === 'alta' ? 'media' : 'baja'); toast('🎮 Se bajó la calidad gráfica para que el juego vaya fluido. Puedes cambiarla con el botón Gráficos.'); }
+  if (avg > 0.045 && GFX.drops < 3) { GFX.drops++; applyGfx({ alta: 'media', media: 'baja', baja: 'minima' }[GFX.q]); toast('🎮 Se bajó la calidad gráfica para que el juego vaya fluido. Puedes cambiarla con el botón Gráficos.'); }
 }
 function gfxSky() {
   if (!GFX.dome || !GFX.dome.visible) return; const E = ENV, u = GFX.dome.material.uniforms;
@@ -2217,8 +2237,11 @@ function gfxSky() {
 
 function tick() {
   requestAnimationFrame(tick);
+  /* ahorro: con una ventana abierta el mundo casi no se ve, así que se dibuja menos veces; en calidad mínima, máximo 30 cuadros por segundo */
+  const nowT = performance.now(), lowQ = GFX.q === 'minima' || GFX.q === 'baja', cap = S.lock && S.mode === 'play' ? (lowQ ? 120 : 40) : (GFX.q === 'minima' ? 31 : 0);
+  if (cap && nowT - (tick.last || 0) < cap) return; tick.last = nowT;
   const dtr = clock.getDelta(), dt = Math.min(dtr, 0.05), t = clock.elapsedTime;
-  if (S.mode === 'play') gfxFps(dtr);
+  if (S.mode === 'play' && !S.lock) gfxFps(dtr);
   if (S.mode === 'play' && !S.lock && player) { movePlayer(dt); updateNear(); }
   else if (S.mode === 'play' && player) { swing(player, 0, 0); }
   if (S.mode === 'creator' && player) { player.rotation.y += dt * 0.7; swing(player, 0.05, t * 2); }
@@ -2238,6 +2261,7 @@ function tick() {
   if (S.world === 'area' && S.mode === 'play' && !S.lock && player) areaOrbs.forEach(o => { if (!o.got) { o.m.rotation.y += dt * 2; o.m.position.y = 1.2 + Math.sin(t * 3 + o.z) * 0.2; if (Math.hypot(player.position.x - o.x, player.position.z - o.z) < 1.9) collectOrb(o); } });
   updateCamera(t, dt);
   envTick(dt); gfxSky();
+  if (typeof xmTick === 'function') xmTick(dt, t);
   renderer.render(scene, camera);
 }
 
@@ -2415,7 +2439,7 @@ function logout() {
 function renderCreator() {
   const m = S.me, av = m.avatar, panel = $('#creatorPanel'), sc = panel.scrollTop;
   const sw = (key, list) => `<div class="sw">${list.map(c => `<button type="button" style="background:${c}" class="${av[key] === c ? 'on' : ''}" data-c="set" data-k="${key}" data-v="${c}" aria-label="Color ${c}"></button>`).join('')}</div>`;
-  const shop = ITEMS.map(it => {
+  const shop = ITEMS.filter(it => !it.nav || (typeof XM !== 'undefined' && XM.on) || m.owned.includes(it.id)).map(it => {
     const own = m.owned.includes(it.id), on = av.acc.includes(it.id);
     if (own) return `<button type="button" class="item ${on ? 'on' : ''}" data-c="acc" data-v="${it.id}"><span class="em">${it.emoji}</span>${it.nombre}<small>${on ? 'Puesto' : 'Tuyo · tocar'}</small></button>`;
     const can = m.coins >= it.costo;
@@ -2882,14 +2906,14 @@ function reporteHtml(list) {
   const groups = {}; list.forEach(s => { const k = s.grado + '° ' + s.seccion; (groups[k] = groups[k] || []).push(s); });
   const gRows = Object.keys(groups).sort().map(k => { const g = groups[k]; let c = 0, t = 0, en = [], sa = []; g.forEach(s => { Object.values(s.stats || {}).forEach(v => { c += v.c; t += v.t; }); const a = evAvg(s, 'entrada'), b = evAvg(s, 'salida'); if (a !== null) en.push(a); if (b !== null) sa.push(b); }); const av = x => x.length ? Math.round(x.reduce((m, n) => m + n, 0) / x.length) + '%' : '—'; return `<tr><td>${esc(k)}</td><td>${g.length}</td><td>${fm(pc(c, t))}</td><td>${av(en)}</td><td>${av(sa)}</td></tr>`; }).join('');
   const fil = (T.pg ? T.pg + '° grado' : 'Todos los grados') + ' · ' + (T.ps ? 'sección ' + T.ps : 'todas las secciones');
-  return `<h1>Reporte de impacto · MundoSaber</h1><p>${esc(CONFIG.colegio)}<br>Fecha: ${new Date().toLocaleDateString('es-PE')} · ${esc(fil)}</p>
+  return `<h1>Reporte de impacto · PUKLLATEC 0148</h1><p>${esc(CONFIG.colegio)}<br>Fecha: ${new Date().toLocaleDateString('es-PE')} · ${esc(fil)}</p>
   <h2>1. Participación y logro</h2><table><tbody><tr><td>Estudiantes registrados</td><td><b>${N}</b></td></tr><tr><td>Estudiantes que respondieron retos</td><td><b>${act.length}</b> (${fm(pc(act.length, N))})</td></tr><tr><td>Respuestas registradas</td><td><b>${rt}</b></td></tr><tr><td>Aciertos</td><td><b>${fm(pc(rc, rt))}</b></td></tr><tr><td>Retos dominados (total)</td><td><b>${dom}</b></td></tr><tr><td>XP acumulado</td><td><b>${xp}</b></td></tr></tbody></table>
   <h2>2. Evaluación de entrada y de salida</h2>${evRows ? `<table><thead><tr><th>Área</th><th>Entrada (estudiantes)</th><th>Salida (estudiantes)</th><th>Mejora (quienes rindieron ambas)</th></tr></thead><tbody>${evRows}</tbody></table><p>La mejora se calcula solo con estudiantes que rindieron la entrada y la salida en esa área.</p>` : '<p>Aún no hay evaluaciones rendidas.</p>'}
   <h2>3. Logro por competencia (CNEB)</h2>${compRows ? `<table><thead><tr><th>Área</th><th>Competencia</th><th>Respuestas</th><th>Aciertos</th><th>Estudiantes</th></tr></thead><tbody>${compRows}</tbody></table>` : '<p>Aún no hay respuestas con competencia asignada.</p>'}
   <h2>4. Resultados por aula</h2><table><thead><tr><th>Aula</th><th>Estudiantes</th><th>Aciertos</th><th>Entrada</th><th>Salida</th></tr></thead><tbody>${gRows || '<tr><td colspan="5">Sin datos.</td></tr>'}</tbody></table>
   <h2>5. Esfuerzo y colaboración</h2><table><tbody><tr><td>Apoyos entre compañeros (equipos)</td><td><b>${apo}</b></td></tr><tr><td>Temas superados tras reforzar</td><td><b>${mej}</b></td></tr><tr><td>Estudiantes con racha de 2 o más semanas</td><td><b>${rach}</b></td></tr></tbody></table>
   <h2>6. Temas que más cuestan</h2>${weak ? '<ul>' + weak + '</ul>' : '<p>Aún no hay suficientes respuestas.</p>'}
-  <p style="margin-top:14px;font-size:11px">Datos generados automáticamente por MundoSaber a partir del uso real de los estudiantes. Los porcentajes de aciertos corresponden a respuestas en el juego; las evaluaciones de entrada y salida usan las mismas preguntas por área.</p>`;
+  <p style="margin-top:14px;font-size:11px">Datos generados automáticamente por PUKLLATEC 0148 a partir del uso real de los estudiantes. Los porcentajes de aciertos corresponden a respuestas en el juego; las evaluaciones de entrada y salida usan las mismas preguntas por área.</p>`;
 }
 function printReport() {
   const html = reporteHtml(T.list || []); $('#printArea').innerHTML = html; document.body.classList.add('printing');
@@ -2937,7 +2961,7 @@ function download(name, text, type) {
 function tDatos() {
   $('#tBody').innerHTML = `
     <div class="say">Modo de almacenamiento: <b>${Store.mode === 'online' ? 'en línea (Firebase): ranking y progreso de todo el colegio' : 'local: los datos se guardan solo en este equipo'}</b>.</div>
-    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Mundos por bimestre</h3><p class="mute" style="margin:0">Elige el bimestre en curso. Los estudiantes pueden viajar al mundo de ese bimestre y de los anteriores.</p><div class="row" style="align-items:end"><div><label for="cfgBim">Bimestre actual</label><select id="cfgBim">${[1, 2, 3, 4].map(b => `<option value="${b}" ${S.config.bimestreActual === b ? 'selected' : ''}>${ROMAN[b]} bimestre</option>`).join('')}</select></div><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" id="cfgAll" ${S.config.abrirTodos ? 'checked' : ''} style="width:auto"> Abrir todos los mundos</label><button class="btn sm mint" data-m="tcfg" style="flex:0 0 auto">Guardar</button></div></div>
+    <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Mundos por bimestre</h3><p class="mute" style="margin:0">Elige el bimestre en curso. Los estudiantes pueden viajar al mundo de ese bimestre y de los anteriores.</p><div class="row" style="align-items:end"><div><label for="cfgBim">Bimestre actual</label><select id="cfgBim">${[1, 2, 3, 4].map(b => `<option value="${b}" ${S.config.bimestreActual === b ? 'selected' : ''}>${ROMAN[b]} bimestre</option>`).join('')}</select></div><label class="chip" style="margin:0;display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" id="cfgAll" ${S.config.abrirTodos ? 'checked' : ''} style="width:auto"> Abrir todos los mundos</label><div><label for="cfgNav">🎄 Modo Navidad</label><select id="cfgNav">${[['auto', 'Automático (1 dic – 6 ene)'], ['on', 'Encendido'], ['off', 'Apagado']].map(([v, t]) => `<option value="${v}" ${(S.config.navidad || 'auto') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div><button class="btn sm mint" data-m="tcfg" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Evaluación de entrada y de salida</h3><p class="mute" style="margin:0">Abre la evaluación que quieres que rindan los estudiantes. Usa las mismas preguntas en ambas, sin mostrar las respuestas, y una sola vez por área. Así puedes medir cuánto mejoraron.</p><div class="row" style="align-items:end"><div><label for="cfgEv">Evaluación abierta</label><select id="cfgEv">${[['', 'Cerrada'], ['entrada', 'Entrada (diagnóstico)'], ['salida', 'Salida (final)']].map(([v, n]) => `<option value="${v}" ${(S.config.evalFase || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="cfgEvN">Preguntas por área</label><select id="cfgEvN">${[5, 8, 10, 12, 15].map(n => `<option ${(S.config.evalN || 10) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><button class="btn sm mint" data-m="tev" style="flex:0 0 auto">Guardar</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">Áreas abiertas para los estudiantes</h3><p class="mute" style="margin:0">Marca las áreas a las que SÍ pueden entrar. Las desmarcadas quedan con 🔒 en la plaza, el obby, la arena, los duelos, las batallas y la evaluación. Los estudiantes ven el cambio la próxima vez que entren o actualicen la página.</p><div style="display:flex;gap:10px;flex-wrap:wrap">${AREAS.map(a => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="arOn" value="${a.id}" ${areaOpen(a.id) ? 'checked' : ''} style="width:auto"> ${a.emoji} ${esc(a.nombre)}</label>`).join('')}</div><div class="row"><button class="btn sm mint" data-m="tareas">Guardar</button><button class="btn sm alt" data-m="tareasAll" data-v="1">Abrir todas</button><button class="btn sm alt" data-m="tareasAll" data-v="0">Cerrar todas</button></div></div>
     <div class="panel" style="padding:14px;display:grid;gap:8px;margin-top:12px"><h3 style="font-size:20px">🎮 Zona de juegos <span class="mute" style="font-size:13px">· versión del juego v23</span></h3><p class="mute" style="margin:0">Los juegos están <b>bloqueados</b> hasta que los habilites aquí. Marca los que SÍ pueden jugar.${TP.role === 'admin' ? '' : ' <b>Solo el administrador puede cambiar esta opción.</b>'}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${JZ_LIST.map(g => `<label class="chip" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="jzOn" value="${g.k}" ${jzOn(g.k) ? 'checked' : ''} ${TP.role === 'admin' ? '' : 'disabled'} style="width:auto"> ${g.e} ${g.n}</label>`).join('')}</div>${TP.role === 'admin' ? '<div class="row"><button class="btn sm mint" data-m="tjuegos">Guardar</button><button class="btn sm alt" data-m="tjuegosAll" data-v="1">Habilitar todos</button><button class="btn sm alt" data-m="tjuegosAll" data-v="0">Bloquear todos</button></div>' : ''}</div>
@@ -3009,7 +3033,7 @@ function impTemplate() {
     ['Matemática', '1', '1', 'Suma y resta', 'opcion', '¿Cuánto es 25 + 17?', '32', '42', '52', '41', 'B', 'Al sumar 25 + 17 se obtiene 42.', '1'],
     ['Matemática', '1-2', '1', 'Números pares', 'vf', 'El número 14 es par.', '', '', '', '', 'V', 'Los números que terminan en 0, 2, 4, 6 u 8 son pares.', '1'],
     ['Matemática', '2', '1', 'Multiplicación', 'num', '¿Cuánto es 6 × 7?', '', '', '', '', '42', '6 veces 7 es 42.', '2']];
-  download('plantilla-retos-mundosaber.csv', '﻿' + rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+  download('plantilla-retos-pukllatec-0148.csv', '﻿' + rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 async function impGo() {
   const r = T.imp; if (!r || !r.ok.length) return;
@@ -3041,7 +3065,7 @@ $('#modalCard').addEventListener('click', e => {
     case 'lcNext': lcNext(); break;
     case 'lcRe': openLeccion(d.a, d.t); break;
     case 'accSpeak': accSpeak(accText($('#modalCard')), accLang()); break;
-    case 'accTest': accSpeak('Hola. Así se escucharán las preguntas en MundoSaber.', 'es-PE'); break;
+    case 'accTest': accSpeak('Hola. Así se escucharán las preguntas en PUKLLATEC 0148.', 'es-PE'); break;
     case 'again': startPractica(d.a, d.t); break;
     case 'obgo': startObby(d.a); break;
     case 'obOpt': obAnswer(d.v); break;
@@ -3112,7 +3136,7 @@ $('#modalCard').addEventListener('click', e => {
       break;
     case 'mundo': chooseWorld(+d.b); break;
     case 'arena': startArena(d.f || $('#arenaSel').value); break;
-    case 'tcfg': S.config = { bimestreActual: +$('#cfgBim').value, abrirTodos: $('#cfgAll').checked, evalFase: S.config.evalFase || '', evalN: S.config.evalN || 10, areasOff: S.config.areasOff || [], juegosOn: S.config.juegosOn || [], chat: S.config.chat }; Store.saveConfig(S.config).then(() => toast('Configuración guardada.')).catch(() => toast('No se pudo guardar.')); break;
+    case 'tcfg': S.config = { bimestreActual: +$('#cfgBim').value, abrirTodos: $('#cfgAll').checked, evalFase: S.config.evalFase || '', evalN: S.config.evalN || 10, areasOff: S.config.areasOff || [], juegosOn: S.config.juegosOn || [], chat: S.config.chat, navidad: ($('#cfgNav') || {}).value || S.config.navidad || 'auto' }; Store.saveConfig(S.config).then(() => toast('Configuración guardada.')).catch(() => toast('No se pudo guardar.')); break;
     case 'boss': startBoss(d.a, d.t); break;
     case 'leido': { const k = tkey(d.a, d.t); if (!S.me.lessons[k]) { S.me.lessons[k] = 1; S.me.xp += 5; persist(); updateHUD(); S.dirty = true; } startPractica(d.a, d.t); break; }
     case 'goto': { const sp = areaSpaces[+d.i]; if (sp) { closeModal(); player.position.set(sp.front.x, 0, sp.front.z); S.snap = true; } break; }
@@ -3162,14 +3186,14 @@ $('#modalCard').addEventListener('click', e => {
       askOk('¿Borrar este reto? No se puede deshacer.', { danger: true }).then(ok => { if (!ok) return;
         Store.deleteReto(d.id, (S.retos.find(r => r.id === d.id) || {}).area).then(() => { S.retos = S.retos.filter(r => r.id !== d.id); toast('Reto borrado.'); tRetos(); }).catch(() => toast('No se pudo borrar.'));
       }); break;
-    case 'texp': download('retos-mundosaber.json', JSON.stringify(S.retos, null, 2)); break;
+    case 'texp': download('retos-pukllatec-0148.json', JSON.stringify(S.retos, null, 2)); break;
     case 'tev': S.config.evalFase = $('#cfgEv').value; S.config.evalN = +$('#cfgEvN').value || 10; Store.saveConfig(S.config).then(() => { toast('Evaluación guardada.'); evalBtn(); }).catch(() => toast('No se pudo guardar.')); break;
     case 'tcsv': {
       const CIDS = Object.values(COMPETENCIAS).flat().map(x => x[0]);
       const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const rows = [['Apellidos', 'Nombres', 'Grado', 'Seccion', 'Nivel', 'XP', 'Monedas', 'Retos dominados', 'Aciertos %', 'Insignias', 'Construcciones', 'Entrada %', 'Salida %', 'Semanas seguidas (mejor)', 'Dias practicados', 'Apoyos en equipo', 'Retos en equipo', 'Temas superados', 'Reconocimientos', ...CIDS.map(id => 'Comp. ' + compName(id) + ' %')]]
         .concat((T.list || []).map(s => [s.apellidos, s.nombres, s.grado, s.seccion, levelOf(s.xp), s.xp, s.coins, Object.keys(s.ok || {}).length, precOf(s), (s.badges || []).length, (s.city || []).length, evAvg(s, 'entrada') ?? '', evAvg(s, 'salida') ?? '', recVal(s.rec || {}, 'sem'), (s.rec || {}).dias || 0, (s.rec || {}).apoyo || 0, (s.rec || {}).equipos || 0, (s.rec || {}).mejoras || 0, Object.keys((s.rec || {}).got || {}).length, ...CIDS.map(id => { const c = (s.comp || {})[id]; return c && c.t ? Math.round(c.c / c.t * 100) : ''; })]));
-      download('progreso-mundosaber.csv', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv;charset=utf-8'); break;
+      download('progreso-pukllatec-0148.csv', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv;charset=utf-8'); break;
     }
   }
 });
@@ -3199,6 +3223,7 @@ $('#hudTools').addEventListener('click', e => {
   else if (b.dataset.act === 'ciudad') { if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale(); enterCity(); }
   else if (b.dataset.act === 'clima') envCycle();
   else if (b.dataset.act === 'gfx') gfxCycle();
+  else if (b.dataset.act === 'xmas') xmPanel();
   else if (b.dataset.act === 'acc') openAcc();
   else if (b.dataset.act === 'avatar') { if (S.world === 'obby') exitObby(); if (S.world === 'royale') exitRoyale(); enterCreator(false); }
   else if (b.dataset.act === 'salir') logout();
@@ -3578,7 +3603,7 @@ function openLeccion(areaId, tema) {
   openModal(`${mhead('📖', 'Aprende · ' + tema)}<div class="mbody">${body}<div class="row">${lcBank(areaId, tema).length >= 2 ? `<button class="btn mint" data-m="lcStart" data-a="${areaId}" data-t="${esc(tema)}">${me.lessons[k] ? '🧠 Repasar (2 preguntas)' : '✅ Comprobar lo aprendido (2 preguntas)'}</button>${me.lessons[k] ? `<button class="btn" data-m="leido" data-a="${areaId}" data-t="${esc(tema)}">Practicar ahora</button>` : ''}` : `<button class="btn mint" data-m="leido" data-a="${areaId}" data-t="${esc(tema)}">${me.lessons[k] ? 'Practicar ahora' : '¡Entendido! A practicar'}</button>`}<button class="btn alt" data-m="close">Seguir explorando</button></div></div>`, { color: a.color });
 }
 /* comprobación corta al final de la lección: 2 preguntas del tema, con retroalimentación */
-const lcBank = (a, t) => (typeof sc2Lc === 'function' && sc2Lc(a, t)) || (temasDe(a)[t] || []).filter(r => r.tipo === 'mcq' || r.tipo === 'vf');
+const lcBank = (a, t) => (typeof sc2Lc === 'function' && sc2Lc(a, t)) || (typeof cm3Lc === 'function' && cm3Lc(a, t)) || (temasDe(a)[t] || []).filter(r => r.tipo === 'mcq' || r.tipo === 'vf');
 function lcStart(a, t) {
   const bank = lcBank(a, t); if (bank.length < 2) { S.me.lessons[tkey(a, t)] = 1; startPractica(a, t); return; }
   S.lc = { a, t, qs: shuffle(bank).sort((x, y) => (x.dificultad || 1) - (y.dificultad || 1)).slice(0, 2), i: 0, ok: 0, done: false }; lcRender();
@@ -3816,6 +3841,7 @@ function buildAreaWorld(areaId) {
     bx(g, 8, 4, 6, unl ? '#fff7e6' : '#d1d5db', 0, 0, 0); pyr(g, 9, 7, 2.6, unl ? a.color : '#9ca3af', 4); bx(g, 1.4, 2.2, 0.12, '#6b4423', 0, 0, 3.05);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ map: spaceSignTexture(t, unl ? (med || '⭐') + ' Nv ' + temaNivel(areaId, t) + ' · ' + Math.round(dom * 100) + '%' : '🔒 Bloqueado', a.color, !unl) }));
     sign.position.set(0, 3.0, 3.12); g.add(sign);
+    if (typeof xmCasa === 'function') xmCasa(g);
     root.updateMatrixWorld(true);
     const bp = new THREE.Vector3(); g.getWorldPosition(bp); areaCols.push({ x: bp.x, z: bp.z, r: 5.2 }); blds.push(bp);
     const labels = [['📖', 'Aprende'], ['🎯', 'Practica'], ['🏆', 'Jefe']]; let mid = null;
@@ -6654,7 +6680,7 @@ $('#modalCard').addEventListener('click', e => {
   const d = b.dataset, s = S.ds; if (d.ses && SESIONES[d.ses]) DSX = SESIONES[d.ses];
   switch (d.ds) {
     case 'hub': if (DSX && DSX.soloSal && !d.ses) { closeModal(); break; } openDisc(d.ses || null); break;
-    case 'teo': if (DSX && DSX.soloSal) { if (DSX.id === 'tut4') openLeccion('tut', T4A); else if (DSX.id === 'soc2') openLeccion('soc', SC2A); else openLeccion('mat', INE_TEMA); break; } { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
+    case 'teo': if (DSX && DSX.soloSal) { if (DSX.id === 'tut4') openLeccion('tut', T4A); else if (DSX.id === 'soc2') openLeccion('soc', SC2A); else if (DSX.id === 'com3') openLeccion('com', CM3A); else openLeccion('mat', INE_TEMA); break; } { const dm = dsMe(); dsTeo(!dm.teo && dm.teoMax ? dm.teoMax : 0); break; }
     case 'teoN': dsTeo(s.i + 1); break;
     case 'teoP': dsTeo(s.i - 1); break;
     case 'teoFin': dsTeoFin(); break;
@@ -7534,6 +7560,462 @@ openLeccion = (fn => function (areaId, tema) { if (areaId === 'soc' && sc2On() &
 
 
 /* =====================================================================
+   COMUNICACIÓN · 3.° de secundaria · I bimestre · RAZONAMIENTO VERBAL
+   · 🟢 Nivel 1: Sinónimos y antónimos (dificultad baja)
+   · 🔵 Nivel 2: Miscelánea verbal: sinónimos, términos excluidos,
+       oraciones incompletas e implicancias (dificultad mayor)
+   · Cada casita: 📖 Aprende (teoría breve + 2 preguntas), 🎯 Practica
+     (10 retos) y 🏆 Jefe (10 retos distintos).
+   · Edificio «Evaluación de salida»: 10 preguntas; se abre al vencer al
+     jefe del Nivel 2. Ninguna pregunta se repite.
+   ===================================================================== */
+const CM3A = 'Nivel 1: Sinónimos y antónimos', CM3B = 'Nivel 2: Miscelánea verbal', CM3_TEMAS = [CM3A, CM3B];
+const cm3On = () => !!(S.me && +S.me.grado === 3 && S.bim === 1);
+const cm3Q = (id, tema, tipo, enun, ops, corr, expl, dif) => ({ id: 'cm3' + id, area: 'com', grados: [3], tema, tipo, enunciado: enun, opciones: ops, correcta: corr, explicacion: expl, dificultad: dif || 1, bimestre: 1, competencia: 'com2' });
+
+const CM3_G = {
+  sinant: () => svgWrap('0 0 640 190', 'Sinónimos y antónimos de la palabra rápido', `<rect x="2" y="2" width="636" height="186" rx="18" fill="#fff5f5"/>
+    ${svgBox(245, 64, 150, 60, '#fff3c4', 'RÁPIDO', { fs: 20 })}
+    ${svgBox(20, 30, 170, 128, '#dff7ee', ['🟰 SINÓNIMOS', 'veloz', 'ligero', 'raudo'], { fs: 15, lh: 26 })}
+    ${svgBox(450, 30, 170, 128, '#ffe1e1', ['↔️ ANTÓNIMOS', 'lento', 'pausado', 'lerdo'], { fs: 15, lh: 26 })}
+    ${svgArrow(242, 94, 196, 94)}${svgArrow(398, 94, 444, 94)}
+    ${svgT(320, 160, 'igual o parecido  ·  opuesto', { fs: 13, fw: 800, fill: '#5b6686' })}`),
+  excluido: () => {
+    const W = ['guitarra', 'violín', 'arpa', 'INSTRUMENTO'];
+    let b = `<rect x="2" y="2" width="636" height="166" rx="18" fill="#eef4ff"/>` + svgT(320, 26, 'Término excluido: ¿cuál no encaja?', { fs: 16, fw: 900 });
+    W.forEach((w, i) => { const x = 22 + i * 152, bad = i === 3; b += svgBox(x, 48, 140, 62, bad ? '#ffe1e1' : '#dff7ee', w, { fs: bad ? 14 : 17 }); if (bad) b += `<line x1="${x + 10}" y1="56" x2="${x + 130}" y2="102" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>`; });
+    b += svgT(320, 138, 'Las tres primeras son clases de instrumentos; «instrumento» es la palabra general.', { fs: 13, fw: 800, fill: '#334155' });
+    return svgWrap('0 0 640 170', 'Ejemplo de término excluido', b);
+  }
+};
+
+const CM3_TEO = {
+  [CM3A]: [
+    { e: '🟰', t: 'Sinónimos y antónimos', h: () => CM3_G.sinant()
+      + dsTiles([['🟰', 'Sinónimos', 'Palabras de significado igual o parecido: bello – hermoso, comenzar – iniciar.'], ['↔️', 'Antónimos', 'Palabras de significado opuesto: alegre – triste, subir – bajar.']])
+      + dsTip('<b>Prueba del reemplazo:</b> cambia la palabra en la oración. Si el sentido se mantiene, es un sinónimo; si cambia al contrario, es un antónimo. Ambas palabras deben ser de la misma clase (sustantivo con sustantivo, verbo con verbo…).') },
+    { e: '↔️', t: 'Clases de antónimos y el contexto', h: () =>
+      dsTiles([['🔤', 'Palabras distintas', 'valiente – cobarde, ancho – angosto.'], ['➕', 'Con prefijo', 'feliz – infeliz, honesto – deshonesto, legal – ilegal.']])
+      + dsP('El significado depende del <b>contexto</b>: en «una <b>fuerte</b> gripe» el sinónimo es <i>intensa</i>; en «un hombre <b>fuerte</b>», el sinónimo es <i>robusto</i>.')
+      + dsTip('Cuidado con las trampas: entre las alternativas suele aparecer un antónimo cuando te piden un sinónimo, o al revés.') }
+  ],
+  [CM3B]: [
+    { e: '🚫', t: 'Términos excluidos', h: () => CM3_G.excluido()
+      + dsP('Se da un grupo de palabras con una idea en común. El <b>término excluido</b> es la palabra que no comparte esa idea.')
+      + dsUl(['Busca la idea común: <i>alegre, contento, jubiloso, <b>abatido</b></i> → el excluido es el que significa lo contrario.', 'Si todas son clases de algo, se excluye la palabra <b>general</b> (hiperónimo): <i>perro, gato, loro, <b>animal</b></i>.']) },
+    { e: '✏️', t: 'Oraciones incompletas', h: () =>
+      dsP('Elige las palabras que completan la oración con <b>sentido lógico</b>. Lee la oración completa y fíjate en los conectores:')
+      + dsTiles([['🔄', 'Contraste', 'aunque, pero, sin embargo → ideas opuestas.'], ['➡️', 'Consecuencia', 'por eso, por lo tanto → resultado.'], ['➕', 'Suma', 'y, además → ideas del mismo sentido.']])
+      + dsTip('Ejemplo: «<b>Aunque</b> estudió mucho, ____ el examen» → <i>desaprobó</i>, porque «aunque» anuncia algo inesperado.') },
+    { e: '💡', t: 'Implicancias', h: () =>
+      dsP('Una <b>implicancia</b> es una idea que se <b>deduce</b> del texto: está apoyada en lo que dice y no lo contradice.')
+      + dsP('Texto: «Luis llegó tarde porque perdió el bus».')
+      + dsTiles([['✅', 'Sí se deduce', 'Luis no llegó a la hora; Luis iba a viajar en bus.'], ['❌', 'No se deduce', 'Luis es irresponsable (es una opinión que el texto no da).']])
+      + dsTip('En la <b>miscelánea</b> se mezclan todos los tipos: sinónimos, antónimos, términos excluidos, oraciones incompletas e implicancias. ¡Lee bien qué te piden en cada pregunta!') }
+  ]
+};
+
+const CM3_LC = {
+  [CM3A]: [
+    cm3Q('lc1', CM3A, 'mcq', '¿Cuál es el sinónimo de ALEGRE?', ['contento', 'triste', 'cansado', 'serio'], 0, 'Alegre y contento significan lo mismo.'),
+    cm3Q('lc2', CM3A, 'vf', 'Los antónimos son palabras de significado opuesto.', null, true, 'Verdadero. Por ejemplo: subir – bajar.')
+  ],
+  [CM3B]: [
+    cm3Q('lc3', CM3B, 'mcq', 'Señala el término excluido: lunes, martes, enero, viernes.', ['enero', 'lunes', 'martes', 'viernes'], 0, 'Enero es un mes; los demás son días de la semana.'),
+    cm3Q('lc4', CM3B, 'vf', 'Una implicancia es una idea que se deduce del texto sin contradecirlo.', null, true, 'Verdadero. Debe estar apoyada en lo que dice el texto.')
+  ]
+};
+
+/* 🎯 Practica · Nivel 1 fácil, Nivel 2 más difícil */
+const CM3_PRAC = {
+  [CM3A]: [
+    cm3Q('a01', CM3A, 'mcq', 'Sinónimo de BELLO:', ['hermoso', 'feo', 'alto', 'viejo'], 0, 'Bello = hermoso.'),
+    cm3Q('a02', CM3A, 'mcq', 'Sinónimo de COMENZAR:', ['iniciar', 'terminar', 'esperar', 'olvidar'], 0, 'Comenzar = iniciar, empezar.'),
+    cm3Q('a03', CM3A, 'mcq', 'Antónimo de GENEROSO:', ['tacaño', 'amable', 'dadivoso', 'alegre'], 0, 'Lo contrario de generoso es tacaño. «Dadivoso» es sinónimo.'),
+    cm3Q('a04', CM3A, 'mcq', 'Antónimo de ANCHO:', ['angosto', 'amplio', 'largo', 'grueso'], 0, 'Ancho ↔ angosto (estrecho).'),
+    cm3Q('a05', CM3A, 'mcq', 'En «El niño estaba muy ASUSTADO», ¿qué palabra puede reemplazar a la que está en mayúsculas?', ['atemorizado', 'valiente', 'tranquilo', 'cansado'], 0, 'Asustado = atemorizado, con miedo.'),
+    cm3Q('a06', CM3A, 'vf', '«Ordenado» y «desordenado» son antónimos formados con un prefijo.', null, true, 'Verdadero: el prefijo des- da el significado contrario.'),
+    cm3Q('a07', CM3A, 'vf', '«Enorme» y «gigantesco» son antónimos.', null, false, 'Falso: significan lo mismo, son sinónimos.'),
+    cm3Q('a08', CM3A, 'comp', 'Completa con el antónimo: Lo contrario de VERDAD es ________.', ['mentira', 'certeza', 'realidad', 'razón'], ['mentira', 'falsedad'], 'Verdad ↔ mentira.'),
+    cm3Q('a09', CM3A, 'comp', 'Completa con un sinónimo: Mi hermano es muy LISTO; es decir, es muy ________.', ['inteligente', 'torpe', 'lento', 'alto'], ['inteligente', 'astuto', 'sagaz', 'despierto', 'avispado', 'habil'], 'Listo = inteligente.'),
+    cm3Q('a10', CM3A, 'comp', 'Escribe el antónimo de POSIBLE usando un prefijo: ________.', [], ['imposible'], 'Con el prefijo im-: posible ↔ imposible.')
+  ],
+  [CM3B]: [
+    cm3Q('c01', CM3B, 'mcq', 'Sinónimo de EFÍMERO:', ['pasajero', 'eterno', 'duradero', 'perpetuo'], 0, 'Efímero: que dura poco, pasajero.', 2),
+    cm3Q('c02', CM3B, 'mcq', 'Sinónimo de OBSTINADO:', ['terco', 'flexible', 'dócil', 'sumiso'], 0, 'Obstinado: que mantiene su idea sin ceder, terco.', 2),
+    cm3Q('c03', CM3B, 'mcq', 'Término excluido: manzana, pera, mango, zanahoria.', ['zanahoria', 'manzana', 'pera', 'mango'], 0, 'La zanahoria es una hortaliza; las demás son frutas.', 2),
+    cm3Q('c04', CM3B, 'mcq', 'Término excluido: alegre, contento, jubiloso, abatido.', ['abatido', 'alegre', 'contento', 'jubiloso'], 0, 'Abatido significa triste: es lo opuesto a los demás.', 2),
+    cm3Q('c05', CM3B, 'mcq', 'Término excluido: guitarra, violín, arpa, instrumento.', ['instrumento', 'guitarra', 'violín', 'arpa'], 0, '«Instrumento» es la palabra general que incluye a las otras.', 2),
+    cm3Q('c06', CM3B, 'mcq', 'Completa: «Aunque el día estaba ______, decidimos ir a la playa».', ['nublado', 'soleado', 'caluroso', 'despejado'], 0, '«Aunque» anuncia un contraste: un día nublado no invita a ir a la playa.', 2),
+    cm3Q('c07', CM3B, 'mcq', 'Completa: «El alumno era tan ______ que siempre entregaba sus tareas ______».', ['diligente – puntualmente', 'perezoso – rápido', 'distraído – antes', 'lento – primero'], 0, 'Un alumno diligente (cumplido) entrega a tiempo.', 2),
+    cm3Q('c08', CM3B, 'mcq', 'Texto: «Carla ganó el primer puesto en el concurso de oratoria del colegio». ¿Qué se deduce?', ['Carla participó en un concurso de oratoria.', 'Carla es la mejor alumna del colegio.', 'Carla nunca había perdido un concurso.', 'Carla quiere ser abogada.'], 0, 'Para ganar tuvo que participar; lo demás el texto no lo dice.', 2),
+    cm3Q('c09', CM3B, 'comp', 'Completa con un conector: «Estudió toda la semana; ________, aprobó el examen con buena nota».', ['por eso', 'sin embargo', 'aunque', 'pero'], ['por eso', 'por ello', 'por lo tanto', 'en consecuencia', 'asi que', 'por consiguiente'], 'Aprobar es la consecuencia de estudiar: va «por eso».', 2),
+    cm3Q('c10', CM3B, 'vf', 'En el grupo «perro, gato, loro, animal», el término excluido es «animal» porque es la palabra general que incluye a las demás.', null, true, 'Verdadero: se excluye el hiperónimo.', 2)
+  ]
+};
+
+/* 🏆 Jefe (10 retos distintos) */
+const CM3_JEFE = {
+  [CM3A]: [
+    cm3Q('b01', CM3A, 'mcq', 'Sinónimo de VELOZ:', ['raudo', 'parsimonioso', 'pausado', 'lerdo'], 0, 'Raudo = rápido, veloz. Las demás son antónimos.'),
+    cm3Q('b02', CM3A, 'mcq', 'Antónimo de VALIENTE:', ['cobarde', 'osado', 'audaz', 'intrépido'], 0, 'Osado, audaz e intrépido son sinónimos de valiente.'),
+    cm3Q('b03', CM3A, 'mcq', 'Sinónimo de ESCASO:', ['insuficiente', 'abundante', 'sobrado', 'excesivo'], 0, 'Escaso: poco, insuficiente.'),
+    cm3Q('b04', CM3A, 'mcq', 'Antónimo de ANTIGUO:', ['moderno', 'viejo', 'arcaico', 'remoto'], 0, 'Antiguo ↔ moderno.'),
+    cm3Q('b05', CM3A, 'mcq', 'En «El agua del río estaba TURBIA», el antónimo de la palabra en mayúsculas es:', ['cristalina', 'sucia', 'revuelta', 'oscura'], 0, 'Turbia ↔ cristalina (transparente).'),
+    cm3Q('b06', CM3A, 'mcq', '¿Qué pareja NO es de sinónimos?', ['subir – bajar', 'cara – rostro', 'alumno – estudiante', 'empezar – comenzar'], 0, 'Subir y bajar son antónimos.'),
+    cm3Q('b07', CM3A, 'vf', '«Feliz» e «infeliz» son sinónimos.', null, false, 'Falso: el prefijo in- forma su antónimo.'),
+    cm3Q('b08', CM3A, 'comp', 'Completa con un sinónimo: «El examen fue muy DIFÍCIL; fue realmente ________».', ['complicado', 'sencillo', 'fácil', 'breve'], ['complicado', 'complejo', 'arduo', 'dificultoso', 'duro'], 'Difícil = complicado.'),
+    cm3Q('b09', CM3A, 'comp', 'Escribe el antónimo de HONESTO usando un prefijo: ________.', [], ['deshonesto'], 'Con el prefijo des-: honesto ↔ deshonesto.'),
+    cm3Q('b10', CM3A, 'comp', 'Completa con el antónimo: Lo contrario de AUMENTAR es ________.', ['disminuir', 'crecer', 'subir', 'ampliar'], ['disminuir', 'reducir', 'bajar', 'decrecer', 'aminorar'], 'Aumentar ↔ disminuir.')
+  ],
+  [CM3B]: [
+    cm3Q('d01', CM3B, 'mcq', 'Sinónimo de PERSPICAZ:', ['sagaz', 'ingenuo', 'torpe', 'distraído'], 0, 'Perspicaz: que capta rápido las cosas, sagaz.', 3),
+    cm3Q('d02', CM3B, 'mcq', 'Antónimo de PRÓDIGO:', ['avaro', 'generoso', 'derrochador', 'espléndido'], 0, 'Pródigo: que gasta o da sin medida. Su opuesto es avaro.', 3),
+    cm3Q('d03', CM3B, 'mcq', 'Término excluido: Lima, Cusco, Arequipa, Perú.', ['Perú', 'Lima', 'Cusco', 'Arequipa'], 0, 'Perú es el país; las demás son ciudades del Perú.', 2),
+    cm3Q('d04', CM3B, 'mcq', 'Término excluido: observar, mirar, contemplar, escuchar.', ['escuchar', 'observar', 'mirar', 'contemplar'], 0, 'Escuchar se hace con el oído; los demás, con la vista.', 2),
+    cm3Q('d05', CM3B, 'mcq', 'Término excluido: temeroso, miedoso, cobarde, osado.', ['osado', 'temeroso', 'miedoso', 'cobarde'], 0, 'Osado significa atrevido: lo opuesto a los demás.', 2),
+    cm3Q('d06', CM3B, 'mcq', 'Completa: «La noticia fue tan ______ que todos quedaron ______».', ['sorprendente – asombrados', 'aburrida – emocionados', 'común – sorprendidos', 'triste – felices'], 0, 'Una noticia sorprendente deja a todos asombrados.', 2),
+    cm3Q('d07', CM3B, 'mcq', 'Completa el refrán: «No es más ______ quien más tiene, sino quien menos ______».', ['rico – necesita', 'pobre – quiere', 'feliz – gana', 'sabio – sabe'], 0, 'La verdadera riqueza es necesitar poco.', 3),
+    cm3Q('d08', CM3B, 'mcq', 'Texto: «Desde que Mario practica fútbol tres veces por semana, ha mejorado su resistencia física». ¿Qué se deduce?', ['El ejercicio frecuente ayudó a Mario a mejorar su resistencia.', 'Mario será futbolista profesional.', 'Antes Mario estaba enfermo.', 'El fútbol es el mejor deporte.'], 0, 'El texto relaciona la práctica frecuente con la mejora.', 3),
+    cm3Q('d09', CM3B, 'mcq', 'Texto: «La biblioteca del colegio cerrará en enero por vacaciones y volverá a abrir en marzo». ¿Qué NO se deduce?', ['La biblioteca cerrará para siempre.', 'En febrero la biblioteca estará cerrada.', 'La biblioteca volverá a atender.', 'El cierre se debe a las vacaciones.'], 0, 'El texto dice que volverá a abrir: cerrar para siempre lo contradice.', 3),
+    cm3Q('d10', CM3B, 'comp', 'Completa con un conector: «Quería salir a jugar; ________, tenía que terminar su tarea».', ['sin embargo', 'por eso', 'además', 'porque'], ['sin embargo', 'pero', 'no obstante', 'empero', 'aun asi'], 'Hay contraste entre querer jugar y tener que hacer la tarea.', 3)
+  ]
+};
+
+/* 📝 Evaluación de salida (10 preguntas) */
+const CM3_SAL = [
+  { id: 'v1', t: 'mcq', q: 'Sinónimo de ÍNTEGRO:', ops: ['honrado', 'corrupto', 'débil', 'falso'], c: 0, ex: 'Íntegro: recto, honrado.' },
+  { id: 'v2', t: 'mcq', q: 'Antónimo de SEDENTARIO:', ops: ['activo', 'quieto', 'inmóvil', 'perezoso'], c: 0, ex: 'Sedentario: que se mueve poco. Su opuesto es activo.' },
+  { id: 'v3', t: 'fill', q: 'Escribe el antónimo usando un prefijo.', parts: ['Lo contrario de «cómodo» es ', 0, ' y lo contrario de «legal» es ', 1, '.'], ans: [['incomodo'], ['ilegal']], bank: ['incómodo', 'ilegal', 'descómodo', 'inlegal'], ex: 'Prefijos in- e i-: incómodo, ilegal.' },
+  { id: 'v4', t: 'mcq', q: 'Término excluido: fiel, leal, devoto, traidor.', ops: ['traidor', 'fiel', 'leal', 'devoto'], c: 0, ex: 'Traidor es lo opuesto a los demás.' },
+  { id: 'v5', t: 'mcq', q: 'Término excluido: martillo, serrucho, alicate, herramienta.', ops: ['herramienta', 'martillo', 'serrucho', 'alicate'], c: 0, ex: '«Herramienta» es la palabra general (hiperónimo).' },
+  { id: 'v6', t: 'vf', q: 'En el grupo «río, lago, mar, montaña», el término excluido es «montaña».', c: true, ex: 'Verdadero: río, lago y mar son masas de agua.' },
+  { id: 'v7', t: 'mcq', q: 'Completa: «Es preferible ______ a tiempo que lamentar ______».', ops: ['prevenir – después', 'correr – antes', 'llegar – nunca', 'hablar – mañana'], c: 0, ex: 'Más vale prevenir que lamentar después.' },
+  { id: 'v8', t: 'fill', q: 'Completa la oración.', parts: ['Hacía mucho frío; ', 0, ', salió sin abrigo y se ', 1, '.'], ans: [['sin embargo', 'pero', 'no obstante'], ['resfrio', 'enfermo']], bank: ['sin embargo', 'por eso', 'resfrió', 'alegró'], ex: 'Contraste (sin embargo) y consecuencia lógica (se resfrió).' },
+  { id: 'v9', t: 'mcq', q: 'Texto: «Ana llevó su paraguas porque el pronóstico anunciaba lluvia». Se deduce que…', ops: ['Ana se enteró del pronóstico del tiempo.', 'Ana odia mojarse.', 'Llovió todo el día.', 'Ana no tiene casaca.'], c: 0, ex: 'Si llevó el paraguas por el pronóstico, es porque lo conocía.' },
+  { id: 'v10', t: 'txt', q: 'Lee: «Los estudiantes que leen 20 minutos diarios amplían su vocabulario». Escribe una idea que se deduzca del texto.', groups: [['vocabul', 'palabra', 'expres', 'termino'], ['lee', 'lect', 'diari', 'habito', 'minuto', 'todos los dias']], need: 2, model: 'Si leo todos los días, conoceré más palabras.', ex: 'La lectura diaria ayuda a conocer más palabras.' }
+];
+SESIONES.com3 = { id: 'com3', area: 'com', tema: 'Evaluación · Razonamiento verbal', key: 'com|Evaluación · Razonamiento verbal', comp: 'com2', e: '📚', hub: 'Comunicación · Evaluación de salida', grados: [3], nombre: 'evaluación de razonamiento verbal',
+  soloSal: true, auto: false, soloBim: 1, salAll: true, salTipos: 'marcar, verdadero o falso, completar y responder',
+  titulo: 'Evaluación de salida: Razonamiento verbal',
+  intro: 'Demuestra lo que aprendiste en las casitas «' + CM3A + '» y «' + CM3B + '».',
+  fuente: 'Comunicación · 3.° de secundaria · Razonamiento verbal.',
+  hero: () => '', teo: [], ret: [], sal: CM3_SAL, seed: [], minRet: 0, compId: 'v10', compCol: 'Su implicancia',
+  retNombre: '', retTxt: '', msgFin: '¡Gran razonamiento verbal!', donde: 'Edificio grande «Evaluación de salida» en el mundo de Comunicación (I bimestre, 3.° grado).',
+  msgNivel: { AD: '¡Excelente! Dominas el razonamiento verbal.', A: '¡Muy bien! Lograste lo esperado.', B: 'Vas en camino. Repasa términos excluidos e implicancias.', C: 'Aún estás empezando. Repasa la teoría de las dos casitas y pide apoyo a tu docente.' } };
+SAL_BLDS.push({ ses: 'com3', area: 'com', bim: 1, last: () => CM3B, ok: () => +S.me.grado === 3 });
+
+/* conexiones con el juego */
+temasDe = (fn => function (areaId) {
+  if (areaId === 'com' && cm3On()) return { [CM3A]: CM3_PRAC[CM3A], [CM3B]: CM3_PRAC[CM3B] };
+  return fn.apply(this, arguments);
+})(temasDe);
+startBoss = (fn => function (areaId, tema) {
+  if (areaId === 'com' && cm3On() && CM3_JEFE[tema]) { S.session = newSession('boss', areaId, tema, shuffle(CM3_JEFE[tema].slice())); renderReto(); return; }
+  return fn.apply(this, arguments);
+})(startBoss);
+function cm3Lc(a, t) { return a === 'com' && cm3On() && CM3_LC[t] ? CM3_LC[t] : null; }
+function cm3Teo(tema, i) {
+  const pages = CM3_TEO[tema], n = pages.length; i = Math.max(0, Math.min(n - 1, i)); const p = pages[i], me = S.me, k = tkey('com', tema), a = areaById('com'), last = i === n - 1;
+  const fin = `<button class="btn mint" data-m="lcStart" data-a="com" data-t="${esc(tema)}">${me.lessons[k] ? '🧠 Repasar (2 preguntas)' : '✅ Comprobar lo aprendido (2 preguntas)'}</button>${me.lessons[k] ? `<button class="btn" data-m="leido" data-a="com" data-t="${esc(tema)}">Practicar ahora</button>` : ''}`;
+  openModal(`${mhead(p.e, (CM3_TEMAS.indexOf(tema) ? '🔵' : '🟢') + ' ' + p.t)}<div class="mbody"><div class="qhead"><span class="mute">Aprende · ${esc(tema)} · página ${i + 1} de ${n}</span><div class="dots">${pages.map((_, j) => `<i class="${j === i ? 'cur' : j < i ? 'ok' : ''}"></i>`).join('')}</div><button class="btn sm alt" data-ds="speak" title="Escuchar esta página">🔊 Escuchar</button></div>
+    <div class="dsteo">${p.h()}</div>
+    <div class="row">${i ? `<button class="btn alt" data-cm3="${i - 1}" data-t="${esc(tema)}">← Anterior</button>` : '<button class="btn alt" data-m="close">Cerrar</button>'}${last ? fin : `<button class="btn mint" data-cm3="${i + 1}" data-t="${esc(tema)}">Siguiente →</button>`}</div></div>`, { color: a.color });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-cm3]'); if (!b) return; e.stopPropagation(); cm3Teo(b.dataset.t, +b.dataset.cm3); }, true);
+openLeccion = (fn => function (areaId, tema) { if (areaId === 'com' && cm3On() && CM3_TEO[tema]) { cm3Teo(tema, 0); return; } return fn.apply(this, arguments); })(openLeccion);
+
+
+/* =====================================================================
+   🎄 MODO NAVIDAD
+   · Se activa solo del 1 de diciembre al 6 de enero (o lo enciende/apaga
+     el docente en Configuración → «🎄 Modo Navidad»).
+   · Mundo: nieve, árbol de Navidad y retablo ayacuchano en la plaza,
+     luces que parpadean y techos nevados en las casitas.
+   · Juego: 10 regalos escondidos (cada uno con una pregunta de repaso),
+     chocolatada (5 días con 5 retos bien = premio), tienda navideña,
+     frases navideñas en el chat, cascabeles al acertar y «Noche de paz».
+   · Computadoras lentas: en calidad «mínima» no cae nieve y hay menos luces.
+   ===================================================================== */
+const XM = { on: false, plaza: null, snow: null, mats: null, blinkT: 0, gifts: {}, music: false, songT: null, master: null, lastCfg: '' };
+const XM_YEAR = (() => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); })();
+const XM_QUICK = ['🎄 ¡Feliz Navidad!', '🎁 ¡Encontré un regalo!', '⛄ ¡Felices fiestas!', '🎆 ¡Feliz Año Nuevo!'];
+ITEMS.push(
+  { id: 'gorronav', nombre: 'Gorro navideño', emoji: '🎅', costo: 40, nav: true },
+  { id: 'bufanda', nombre: 'Bufanda', emoji: '🧣', costo: 30, nav: true },
+  { id: 'cuernos', nombre: 'Cuernos de reno', emoji: '🦌', costo: 50, nav: true },
+  { id: 'chompa', nombre: 'Chompa navideña', emoji: '🎄', costo: 60, nav: true }
+);
+function xmWanted() {
+  const c = (S.config && S.config.navidad) || 'auto';
+  if (c === 'on') return true; if (c === 'off') return false;
+  const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+}
+const xmLite = () => GFX.q === 'minima';
+const xmSnowN = () => ({ minima: 0, baja: 260, media: 600, alta: 900 })[GFX.q] || 0;
+function xmMats() {
+  if (XM.mats) return XM.mats;
+  XM.mats = ['#ff3b3b', '#22e36b', '#ffd23f', '#3fa9ff'].map(c => { const m = new THREE.MeshBasicMaterial({ color: c }); m.userData.c = c; return m; });
+  return XM.mats;
+}
+const xmBulb = (parent, x, y, z, k, r) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r || 0.13, 6, 4), xmMats()[k % 4]); m.position.set(x, y, z); parent.add(m); return m; };
+
+/* ---------- decoración de la plaza ---------- */
+function xmTree(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  cyl(g, 0.35, 0.45, 1.1, '#78350f', 0, 0, 0, 8);
+  [[2.7, 2.6, 0.9], [2.15, 2.3, 2.6], [1.55, 2.0, 4.1]].forEach(([r, h, y]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10), lam('#15803d')); c.position.y = y + h / 2; g.add(c); });
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); star.position.y = 6.45; g.add(star); g.userData.star = star;
+  const n = xmLite() ? 14 : 30;
+  for (let i = 0; i < n; i++) { const t = i / n, y = 1.1 + t * 4.9, r = 2.55 * (1 - t * 0.8) + 0.05, a = t * Math.PI * 7; xmBulb(g, Math.cos(a) * r, y, Math.sin(a) * r, i); }
+  [['#dc2626', 1.6, 1.4], ['#2563eb', -1.7, 1.1], ['#facc15', 0.2, 2.1]].forEach(([c, gx, gz]) => { const m = xmGiftMesh(c); m.position.set(gx, 0, gz); g.add(m); });
+  return g;
+}
+function xmRetablo(x, z) {
+  /* nacimiento al estilo del retablo ayacuchano: cajón de madera con puertas pintadas y dos pisos */
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); g.scale.setScalar(1.25);
+  bx(g, 3.6, 0.5, 1.7, '#7c2d12', 0, 0, 0);
+  bx(g, 3.3, 3.3, 0.14, '#fde68a', 0, 0.5, -0.72);
+  [-1.65, 1.65].forEach(sx => bx(g, 0.16, 3.3, 1.5, '#c2410c', sx, 0.5, 0));
+  bx(g, 3.3, 0.14, 1.5, '#c2410c', 0, 2.05, 0); bx(g, 3.5, 0.18, 1.6, '#c2410c', 0, 3.8, 0);
+  pyr(g, 3.7, 1.8, 1.1, '#b91c1c', 3.98);
+  [-1, 1].forEach(sd => {   // puertas abiertas con flores pintadas
+    const d = new THREE.Group(); d.position.set(sd * 1.72, 0.5, 0.78); d.rotation.y = sd * 0.55; g.add(d);
+    bx(d, 0.1, 3.3, 1.6, '#facc15', 0, 0, sd * -0.0);
+    [[0.6, '#e11d48'], [1.4, '#16a34a'], [2.2, '#2563eb'], [2.9, '#e11d48']].forEach(([fy, fc]) => { const f = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), lam(fc)); f.position.set(sd * 0.07, fy, 0); d.add(f); });
+  });
+  const fig = (bodyC, x2, y2, z2, h) => { cyl(g, 0.16, 0.24, h, bodyC, x2, y2, z2, 8); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), lam('#e0ac69')); hd.position.set(x2, y2 + h + 0.12, z2); g.add(hd); };
+  // piso de abajo: María, José, el Niño en el pesebre y una llama
+  fig('#2563eb', -0.85, 0.5, 0.05, 0.85); fig('#92400e', 0.85, 0.5, 0.05, 0.95);
+  bx(g, 0.7, 0.28, 0.4, '#a16207', 0, 0.5, 0.2); bx(g, 0.42, 0.12, 0.22, '#f8fafc', 0, 0.78, 0.2);
+  { const hd = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), lam('#e0ac69')); hd.position.set(0.24, 0.86, 0.2); g.add(hd); }
+  bx(g, 0.5, 0.32, 0.26, '#f5f5f4', -0.2, 0.62, -0.42); bx(g, 0.12, 0.42, 0.12, '#f5f5f4', 0.02, 0.94, -0.42); bx(g, 0.22, 0.14, 0.14, '#f5f5f4', 0.1, 1.38, -0.42);
+  // piso de arriba: ángel y estrella
+  fig('#f8fafc', 0, 2.19, 0, 0.7);
+  [-1, 1].forEach(sd => bx(g, 0.34, 0.4, 0.05, '#fde68a', sd * 0.26, 2.6, -0.12));
+  const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); st.position.set(0, 3.45, 0); g.add(st);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: stationTexture('⭐', 'Nacimiento', false) })); sp.scale.set(2.2, 1.8, 1); sp.position.set(0, 5.9, 0); g.add(sp);
+  return g;
+}
+function xmGiftMesh(c) {
+  const g = new THREE.Group(); const col = c || ['#dc2626', '#16a34a', '#2563eb', '#9333ea'][Math.floor(Math.random() * 4)];
+  bx(g, 0.9, 0.8, 0.9, col, 0, 0, 0); bx(g, 0.94, 0.82, 0.18, '#facc15', 0, 0, 0); bx(g, 0.18, 0.82, 0.94, '#facc15', 0, 0, 0);
+  bx(g, 0.26, 0.2, 0.12, '#facc15', -0.14, 0.82, 0); bx(g, 0.26, 0.2, 0.12, '#facc15', 0.14, 0.82, 0);
+  return g;
+}
+function xmBuildPlaza() {
+  if (XM.plaza) return; const g = new THREE.Group(); XM.plaza = g; scene.add(g);
+  g.add(xmTree(9, 6)); g.add(xmRetablo(4.6, 10.4));
+  /* guirnalda de luces alrededor del monumento y del borde de la plaza */
+  const n1 = xmLite() ? 12 : 20; for (let i = 0; i < n1; i++) { const a = i / n1 * Math.PI * 2; xmBulb(g, Math.sin(a) * 2.45, 0.7, Math.cos(a) * 2.45, i, 0.16); }
+  if (!xmLite()) for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; xmBulb(g, Math.sin(a) * (PLAZA_R - 0.3), 0.25, Math.cos(a) * (PLAZA_R - 0.3), i, 0.15); }
+  xmGiftsPlaza();
+}
+function xmClearPlaza() {
+  if (!XM.plaza) return; scene.remove(XM.plaza);
+  XM.plaza.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
+  XM.plaza = null; Object.keys(XM.gifts).forEach(k => { if (k.startsWith('p')) delete XM.gifts[k]; });
+  if (plazaItems) plazaItems = plazaItems.filter(it => !String(it.key).startsWith('xg:'));
+}
+/* chocan con el jugador */
+const XM_COLS = [{ x: 9, z: 6, r: 3.0 }, { x: 4.6, z: 10.4, r: 2.6 }];
+movePlayer = (fn => function () {
+  const r = fn.apply(this, arguments);
+  if (XM.plaza && S.world === 'plaza' && player) { const p = player.position; XM_COLS.forEach(c => { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < c.r && d > 0.001) { p.x = c.x + dx / d * c.r; p.z = c.z + dz / d * c.r; } }); }
+  return r;
+})(movePlayer);
+
+/* ---------- casitas: techo nevado y luces en el alero ---------- */
+function xmCasa(g) {
+  if (!XM.on) return;
+  pyr(g, 9 * 0.48, 7 * 0.48, 1.25, '#ffffff', 5.38);
+  const n = xmLite() ? 5 : 9; for (let i = 0; i < n; i++) xmBulb(g, -4.3 + i * (8.6 / (n - 1)), 4.02, 3.55, i, 0.14);
+}
+
+/* ---------- nieve ---------- */
+function xmSnowBuild() {
+  if (XM.snow) return; const N = 900, pos = new Float32Array(N * 3), ph = new Float32Array(N);
+  for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 70; pos[i * 3 + 1] = Math.random() * 28; pos[i * 3 + 2] = (Math.random() - 0.5) * 70; ph[i] = Math.random() * 6.28; }
+  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.42, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0.95 }));
+  pts.frustumCulled = false; pts.userData.ph = ph; scene.add(pts); XM.snow = pts;
+}
+function xmSnowTick(dt, t) {
+  const sn = XM.snow; if (!sn) return; const n = XM.on && S.mode !== 'menu' && !S.lock ? xmSnowN() : 0;
+  sn.visible = n > 0; if (!n) return; sn.geometry.setDrawRange(0, n);
+  const p = sn.geometry.attributes.position.array, ph = sn.userData.ph, cp = camera.position;
+  sn.position.set(cp.x, 0, cp.z);
+  for (let i = 0; i < n; i++) { const k = i * 3; p[k + 1] -= dt * (1.6 + (i % 5) * 0.25); p[k] += Math.sin(t * 0.8 + ph[i]) * dt * 0.5; if (p[k + 1] < 0) { p[k + 1] += 28; p[k] = (Math.random() - 0.5) * 70; p[k + 2] = (Math.random() - 0.5) * 70; } }
+  sn.geometry.attributes.position.needsUpdate = true;
+}
+
+/* ---------- 10 regalos escondidos ---------- */
+const xmMe = () => { const me = S.me; me.xmas = me.xmas && me.xmas.y === XM_YEAR ? me.xmas : { y: XM_YEAR, g: {}, d: {}, c: [] }; return me.xmas; };
+function xmSlots() {
+  /* 4 en la plaza (en el pasto, entre los caminos) + 1 en el mundo de cada una de las primeras 6 áreas abiertas */
+  const P = [0, 108, 216, 288, 36, 144, 180, 252, 324, 72].map((d, i) => { const a = d * Math.PI / 180, r = i < 4 ? 42 : 50; return { id: 'p' + i, w: 'plaza', x: Math.cos(a) * r, z: Math.sin(a) * r }; });
+  const ar = AREAS_ON().slice(0, 6).map(a => ({ id: 'a-' + a.id, w: 'area', area: a.id }));
+  return P.slice(0, 4).concat(ar, P.slice(4, 4 + (6 - ar.length)));
+}
+function xmGiftsPlaza() {
+  if (!XM.plaza || !S.me) return; const got = xmMe().g;
+  xmSlots().filter(s => s.w === 'plaza' && !got[s.id] && !XM.gifts[s.id]).forEach(s => {
+    const m = xmGiftMesh(); m.position.set(s.x, 0.15, s.z); m.userData.y0 = 0.15; XM.plaza.add(m); XM.gifts[s.id] = m; plazaAnim.push(m);
+  });
+  if (plazaItems) {
+    plazaItems = plazaItems.filter(it => !String(it.key).startsWith('xg:'));
+    Object.entries(XM.gifts).filter(([id]) => id[0] === 'p').forEach(([id, m]) => plazaItems.push({ key: 'xg:' + id, x: m.position.x, z: m.position.z, r: 2.6, label: '🎁 Abrir el regalo', use: () => xmGiftOpen(id) }));
+  }
+}
+buildAreaWorld = (fn => function (areaId) {
+  const r = fn.apply(this, arguments);
+  if (XM.on && S.me && areaRoot) {
+    const s = xmSlots().find(x => x.area === areaId);
+    if (s && !xmMe().g[s.id]) {
+      const m = xmGiftMesh(); m.position.set(-12, 0.15, 12); m.userData.y0 = 0.15; areaRoot.add(m); areaAnim.push(m); XM.gifts[s.id] = m;
+      areaItems.push({ key: 'xg:' + s.id, x: AREA_CX - 12, z: 12, r: 2.6, label: '🎁 Abrir el regalo', use: () => xmGiftOpen(s.id) });
+    }
+    /* un arbolito junto al portal */
+    const tr = xmTree(-6, -6); tr.scale.setScalar(0.55); areaRoot.add(tr);
+  }
+  return r;
+})(buildAreaWorld);
+updateNear = (fn => function () { if (XM.on && plazaItems && XM.plaza && !plazaItems.some(it => String(it.key).startsWith('xg:')) && Object.keys(XM.gifts).some(k => k[0] === 'p')) xmGiftsPlaza(); return fn.apply(this, arguments); })(updateNear);
+function xmPool() {
+  const me = S.me; return S.retos.filter(r => (r.tipo === 'mcq' || r.tipo === 'vf') && (r.grados || []).includes(me.grado) && (r.bimestre || 1) <= (S.bim || 1) && areaOpen(r.area));
+}
+function xmGiftOpen(id) {
+  const pool = xmPool(); if (!pool.length) { xmGiftWin(id); return; }
+  const r = pool[Math.floor(Math.random() * pool.length)], a = areaById(r.area) || { emoji: '🎁', nombre: 'Repaso', color: '#dc2626' };
+  const ops = r.tipo === 'vf' ? [['true', '✔ Verdadero'], ['false', '✘ Falso']] : shuffle(r.opciones.map((o, i) => [String(i), o]));
+  XM.q = { id, r };
+  openModal(`${mhead('🎁', '¡Un regalo escondido!')}<div class="mbody"><div class="say">Responde bien esta pregunta de repaso para abrirlo. <span class="mute">(${a.emoji} ${esc(a.nombre)})</span></div><div class="enun">${esc(r.enunciado)}</div><div class="opts">${ops.map(([v, t]) => `<button class="opt" data-xg="${v}">${esc(t)}</button>`).join('')}</div><div id="xgFb"></div></div>`, { color: '#dc2626' });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-xg]'); if (!b || !XM.q) return; e.stopPropagation();
+  const { id, r } = XM.q, v = r.tipo === 'vf' ? b.dataset.xg === 'true' : +b.dataset.xg, ok = evalAns(r, v);
+  $$('#modalCard [data-xg]').forEach(x => { x.disabled = true; });
+  b.classList.add(ok ? 'ok' : 'bad'); beep(ok); XM.q = null;
+  if (ok) setTimeout(() => xmGiftWin(id), 500);
+  else $('#xgFb').innerHTML = `<div class="say" style="margin-top:10px">Casi… ${r.explicacion ? esc(r.explicacion) : ''}<br>El regalo te espera: vuelve a intentarlo con otra pregunta.</div><div class="row"><button class="btn mint" data-xgr="${esc(id)}">🔁 Otra pregunta</button><button class="btn alt" data-m="close">Cerrar</button></div>`;
+}, true);
+document.addEventListener('click', e => { const b = e.target.closest('[data-xgr]'); if (!b) return; e.stopPropagation(); xmGiftOpen(b.dataset.xgr); }, true);
+function xmGiftWin(id) {
+  const me = S.me, X = xmMe(); if (X.g[id]) { closeModal(); return; }
+  X.g[id] = 1; const n = Object.keys(X.g).length, coins = 15;
+  me.coins += coins; me.xp += 10;
+  const m = XM.gifts[id]; if (m) { m.visible = false; delete XM.gifts[id]; }
+  if (plazaItems) plazaItems = plazaItems.filter(it => it.key !== 'xg:' + id);
+  areaItems = areaItems.filter(it => it.key !== 'xg:' + id);
+  let extra = '';
+  const bk = 'xmas|🎁 Cazador de regalos ' + XM_YEAR;
+  if (n >= 10 && !me.badges.includes(bk)) { me.badges.push(bk); me.coins += 50; extra = `<div class="say" style="background:#fff3c4">🏅 ¡Encontraste los 10 regalos! Ganaste la insignia <b>Cazador de regalos ${XM_YEAR}</b> y 50 monedas más.</div>`; }
+  persist(true); updateHUD();
+  openModal(`${mhead('🎁', '¡Regalo abierto!')}<div class="mbody" style="text-align:center"><div style="font-size:64px">🎉</div><h3>+${coins} 🪙 · +10 XP</h3><p class="mute">Llevas <b>${n} de 10</b> regalos.</p>${extra}<div class="row"><button class="btn" data-m="close">Seguir buscando</button></div></div>`, { color: '#16a34a' });
+}
+
+/* ---------- ☕ chocolatada ---------- */
+const XM_CUP = 5;   // retos bien por día para llenar una taza · 5 tazas = chocolatada completa
+function xmChoco() {
+  if (!XM.on || !S.me) return; const X = xmMe(), d = todayKey(); X.d[d] = (X.d[d] || 0) + 1;
+  if (X.d[d] === XM_CUP && !X.c.includes(d)) {
+    X.c.push(d); const me = S.me;
+    if (X.c.length >= 5) {
+      const bk = 'xmas|☕ Chocolatada ' + XM_YEAR;
+      if (!me.badges.includes(bk)) { me.badges.push(bk); me.coins += 100; setTimeout(() => toast('☕🍞 ¡Chocolatada completa! Ganaste 100 monedas y la insignia Chocolatada ' + XM_YEAR + '.'), 1800); }
+    } else setTimeout(() => toast('☕ ¡Llenaste una taza de chocolate! Llevas ' + X.c.length + ' de 5. Vuelve otro día por la siguiente.'), 1800);
+  }
+  persist();
+}
+answer = (fn => function () {
+  const s = S.session, n0 = s ? s.res.length : 0, r = fn.apply(this, arguments);
+  if (s && s.res.length > n0 && s.res[s.res.length - 1]) xmChoco();
+  return r;
+})(answer);
+
+/* ---------- 🔔 sonido ---------- */
+beep = (fn => function (ok) {
+  fn.apply(this, arguments);
+  if (!XM.on || !ok || !actx) return;
+  try { const t = actx.currentTime; [1318.5, 1975.5, 2637].forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.03 / (i + 1), t + i * 0.04); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.5 + i * 0.04); o.connect(g); g.connect(actx.destination); o.start(t + i * 0.04); o.stop(t + 0.6); }); } catch (e) {}
+})(beep);
+/* «Noche de paz» (Franz Gruber, 1818 · dominio público) */
+const XM_SONG = (() => {
+  const N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46 };
+  return ('G4 3 A4 1 G4 2 E4 6 G4 3 A4 1 G4 2 E4 6 D5 4 D5 2 B4 6 C5 4 C5 2 G4 6 A4 4 A4 2 C5 3 B4 1 A4 2 G4 3 A4 1 G4 2 E4 6 ' +
+    'A4 4 A4 2 C5 3 B4 1 A4 2 G4 3 A4 1 G4 2 E4 6 D5 4 D5 2 F5 3 D5 1 B4 2 C5 6 E5 6 C5 3 G4 1 E4 2 G4 3 F4 1 D4 2 C4 12').split(' ').reduce((a, v, i, arr) => { if (i % 2 === 0) a.push([N[v], +arr[i + 1]]); return a; }, []);
+})();
+function xmSongPlay() {
+  if (!XM.music || !XM.on) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+    if (XM.master) { try { XM.master.disconnect(); } catch (e) {} }
+    const M = actx.createGain(); M.gain.value = 0.05; M.connect(actx.destination); XM.master = M;
+    const u = 0.27; let t = actx.currentTime + 0.1;
+    XM_SONG.forEach(([f, d]) => {
+      const len = d * u; [[f, 'triangle', 1], [f * 2, 'sine', 0.25]].forEach(([fr, ty, v]) => {
+        const o = actx.createOscillator(), g = actx.createGain(); o.type = ty; o.frequency.value = fr;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.04); g.gain.exponentialRampToValueAtTime(0.02 * v, t + len * 0.95);
+        o.connect(g); g.connect(M); o.start(t); o.stop(t + len);
+      }); t += len;
+    });
+    clearTimeout(XM.songT); XM.songT = setTimeout(xmSongPlay, (t - actx.currentTime + 6) * 1000);
+  } catch (e) { console.warn('música', e); }
+}
+function xmSongStop() { clearTimeout(XM.songT); if (XM.master) { try { XM.master.gain.value = 0; XM.master.disconnect(); } catch (e) {} XM.master = null; } }
+function xmMusic(on) { XM.music = !!on; try { localStorage.setItem('ms_xmusic', on ? '1' : '0'); } catch (e) {} if (on) xmSongPlay(); else xmSongStop(); }
+document.addEventListener('pointerdown', function first() {   // el navegador solo deja sonar después de un toque
+  document.removeEventListener('pointerdown', first, true);
+  try { if (localStorage.getItem('ms_xmusic') === '1') { XM.music = true; setTimeout(xmSongPlay, 300); } } catch (e) {}
+}, true);
+
+/* ---------- panel 🎄 ---------- */
+function xmPanel() {
+  if (!S.me) return; const X = xmMe(), got = X.g, sl = xmSlots(), n = Object.keys(got).length, today = X.d[todayKey()] || 0;
+  const where = sl.map(s => { const a = s.area && areaById(s.area); return `<span class="tag" style="font-size:13px;${got[s.id] ? 'opacity:.55' : ''}">${got[s.id] ? '✅' : '🎁'} ${a ? a.emoji + ' ' + esc(a.nombre) : '🌳 Plaza'}</span>`; }).join(' ');
+  const cups = [0, 1, 2, 3, 4].map(i => `<span style="font-size:34px;${i < X.c.length ? '' : 'filter:grayscale(1);opacity:.35'}">☕</span>`).join('');
+  openModal(`${mhead('🎄', '¡Feliz Navidad, ' + S.me.nombres.split(' ')[0] + '!')}<div class="mbody">
+    <div class="panel" style="padding:12px;display:grid;gap:8px"><h3>🎁 Regalos escondidos · ${n} de 10</h3><p class="mute" style="margin:0">Hay 4 en el pasto de la plaza (entre los caminos) y uno en el mundo de varias áreas, cerca del centro. Cada regalo se abre con una pregunta de repaso.</p><div>${where}</div></div>
+    <div class="panel" style="padding:12px;display:grid;gap:8px"><h3>☕ Chocolatada · ${X.c.length} de 5 tazas</h3><div>${cups}</div><p class="mute" style="margin:0">Responde bien ${XM_CUP} retos en un día para llenar una taza. Hoy llevas <b>${Math.min(today, XM_CUP)} de ${XM_CUP}</b>. Con 5 tazas ganas 100 monedas y una insignia.</p></div>
+    <div class="panel" style="padding:12px;display:grid;gap:8px"><h3>🛍️ Tienda navideña</h3><p class="mute" style="margin:0">En <b>Avatar</b> encontrarás el gorro navideño, la bufanda, los cuernos de reno y la chompa navideña.</p></div>
+    <div class="row"><button class="btn ${XM.music ? 'alt' : 'mint'}" data-xm="music">${XM.music ? '🔇 Apagar «Noche de paz»' : '🎵 Escuchar «Noche de paz»'}</button><button class="btn" data-m="close">Cerrar</button></div>
+    ${xmLite() ? '<p class="mute" style="margin:0">❄️ La nieve está apagada porque la calidad gráfica está en «mínima» (así el juego va más fluido).</p>' : ''}</div>`, { color: '#dc2626' });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-xm]'); if (!b) return; e.stopPropagation(); if (b.dataset.xm === 'music') { xmMusic(!XM.music); xmPanel(); } }, true);
+enterPlay = (fn => function () {
+  const r = fn.apply(this, arguments);
+  if (XM.on && S.me) setTimeout(() => toast('🎄 ¡Feliz Navidad, ' + S.me.nombres.split(' ')[0] + '! Busca los 10 regalos escondidos. Toca 🎄 Navidad para ver tu avance.'), 3400);
+  xmGiftsPlaza(); return r;
+})(enterPlay);
+
+/* ---------- encender / apagar ---------- */
+function xmSync() {
+  const want = xmWanted(), key = want + '|' + GFX.q + '|' + (S.me ? S.me.id : '');
+  if (key === XM.lastCfg) return;
+  const uid = S.me ? S.me.id : ''; if (XM.uid !== uid) {   // cambió el estudiante en esta computadora: sus regalos son otros
+    Object.keys(XM.gifts).forEach(k => { const m = XM.gifts[k]; if (m && m.parent) m.parent.remove(m); delete XM.gifts[k]; });
+    if (plazaItems) plazaItems = plazaItems.filter(it => !String(it.key).startsWith('xg:')); XM.uid = uid;
+  }
+  const was = XM.on, liteChanged = XM.lastCfg && XM.lastCfg.split('|')[1] !== GFX.q; XM.lastCfg = key; XM.on = want;
+  document.body.classList.toggle('xmas', want); document.body.classList.toggle('xm-lite', xmLite());
+  const bt = $('#btnXmas'); if (bt) bt.hidden = !want;
+  XM_QUICK.forEach(q => { const i = CHAT_QUICK.indexOf(q); if (i >= 0) CHAT_QUICK.splice(i, 1); }); if (want) CHAT_QUICK.push(...XM_QUICK);
+  if (S.me && typeof chatHead === 'function') chatHead();
+  if (want) { if (liteChanged) xmClearPlaza(); xmBuildPlaza(); xmSnowBuild(); xmGiftsPlaza(); } else { xmClearPlaza(); xmSongStop(); }
+  if ((was !== want || liteChanged) && S.world === 'area') refreshArea();
+}
+function xmTick(dt, t) {
+  if (!XM.on) return;
+  if (!ENV.manual && ENV.weather === 'lluvia') ENV.weather = 'nublado';   // en Navidad cae nieve, no lluvia
+  xmSnowTick(dt, t);
+  XM.blinkT += dt; if (XM.blinkT > 0.55 && XM.mats) { XM.blinkT = 0; const k = Math.floor(t / 0.55) % 4; XM.mats.forEach((m, i) => m.color.set(i === k ? '#3a2a2a' : m.userData.c)); }
+  if (XM.plaza) XM.plaza.children.forEach(c => { if (c.userData.star) c.userData.star.rotation.y = t * 1.2; });
+}
+setInterval(xmSync, 2000); setTimeout(xmSync, 50);
+
+
+/* =====================================================================
    BITÁCORA DE ACTIVIDAD (desde que el estudiante ingresa hasta que sale)
    · Se guarda en el mismo documento del estudiante (campo «bit»), así no
      necesita reglas nuevas en Firebase. Se conservan los últimos 7 días.
@@ -7711,7 +8193,7 @@ function bitDetalle(id) {
 function bitPrint(id) {
   const st = (BT.data.students || []).find(s => s.id === id); if (!st) return;
   const desde = BT.dias === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - BT.dias * 86400000, ev = bitEventos(st, desde), r = bitResumen(st, ev);
-  $('#printArea').innerHTML = `<h1>Bitácora de actividad en MundoSaber</h1><p>${esc(CONFIG.colegio)}<br><b>Estudiante:</b> ${esc(st.apellidos)}, ${esc(st.nombres)} · <b>Aula:</b> ${st.grado}° ${esc(st.seccion)}<br><b>Periodo:</b> ${BT.dias === 1 ? 'hoy' : 'últimos ' + BT.dias + ' días'} · <b>Impreso:</b> ${new Date().toLocaleString('es-PE')}<br><b>Ingresos:</b> ${r.ses.length} · <b>Tiempo:</b> ${bitDur(r.tiempo)} · <b>Posibles faltas:</b> ${r.faltas.length} · <b>Alertas de bienestar:</b> ${r.alertas.length}</p>${bitTimelineHtml(st, r, true)}<p style="margin-top:14px;font-size:11px">Registro generado automáticamente por el juego. Las posibles faltas son indicios que deben conversarse con el estudiante, quien tiene derecho a dar su versión antes de que se decida una medida.</p>`;
+  $('#printArea').innerHTML = `<h1>Bitácora de actividad en PUKLLATEC 0148</h1><p>${esc(CONFIG.colegio)}<br><b>Estudiante:</b> ${esc(st.apellidos)}, ${esc(st.nombres)} · <b>Aula:</b> ${st.grado}° ${esc(st.seccion)}<br><b>Periodo:</b> ${BT.dias === 1 ? 'hoy' : 'últimos ' + BT.dias + ' días'} · <b>Impreso:</b> ${new Date().toLocaleString('es-PE')}<br><b>Ingresos:</b> ${r.ses.length} · <b>Tiempo:</b> ${bitDur(r.tiempo)} · <b>Posibles faltas:</b> ${r.faltas.length} · <b>Alertas de bienestar:</b> ${r.alertas.length}</p>${bitTimelineHtml(st, r, true)}<p style="margin-top:14px;font-size:11px">Registro generado automáticamente por el juego. Las posibles faltas son indicios que deben conversarse con el estudiante, quien tiene derecho a dar su versión antes de que se decida una medida.</p>`;
   document.body.classList.add('printing');
   const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done); setTimeout(() => window.print(), 100);
 }
