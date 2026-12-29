@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>PUKLLATEC 0148 · IE 0148 Maestro Víctor Raúl Haya de la Torre</title>
+<title>PUKLLAYTEC 0148 · IE 0148 Maestro Víctor Raúl Haya de la Torre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -309,7 +309,7 @@ body.xmas #screen-login::after{content:"🎄  ¡Felices fiestas!  🎄";position
 
 <!-- Acceso / registro -->
 <section id="screen-login">
-  <div class="logo">PUKLLATEC 0148<small id="colegioName">Aprende explorando</small></div>
+  <div class="logo">PUKLLAYTEC 0148<small id="colegioName">Aprende explorando</small></div>
   <form id="loginCard" class="panel" autocomplete="off">
     <div><label for="inApe">Apellidos</label><input id="inApe" required maxlength="60" placeholder="Ej. Quispe Ramos"></div>
     <div><label for="inNom">Nombres</label><input id="inNom" required maxlength="60" placeholder="Ej. Ana Lucía"></div>
@@ -388,7 +388,7 @@ body.xmas #screen-login::after{content:"🎄  ¡Felices fiestas!  🎄";position
 <script>
 'use strict';
 /* =====================================================================
-   PUKLLATEC 0148 · juego educativo 3D por áreas curriculares
+   PUKLLAYTEC 0148 · juego educativo 3D por áreas curriculares
    ---------------------------------------------------------------------
    CONFIGURACIÓN RÁPIDA
    · colegio        → nombre que aparece en la portada.
@@ -2906,14 +2906,14 @@ function reporteHtml(list) {
   const groups = {}; list.forEach(s => { const k = s.grado + '° ' + s.seccion; (groups[k] = groups[k] || []).push(s); });
   const gRows = Object.keys(groups).sort().map(k => { const g = groups[k]; let c = 0, t = 0, en = [], sa = []; g.forEach(s => { Object.values(s.stats || {}).forEach(v => { c += v.c; t += v.t; }); const a = evAvg(s, 'entrada'), b = evAvg(s, 'salida'); if (a !== null) en.push(a); if (b !== null) sa.push(b); }); const av = x => x.length ? Math.round(x.reduce((m, n) => m + n, 0) / x.length) + '%' : '—'; return `<tr><td>${esc(k)}</td><td>${g.length}</td><td>${fm(pc(c, t))}</td><td>${av(en)}</td><td>${av(sa)}</td></tr>`; }).join('');
   const fil = (T.pg ? T.pg + '° grado' : 'Todos los grados') + ' · ' + (T.ps ? 'sección ' + T.ps : 'todas las secciones');
-  return `<h1>Reporte de impacto · PUKLLATEC 0148</h1><p>${esc(CONFIG.colegio)}<br>Fecha: ${new Date().toLocaleDateString('es-PE')} · ${esc(fil)}</p>
+  return `<h1>Reporte de impacto · PUKLLAYTEC 0148</h1><p>${esc(CONFIG.colegio)}<br>Fecha: ${new Date().toLocaleDateString('es-PE')} · ${esc(fil)}</p>
   <h2>1. Participación y logro</h2><table><tbody><tr><td>Estudiantes registrados</td><td><b>${N}</b></td></tr><tr><td>Estudiantes que respondieron retos</td><td><b>${act.length}</b> (${fm(pc(act.length, N))})</td></tr><tr><td>Respuestas registradas</td><td><b>${rt}</b></td></tr><tr><td>Aciertos</td><td><b>${fm(pc(rc, rt))}</b></td></tr><tr><td>Retos dominados (total)</td><td><b>${dom}</b></td></tr><tr><td>XP acumulado</td><td><b>${xp}</b></td></tr></tbody></table>
   <h2>2. Evaluación de entrada y de salida</h2>${evRows ? `<table><thead><tr><th>Área</th><th>Entrada (estudiantes)</th><th>Salida (estudiantes)</th><th>Mejora (quienes rindieron ambas)</th></tr></thead><tbody>${evRows}</tbody></table><p>La mejora se calcula solo con estudiantes que rindieron la entrada y la salida en esa área.</p>` : '<p>Aún no hay evaluaciones rendidas.</p>'}
   <h2>3. Logro por competencia (CNEB)</h2>${compRows ? `<table><thead><tr><th>Área</th><th>Competencia</th><th>Respuestas</th><th>Aciertos</th><th>Estudiantes</th></tr></thead><tbody>${compRows}</tbody></table>` : '<p>Aún no hay respuestas con competencia asignada.</p>'}
   <h2>4. Resultados por aula</h2><table><thead><tr><th>Aula</th><th>Estudiantes</th><th>Aciertos</th><th>Entrada</th><th>Salida</th></tr></thead><tbody>${gRows || '<tr><td colspan="5">Sin datos.</td></tr>'}</tbody></table>
   <h2>5. Esfuerzo y colaboración</h2><table><tbody><tr><td>Apoyos entre compañeros (equipos)</td><td><b>${apo}</b></td></tr><tr><td>Temas superados tras reforzar</td><td><b>${mej}</b></td></tr><tr><td>Estudiantes con racha de 2 o más semanas</td><td><b>${rach}</b></td></tr></tbody></table>
   <h2>6. Temas que más cuestan</h2>${weak ? '<ul>' + weak + '</ul>' : '<p>Aún no hay suficientes respuestas.</p>'}
-  <p style="margin-top:14px;font-size:11px">Datos generados automáticamente por PUKLLATEC 0148 a partir del uso real de los estudiantes. Los porcentajes de aciertos corresponden a respuestas en el juego; las evaluaciones de entrada y salida usan las mismas preguntas por área.</p>`;
+  <p style="margin-top:14px;font-size:11px">Datos generados automáticamente por PUKLLAYTEC 0148 a partir del uso real de los estudiantes. Los porcentajes de aciertos corresponden a respuestas en el juego; las evaluaciones de entrada y salida usan las mismas preguntas por área.</p>`;
 }
 function printReport() {
   const html = reporteHtml(T.list || []); $('#printArea').innerHTML = html; document.body.classList.add('printing');
@@ -3033,7 +3033,7 @@ function impTemplate() {
     ['Matemática', '1', '1', 'Suma y resta', 'opcion', '¿Cuánto es 25 + 17?', '32', '42', '52', '41', 'B', 'Al sumar 25 + 17 se obtiene 42.', '1'],
     ['Matemática', '1-2', '1', 'Números pares', 'vf', 'El número 14 es par.', '', '', '', '', 'V', 'Los números que terminan en 0, 2, 4, 6 u 8 son pares.', '1'],
     ['Matemática', '2', '1', 'Multiplicación', 'num', '¿Cuánto es 6 × 7?', '', '', '', '', '42', '6 veces 7 es 42.', '2']];
-  download('plantilla-retos-pukllatec-0148.csv', '﻿' + rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+  download('plantilla-retos-pukllaytec-0148.csv', '﻿' + rows.map(r => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 async function impGo() {
   const r = T.imp; if (!r || !r.ok.length) return;
@@ -3065,7 +3065,7 @@ $('#modalCard').addEventListener('click', e => {
     case 'lcNext': lcNext(); break;
     case 'lcRe': openLeccion(d.a, d.t); break;
     case 'accSpeak': accSpeak(accText($('#modalCard')), accLang()); break;
-    case 'accTest': accSpeak('Hola. Así se escucharán las preguntas en PUKLLATEC 0148.', 'es-PE'); break;
+    case 'accTest': accSpeak('Hola. Así se escucharán las preguntas en PUKLLAYTEC 0148.', 'es-PE'); break;
     case 'again': startPractica(d.a, d.t); break;
     case 'obgo': startObby(d.a); break;
     case 'obOpt': obAnswer(d.v); break;
@@ -3186,14 +3186,14 @@ $('#modalCard').addEventListener('click', e => {
       askOk('¿Borrar este reto? No se puede deshacer.', { danger: true }).then(ok => { if (!ok) return;
         Store.deleteReto(d.id, (S.retos.find(r => r.id === d.id) || {}).area).then(() => { S.retos = S.retos.filter(r => r.id !== d.id); toast('Reto borrado.'); tRetos(); }).catch(() => toast('No se pudo borrar.'));
       }); break;
-    case 'texp': download('retos-pukllatec-0148.json', JSON.stringify(S.retos, null, 2)); break;
+    case 'texp': download('retos-pukllaytec-0148.json', JSON.stringify(S.retos, null, 2)); break;
     case 'tev': S.config.evalFase = $('#cfgEv').value; S.config.evalN = +$('#cfgEvN').value || 10; Store.saveConfig(S.config).then(() => { toast('Evaluación guardada.'); evalBtn(); }).catch(() => toast('No se pudo guardar.')); break;
     case 'tcsv': {
       const CIDS = Object.values(COMPETENCIAS).flat().map(x => x[0]);
       const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const rows = [['Apellidos', 'Nombres', 'Grado', 'Seccion', 'Nivel', 'XP', 'Monedas', 'Retos dominados', 'Aciertos %', 'Insignias', 'Construcciones', 'Entrada %', 'Salida %', 'Semanas seguidas (mejor)', 'Dias practicados', 'Apoyos en equipo', 'Retos en equipo', 'Temas superados', 'Reconocimientos', ...CIDS.map(id => 'Comp. ' + compName(id) + ' %')]]
         .concat((T.list || []).map(s => [s.apellidos, s.nombres, s.grado, s.seccion, levelOf(s.xp), s.xp, s.coins, Object.keys(s.ok || {}).length, precOf(s), (s.badges || []).length, (s.city || []).length, evAvg(s, 'entrada') ?? '', evAvg(s, 'salida') ?? '', recVal(s.rec || {}, 'sem'), (s.rec || {}).dias || 0, (s.rec || {}).apoyo || 0, (s.rec || {}).equipos || 0, (s.rec || {}).mejoras || 0, Object.keys((s.rec || {}).got || {}).length, ...CIDS.map(id => { const c = (s.comp || {})[id]; return c && c.t ? Math.round(c.c / c.t * 100) : ''; })]));
-      download('progreso-pukllatec-0148.csv', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv;charset=utf-8'); break;
+      download('progreso-pukllaytec-0148.csv', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv;charset=utf-8'); break;
     }
   }
 });
@@ -8193,7 +8193,7 @@ function bitDetalle(id) {
 function bitPrint(id) {
   const st = (BT.data.students || []).find(s => s.id === id); if (!st) return;
   const desde = BT.dias === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - BT.dias * 86400000, ev = bitEventos(st, desde), r = bitResumen(st, ev);
-  $('#printArea').innerHTML = `<h1>Bitácora de actividad en PUKLLATEC 0148</h1><p>${esc(CONFIG.colegio)}<br><b>Estudiante:</b> ${esc(st.apellidos)}, ${esc(st.nombres)} · <b>Aula:</b> ${st.grado}° ${esc(st.seccion)}<br><b>Periodo:</b> ${BT.dias === 1 ? 'hoy' : 'últimos ' + BT.dias + ' días'} · <b>Impreso:</b> ${new Date().toLocaleString('es-PE')}<br><b>Ingresos:</b> ${r.ses.length} · <b>Tiempo:</b> ${bitDur(r.tiempo)} · <b>Posibles faltas:</b> ${r.faltas.length} · <b>Alertas de bienestar:</b> ${r.alertas.length}</p>${bitTimelineHtml(st, r, true)}<p style="margin-top:14px;font-size:11px">Registro generado automáticamente por el juego. Las posibles faltas son indicios que deben conversarse con el estudiante, quien tiene derecho a dar su versión antes de que se decida una medida.</p>`;
+  $('#printArea').innerHTML = `<h1>Bitácora de actividad en PUKLLAYTEC 0148</h1><p>${esc(CONFIG.colegio)}<br><b>Estudiante:</b> ${esc(st.apellidos)}, ${esc(st.nombres)} · <b>Aula:</b> ${st.grado}° ${esc(st.seccion)}<br><b>Periodo:</b> ${BT.dias === 1 ? 'hoy' : 'últimos ' + BT.dias + ' días'} · <b>Impreso:</b> ${new Date().toLocaleString('es-PE')}<br><b>Ingresos:</b> ${r.ses.length} · <b>Tiempo:</b> ${bitDur(r.tiempo)} · <b>Posibles faltas:</b> ${r.faltas.length} · <b>Alertas de bienestar:</b> ${r.alertas.length}</p>${bitTimelineHtml(st, r, true)}<p style="margin-top:14px;font-size:11px">Registro generado automáticamente por el juego. Las posibles faltas son indicios que deben conversarse con el estudiante, quien tiene derecho a dar su versión antes de que se decida una medida.</p>`;
   document.body.classList.add('printing');
   const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done); setTimeout(() => window.print(), 100);
 }
